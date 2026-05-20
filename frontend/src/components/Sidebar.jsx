@@ -75,6 +75,9 @@ function Sidebar({ userRole }) {
           <NavLink to="/news" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
             {t('sidebar.news')}
           </NavLink>
+          <NavLink to="/import" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+            {t('sidebar.import_file')}
+          </NavLink>
           {canManageUsers && (
             <>
               <NavLink to="/users" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>

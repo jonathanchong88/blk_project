@@ -36,6 +36,7 @@ import PastNews from './components/PastNews';
 import CreateEditNews from './components/CreateEditNews';
 import NewsDetail from './components/NewsDetail';
 import WelcomeManager from './components/WelcomeManager';
+import ImportFile from './components/ImportFile';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 const API_URL = `${BASE_URL}/api/todos`;
@@ -167,6 +168,7 @@ function App() {
            <Route path="/worship/roles/:id" element={<WorshipRoleDetail token={token} BASE_URL={BASE_URL} />} />
             <Route path="/worship/schedule" element={<WorshipSchedule token={token} BASE_URL={BASE_URL} />} />
             <Route path="/worship/planner/:id" element={<WorshipServicePlanner token={token} BASE_URL={BASE_URL} />} />
+            <Route path="/import" element={<ImportFile />} />
 
           </Routes>
           )}

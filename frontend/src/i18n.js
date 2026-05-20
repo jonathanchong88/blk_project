@@ -17,6 +17,7 @@ const resources = {
       "sidebar.users": "Users",
       "sidebar.commitments": "Commitments",
       "sidebar.edit_welcome": "Edit Welcome",
+      "sidebar.import_file": "Import File",
 
       "sidebar.worship_section": "Worship",
       "sidebar.worship.songs": "Song",
@@ -252,7 +253,28 @@ const resources = {
       "news.form.saving": "Saving…",
       "news.form.update": "Update News",
       "news.form.create": "Create News",
-      "news.form.cancel": "Cancel"
+      "news.form.cancel": "Cancel",
+
+      "import.title": "File Importer",
+      "import.subtitle": "Upload and preview your Excel or CSV datasets",
+      "import.drag_drop": "Drag & drop your CSV or Excel file here, or click to browse",
+      "import.supported_formats": "Supports .csv, .xlsx, .xls files",
+      "import.file_info": "File Information",
+      "import.file_name": "File Name",
+      "import.file_size": "File Size",
+      "import.sheets": "Sheets",
+      "import.search_placeholder": "Search in rows...",
+      "import.no_data": "No data matches your search query.",
+      "import.rows_showing": "Showing {{start}} to {{end}} of {{total}} entries",
+      "import.rows_filtered": "(filtered from {{filtered}} total entries)",
+      "import.items_per_page": "Items per page",
+      "import.clear": "Clear File",
+      "import.export_json": "Export JSON",
+      "import.export_csv": "Export CSV",
+      "import.stats": "Column Analysis",
+      "import.column_name": "Column",
+      "import.column_type": "Estimated Type",
+      "import.column_empty": "Empty Cells"
     }
   },
   zh: {
@@ -269,6 +291,7 @@ const resources = {
       "sidebar.users": "用户管理",
       "sidebar.commitments": "决志名单",
       "sidebar.edit_welcome": "编辑首页欢迎内容",
+      "sidebar.import_file": "导入文件",
 
       "sidebar.worship_section": "敬拜事工",
       "sidebar.worship.songs": "诗歌",
@@ -504,7 +527,28 @@ const resources = {
       "news.form.saving": "保存中…",
       "news.form.update": "更新新闻",
       "news.form.create": "创建新闻",
-      "news.form.cancel": "取消"
+      "news.form.cancel": "取消",
+
+      "import.title": "文件导入器",
+      "import.subtitle": "上传并预览您的 Excel 或 CSV 数据集",
+      "import.drag_drop": "拖拽您的 CSV 或 Excel 文件到此处，或点击浏览文件",
+      "import.supported_formats": "支持 .csv, .xlsx, .xls 格式",
+      "import.file_info": "文件信息",
+      "import.file_name": "文件名",
+      "import.file_size": "文件大小",
+      "import.sheets": "工作表",
+      "import.search_placeholder": "搜索行数据...",
+      "import.no_data": "未找到匹配搜索条件的行。",
+      "import.rows_showing": "显示第 {{start}} 至 {{end}} 行，共 {{total}} 行",
+      "import.rows_filtered": "（从总共 {{filtered}} 行中筛选）",
+      "import.items_per_page": "每页行数",
+      "import.clear": "清除文件",
+      "import.export_json": "导出 JSON",
+      "import.export_csv": "导出 CSV",
+      "import.stats": "列分析",
+      "import.column_name": "列名",
+      "import.column_type": "预估类型",
+      "import.column_empty": "空值单元格"
     }
   }
 };
