@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs>
+<linearGradient id="g30" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9A3412"/><stop offset="100%" stop-color="#431407"/></linearGradient>
+<linearGradient id="g31" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#831843"/><stop offset="100%" stop-color="#500724"/></linearGradient>
+<linearGradient id="g32" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#78350F"/></linearGradient>
+<linearGradient id="g33" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4C1D95"/><stop offset="100%" stop-color="#2E1065"/></linearGradient>
+<linearGradient id="g34" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0F766E"/><stop offset="100%" stop-color="#134E4A"/></linearGradient>
+<linearGradient id="g35" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#172554"/></linearGradient>
+<linearGradient id="g36" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#111827"/></linearGradient>
+<linearGradient id="g37" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#065F46"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+</defs>
+<rect width="1440" height="900" fill="#F8F9FA"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="250" height="900" rx="0" fill="#1A1A1A"/>
+<text x="20" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start" letter-spacing="0.8">POWER STATION</text>
+<text x="20" y="64" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="start">(LCMS Balakong)</text>
+<rect x="16" y="84" width="218" height="1" rx="0" fill="#FFFFFF" opacity="0.1"/>
+<text x="30" y="128" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Home</text>
+<text x="30" y="172" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Events</text>
+<text x="30" y="216" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Salvation</text>
+<text x="30" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Activities</text>
+<text x="30" y="304" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">News</text>
+<text x="30" y="348" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Users</text>
+<text x="30" y="392" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Commitments</text>
+<text x="30" y="428" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#71717A" text-anchor="start" letter-spacing="1.2">WORSHIP</text>
+<text x="30" y="466" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Songs</text>
+<rect x="16" y="486" width="218" height="38" rx="8" fill="#FE5708"/>
+<text x="30" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Worship Band</text>
+<text x="30" y="554" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Schedule</text>
+</g>
+<g id="TopBar">
+<rect x="250" y="0" width="1190" height="64" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="284" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#71717A" text-anchor="start">Power Station • Community Portal</text>
+<rect x="1140" y="17" width="94" height="30" rx="6" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<text x="1187" y="36" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#3F3F46" text-anchor="middle">English ▾</text>
+<rect x="1246" y="16" width="92" height="32" rx="6" fill="#F4F4F5"/>
+<circle cx="1264" cy="32" r="9" fill="#FE5708"/>
+<text x="1280" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Profile</text>
+<text x="1358" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#FF4757" text-anchor="start">Logout</text>
+</g>
+<g id="MainContent">
+<text x="290" y="124" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#18181B" text-anchor="start">Worship Band &amp; Ministry Roles</text>
+<text x="290" y="148" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#71717A" text-anchor="start">Manage musicians, vocalists, audio/visual crew, and role rosters.</text>
+<rect x="1068" y="104" width="174" height="40" rx="8" fill="#E4E4E7"/>
+<g id="Button_Roles"><rect x="1072" y="108" width="82" height="32" rx="8" fill="#1A1A1A"/><text x="1113" y="129" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Roles</text></g>
+<text x="1198" y="129" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#3F3F46" text-anchor="middle">Members</text>
+<g id="Button__Add_Member"><rect x="1256" y="104" width="144" height="40" rx="8" fill="#FE5708"/><text x="1328" y="129" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">+ Add Member</text></g>
+<rect x="290" y="192" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="192" width="262" height="154" rx="0" fill="url(#g30)"/><g id="Badge_4_Members"><rect x="304" y="206" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="346.4" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4 Members</text></g><text x="304" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Worship Leader</text></g>
+<text x="306" y="382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Worship Leader</text>
+<text x="306" y="408" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="572" y="192" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="572" y="192" width="262" height="154" rx="0" fill="url(#g31)"/><g id="Badge_8_Members"><rect x="586" y="206" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="628.4" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">8 Members</text></g><text x="586" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Vocalist</text></g>
+<text x="588" y="382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Vocalist</text>
+<text x="588" y="408" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="854" y="192" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="854" y="192" width="262" height="154" rx="0" fill="url(#g32)"/><g id="Badge_5_Members"><rect x="868" y="206" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="910.4" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">5 Members</text></g><text x="868" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Acoustic Guitar</text></g>
+<text x="870" y="382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Acoustic Guitar</text>
+<text x="870" y="408" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="1136" y="192" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1136" y="192" width="262" height="154" rx="0" fill="url(#g33)"/><g id="Badge_3_Members"><rect x="1150" y="206" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="1192.4" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3 Members</text></g><text x="1150" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Electric Guitar</text></g>
+<text x="1152" y="382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Electric Guitar</text>
+<text x="1152" y="408" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="290" y="476" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="476" width="262" height="154" rx="0" fill="url(#g34)"/><g id="Badge_3_Members"><rect x="304" y="490" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="346.4" y="506" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3 Members</text></g><text x="304" y="616" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Bass</text></g>
+<text x="306" y="666" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Bass</text>
+<text x="306" y="692" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="572" y="476" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="572" y="476" width="262" height="154" rx="0" fill="url(#g35)"/><g id="Badge_4_Members"><rect x="586" y="490" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="628.4" y="506" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4 Members</text></g><text x="586" y="616" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Drums</text></g>
+<text x="588" y="666" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Drums</text>
+<text x="588" y="692" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="854" y="476" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="854" y="476" width="262" height="154" rx="0" fill="url(#g36)"/><g id="Badge_5_Members"><rect x="868" y="490" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="910.4" y="506" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">5 Members</text></g><text x="868" y="616" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Keyboard</text></g>
+<text x="870" y="666" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Keyboard</text>
+<text x="870" y="692" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+<rect x="1136" y="476" width="262" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1136" y="476" width="262" height="154" rx="0" fill="url(#g37)"/><g id="Badge_6_Members"><rect x="1150" y="490" width="84.8" height="24" rx="12" fill="#0A0A0A"/><text x="1192.4" y="506" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">6 Members</text></g><text x="1150" y="616" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">PA &amp; Projection</text></g>
+<text x="1152" y="666" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">PA &amp; Projection</text>
+<text x="1152" y="692" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">View roster &amp; assign to services →</text>
+</g>
+<g id="Footer">
+<rect x="250" y="832" width="1190" height="68" rx="0" fill="#1A1A1A"/>
+<text x="290" y="871" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Power Station (LCMS Balakong) — Community, Worship &amp; Events</text>
+<text x="1400" y="871" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="end">© 2026 BLK Project • Built with Love</text>
+</g>
+</svg>

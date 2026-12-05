@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Power Station UI Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #121214;
+      color: #f4f4f5;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #27272a;
+      margin-bottom: 14px;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #FE5708, #F5C842);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #0a0a0a;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .header p {
+      font-size: 11px;
+      color: #a1a1aa;
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a1a1aa;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .link-action {
+      color: #FE5708;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .link-action:hover { text-decoration: underline; }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #1c1c20;
+      border: 1px solid #27272a;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .item:hover {
+      border-color: #3f3f46;
+      background: #202025;
+    }
+    .item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: #FE5708;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+    .item-title {
+      font-weight: 600;
+      font-size: 12px;
+      color: #fafafa;
+    }
+    .item-desc {
+      font-size: 11px;
+      color: #a1a1aa;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      margin-bottom: 14px;
+    }
+    .opt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #e4e4e7;
+    }
+    .opt-row input { accent-color: #FE5708; cursor: pointer; }
+    .btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #FE5708, #e04600);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #a1a1aa;
+      min-height: 16px;
+      text-align: center;
+    }
+    .status.success { color: #4ade80; }
+    .status.error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">PS</div>
+    <div>
+      <h1>Power Station UI Kit</h1>
+      <p>LCMS Balakong • Full App Figma Generator</p>
+    </div>
+  </div>
+
+  <div class="section-label">
+    <span>Screens to Generate</span>
+    <button class="link-action" id="toggleAll">Deselect all</button>
+  </div>
+
+  <div class="list" id="screenList">
+    <label class="item">
+      <input type="checkbox" value="designSystem" checked />
+      <div>
+        <div class="item-title">Design System & Tokens</div>
+        <div class="item-desc">Colors, typography scale, buttons, badges, inputs & cards</div>
+      </div>
+    </label>
+    <label class="item">
+      <input type="checkbox" value="home" checked />
+      <div>
+        <div class="item-title">Home Dashboard</div>
+        <div class="item-desc">Hero, widgets, upcoming events, news, songs & testimonials</div>
+      </div>
+    </label>
+    <label class="item">
+      <input type="checkbox" value="events" checked />
+      <div>
+        <div class="item-title">Events</div>
+        <div class="item-desc">Search, sort, month-grouped event cards & likes</div>
+      </div>
+    </label>
+    <label class="item">
+      <input type="checkbox" value="news" checked />
+      <div>
+        <div class="item-title">News & Announcements</div>
+        <div class="item-desc">Search, date/name sorting, news grid & date ranges</div>
+      </div>
+    </label>
+    <label class="item">
+      <input type="checkbox" value="worship" checked />
+      <div>
+        <div class="item-title">Worship Suite (3 Screens)</div>
+        <div class="item-desc">Songs Library, Worship Band Roles, Schedule & Planner</div>
+      </div>
+    </label>
+    <label class="item">
+      <input type="checkbox" value="salvation" checked />
+      <div>
+        <div class="item-title">Salvation Experience</div>
+        <div class="item-desc">Dark gold hero, teaching steps, FAQ & commitment form</div>
+      </div>
+    </label>
+    <label class="item">
+      <input type="checkbox" value="auth" checked />
+      <div>
+        <div class="item-title">Auth (Login & Sign Up)</div>
+        <div class="item-desc">Split-screen presentation card + login & registration</div>
+      </div>
+    </label>
+  </div>
+
+  <div class="section-label"><span>Options</span></div>
+  <div class="options">
+    <label class="opt-row">
+      <input type="checkbox" id="createStyles" checked />
+      <span>Register Figma Paint & Text Styles</span>
+    </label>
+    <label class="opt-row">
+      <input type="checkbox" id="separatePages" checked />
+      <span>Organize into separate Figma Pages</span>
+    </label>
+  </div>
+
+  <button class="btn-primary" id="generateBtn">Generate UI in Figma</button>
+  <div class="status" id="status">Ready to generate native auto-layout frames.</div>
+
+  <script>
+    const checkboxes = () => Array.from(document.querySelectorAll('#screenList input[type="checkbox"]'));
+    const toggleAllBtn = document.getElementById('toggleAll');
+    const generateBtn = document.getElementById('generateBtn');
+    const statusEl = document.getElementById('status');
+
+    function updateToggleLabel() {
+      const allChecked = checkboxes().every(cb => cb.checked);
+      toggleAllBtn.textContent = allChecked ? 'Deselect all' : 'Select all';
+    }
+
+    toggleAllBtn.onclick = () => {
+      const allChecked = checkboxes().every(cb => cb.checked);
+      checkboxes().forEach(cb => { cb.checked = !allChecked; });
+      updateToggleLabel();
+    };
+
+    checkboxes().forEach(cb => cb.addEventListener('change', updateToggleLabel));
+
+    generateBtn.onclick = () => {
+      const screens = checkboxes().filter(cb => cb.checked).map(cb => cb.value);
+      if (screens.length === 0) {
+        statusEl.className = 'status error';
+        statusEl.textContent = 'Please select at least one screen.';
+        return;
+      }
+      generateBtn.disabled = true;
+      statusEl.className = 'status';
+      statusEl.textContent = 'Generating frames and styles...';
+      parent.postMessage({
+        pluginMessage: {
+          type: 'generate',
+          screens,
+          createStyles: document.getElementById('createStyles').checked,
+          separatePages: document.getElementById('separatePages').checked
+        }
+      }, '*');
+    };
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+      if (msg.type === 'progress') {
+        statusEl.className = 'status';
+        statusEl.textContent = msg.text;
+      } else if (msg.type === 'done') {
+        generateBtn.disabled = false;
+        statusEl.className = 'status success';
+        statusEl.textContent = msg.text;
+      } else if (msg.type === 'error') {
+        generateBtn.disabled = false;
+        statusEl.className = 'status error';
+        statusEl.textContent = 'Error: ' + msg.text;
+      }
+    };
+  </script>
+</body>
+</html>

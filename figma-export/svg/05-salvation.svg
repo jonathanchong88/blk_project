@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1840" viewBox="0 0 1440 1840">
+<defs>
+<linearGradient id="g38" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1C1508"/><stop offset="100%" stop-color="#0A0A0A"/></linearGradient>
+<linearGradient id="g39" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B87D00"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+<linearGradient id="g40" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B87D00"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+<linearGradient id="g41" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B87D00"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+</defs>
+<rect width="1440" height="1840" fill="#0A0A0A"/>
+<g id="SalvationHero">
+<rect x="0" y="0" width="1440" height="500" rx="0" fill="url(#g38)"/>
+<text x="720" y="118" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#F5C842" text-anchor="middle" letter-spacing="3.5">A NEW BEGINNING WITH CHRIST</text>
+<text x="720" y="224" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="92" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="-2">SALVATION</text>
+<rect x="688" y="250" width="64" height="3" rx="2" fill="url(#g39)"/>
+<text x="720" y="296" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="400" fill="#D4D4D8" text-anchor="middle">Discover the love of God, the hope found in Jesus, and how you can begin a new life today.</text>
+<g id="Button_MAKE_A_COMMITMENT"><rect x="590" y="344" width="260" height="50" rx="25" fill="url(#g40)"/><text x="720" y="374" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0A0A0A" text-anchor="middle">MAKE A COMMITMENT</text></g>
+</g>
+<g id="SalvationTeaching">
+<text x="720" y="560" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#B87D00" text-anchor="middle" letter-spacing="3">THE GOSPEL JOURNEY</text>
+<text x="720" y="602" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="middle">Four Truths That Change Everything</text>
+<rect x="120" y="636" width="285" height="220" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="144" y="686" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#F5C842" text-anchor="start">01</text>
+<text x="144" y="720" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">God Loves You</text>
+<text x="144" y="752" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">You were created with purpose and</text>
+<text x="144" y="774" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">unconditional love by a Father who</text>
+<text x="144" y="796" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">knows you by name.</text>
+<rect x="425" y="636" width="285" height="220" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="449" y="686" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#F5C842" text-anchor="start">02</text>
+<text x="449" y="720" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Our Separation</text>
+<text x="449" y="752" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Sin and brokenness separate us</text>
+<text x="449" y="774" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">from God, leaving a void nothing</text>
+<text x="449" y="796" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">else can truly satisfy.</text>
+<rect x="730" y="636" width="285" height="220" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="754" y="686" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#F5C842" text-anchor="start">03</text>
+<text x="754" y="720" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Jesus Made a Way</text>
+<text x="754" y="752" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Jesus gave His life on the cross</text>
+<text x="754" y="774" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">and rose again so we could be</text>
+<text x="754" y="796" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">forgiven and restored.</text>
+<rect x="1035" y="636" width="285" height="220" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="1059" y="686" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#F5C842" text-anchor="start">04</text>
+<text x="1059" y="720" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Respond in Faith</text>
+<text x="1059" y="752" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Salvation is a free gift—believe</text>
+<text x="1059" y="774" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">in Jesus, turn to Him, and invite</text>
+<text x="1059" y="796" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Him to lead your life.</text>
+</g>
+<g id="SalvationFAQ">
+<text x="720" y="932" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">Frequently Asked Questions</text>
+<rect x="280" y="964" width="880" height="114" rx="12" fill="#141416" stroke="#B87D00" stroke-width="1"/>
+<text x="304" y="1000" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">Do I need to have my whole life figured out first?</text>
+<text x="1136" y="1000" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" fill="#F5C842" text-anchor="end">−</text>
+<text x="304" y="1030" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Not at all. God invites you to come just as you are—faith is a journey of growing with Him and a caring church family.</text>
+<rect x="280" y="1094" width="880" height="62" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="304" y="1130" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">What happens after I pray the prayer of commitment?</text>
+<text x="1136" y="1130" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" fill="#F5C842" text-anchor="end">+</text>
+<rect x="280" y="1172" width="880" height="62" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="304" y="1208" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">Can someone from Power Station pray with me?</text>
+<text x="1136" y="1208" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700" fill="#F5C842" text-anchor="end">+</text>
+</g>
+<g id="CommitmentForm">
+<rect x="340" y="1296" width="760" height="464" rx="16" fill="#141416" stroke="#B87D00" stroke-width="1"/>
+<text x="384" y="1344" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#F5C842" text-anchor="start" letter-spacing="2.5">TAKE YOUR NEXT STEP</text>
+<text x="384" y="1384" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="start">I Decided to Follow Jesus</text>
+<text x="384" y="1412" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Share your decision so our pastors can celebrate with you, pray for you, and send a welcome guide.</text>
+<g id="Input"><rect x="384" y="1442" width="672" height="46" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1"/><text x="398" y="1470" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Full Name</text></g>
+<g id="Input"><rect x="384" y="1504" width="328" height="46" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1"/><text x="398" y="1532" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Email Address</text></g>
+<g id="Input"><rect x="728" y="1504" width="328" height="46" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1"/><text x="742" y="1532" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Phone / WhatsApp Number</text></g>
+<g id="Input"><rect x="384" y="1566" width="672" height="76" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1"/><text x="398" y="1609" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#A1A1AA" text-anchor="start">Prayer request or questions (optional)...</text></g>
+<g id="Button_SUBMIT_MY_COMMITMENT"><rect x="384" y="1666" width="250" height="48" rx="24" fill="url(#g41)"/><text x="509" y="1695" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0A0A0A" text-anchor="middle">SUBMIT MY COMMITMENT</text></g>
+</g>
+</svg>

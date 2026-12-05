@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2160" viewBox="0 0 1440 2160">
+<defs>
+<linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#141418"/><stop offset="100%" stop-color="#2A1810"/></linearGradient>
+<linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B87D00"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+<linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1E3A5F"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+<linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7C2D12"/><stop offset="100%" stop-color="#431407"/></linearGradient>
+<linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#312E81"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>
+<linearGradient id="g6" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#065F46"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+<linearGradient id="g7" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1E40AF"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+<linearGradient id="g8" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9A3412"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+<linearGradient id="g9" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4C1D95"/><stop offset="100%" stop-color="#2E1065"/></linearGradient>
+<linearGradient id="g10" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#831843"/><stop offset="100%" stop-color="#500724"/></linearGradient>
+<linearGradient id="g11" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0F766E"/><stop offset="100%" stop-color="#134E4A"/></linearGradient>
+</defs>
+<rect width="1440" height="2160" fill="#F8F9FA"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="250" height="2160" rx="0" fill="#1A1A1A"/>
+<text x="20" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start" letter-spacing="0.8">POWER STATION</text>
+<text x="20" y="64" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="start">(LCMS Balakong)</text>
+<rect x="16" y="84" width="218" height="1" rx="0" fill="#FFFFFF" opacity="0.1"/>
+<rect x="16" y="104" width="218" height="38" rx="8" fill="#FE5708"/>
+<text x="30" y="128" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Home</text>
+<text x="30" y="172" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Events</text>
+<text x="30" y="216" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Salvation</text>
+<text x="30" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Activities</text>
+<text x="30" y="304" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">News</text>
+<text x="30" y="348" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Users</text>
+<text x="30" y="392" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Commitments</text>
+<text x="30" y="428" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#71717A" text-anchor="start" letter-spacing="1.2">WORSHIP</text>
+<text x="30" y="466" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Songs</text>
+<text x="30" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Worship Band</text>
+<text x="30" y="554" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Schedule</text>
+</g>
+<g id="TopBar">
+<rect x="250" y="0" width="1190" height="64" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="284" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#71717A" text-anchor="start">Power Station • Community Portal</text>
+<rect x="1140" y="17" width="94" height="30" rx="6" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<text x="1187" y="36" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#3F3F46" text-anchor="middle">English ▾</text>
+<rect x="1246" y="16" width="92" height="32" rx="6" fill="#F4F4F5"/>
+<circle cx="1264" cy="32" r="9" fill="#FE5708"/>
+<text x="1280" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Profile</text>
+<text x="1358" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#FF4757" text-anchor="start">Logout</text>
+</g>
+<g id="MainContent">
+<g id="HeroBanner">
+<rect x="290" y="96" width="1110" height="240" rx="16" fill="url(#g1)"/>
+<g id="Badge_POWER_STATION_LCMS_BALAKONG"><rect x="334" y="132" width="228.8" height="24" rx="12" fill="#FE5708"/><text x="448.4" y="148" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">POWER STATION • LCMS BALAKONG</text></g>
+<text x="334" y="202" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="36" font-weight="900" fill="#FFFFFF" text-anchor="start">Welcome Home to Our Community</text>
+<text x="334" y="232" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="400" fill="#D4D4D8" text-anchor="start">Stay connected with upcoming church events, weekly worship setlists, community news, and life-changing gatherings.</text>
+<g id="Button_Explore_Events"><rect x="334" y="260" width="156" height="42" rx="8" fill="#FE5708"/><text x="412" y="286" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Explore Events</text></g>
+<g id="Button_KNOW_ABOUT_SALVATION"><rect x="504" y="260" width="210" height="42" rx="21" fill="url(#g2)"/><text x="609" y="286" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0A0A0A" text-anchor="middle">KNOW ABOUT SALVATION</text></g>
+</g>
+<g id="DashboardWidgets">
+<rect x="290" y="368" width="545" height="224" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="310" y="390" width="4" height="22" rx="2" fill="#007BFF"/>
+<text x="324" y="407" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#18181B" text-anchor="start">My Upcoming Schedule</text>
+<text x="810" y="406" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#007BFF" text-anchor="end">View all →</text>
+<text x="314" y="450" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#18181B" text-anchor="start">Sunday Celebration Service</text>
+<text x="314" y="468" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 6, 2026 • 10:00 AM</text>
+<g id="Badge_Worship_Leader"><rect x="682" y="444" width="120.8" height="24" rx="12" fill="#E3F2FD"/><text x="742.4" y="460" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Worship Leader</text></g>
+<text x="314" y="498" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#18181B" text-anchor="start">Youth Prayer &amp; Worship Night</text>
+<text x="314" y="516" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 11, 2026 • 8:00 PM</text>
+<g id="Badge_Acoustic_Guitar"><rect x="682" y="492" width="128" height="24" rx="12" fill="#E3F2FD"/><text x="746" y="508" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Acoustic Guitar</text></g>
+<text x="314" y="546" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="600" fill="#18181B" text-anchor="start">Christmas Eve Candlelight</text>
+<text x="314" y="564" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 24, 2026 • 7:30 PM</text>
+<g id="Badge_Vocalist"><rect x="682" y="540" width="77.6" height="24" rx="12" fill="#E3F2FD"/><text x="720.8" y="556" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Vocalist</text></g>
+<rect x="855" y="368" width="545" height="224" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="875" y="390" width="4" height="22" rx="2" fill="#FE5708"/>
+<text x="889" y="407" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="700" fill="#FE5708" text-anchor="start">Salvation Decisions</text>
+<text x="879" y="486" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="900" fill="#18181B" text-anchor="start">24</text>
+<text x="879" y="518" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Total commitments recorded this quarter • Click to review &amp; follow up</text>
+<g id="Badge__5_this_month"><rect x="879" y="542" width="113.60000000000001" height="24" rx="12" fill="#DCFCE7"/><text x="935.8" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#16A34A" text-anchor="middle">+5 this month</text></g>
+<g id="Badge_Admin_View"><rect x="1003" y="542" width="92" height="24" rx="12" fill="#F4F4F5"/><text x="1049" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#3F3F46" text-anchor="middle">Admin View</text></g>
+</g>
+<g id="UpcomingEvents">
+<text x="290" y="652" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#18181B" text-anchor="start">Upcoming Events</text>
+<g id="Button_View_All"><rect x="1296" y="628" width="104" height="36" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="1348" y="651" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#18181B" text-anchor="middle">View All</text></g>
+<rect x="290" y="680" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="680" width="356" height="138" rx="0" fill="url(#g3)"/><g id="Badge_UPCOMING"><rect x="304" y="694" width="77.6" height="24" rx="12" fill="#0A0A0A"/><text x="342.8" y="710" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">UPCOMING</text></g><text x="304" y="804" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Event Cover Photo</text></g>
+<text x="306" y="848" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Sunday Celebration Service</text>
+<text x="306" y="872" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 6, 2026 • Main Sanctuary</text>
+<text x="306" y="908" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FF4757" text-anchor="start">♥ 18 Likes</text>
+<text x="630" y="908" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FE5708" text-anchor="end">Details →</text>
+<rect x="667" y="680" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="680" width="356" height="138" rx="0" fill="url(#g4)"/><g id="Badge_UPCOMING"><rect x="681" y="694" width="77.6" height="24" rx="12" fill="#0A0A0A"/><text x="719.8" y="710" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">UPCOMING</text></g><text x="681" y="804" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Event Cover Photo</text></g>
+<text x="683" y="848" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Christmas Caroling Outreach</text>
+<text x="683" y="872" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 13, 2026 • Balakong Town</text>
+<text x="683" y="908" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FF4757" text-anchor="start">♥ 32 Likes</text>
+<text x="1007" y="908" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FE5708" text-anchor="end">Details →</text>
+<rect x="1044" y="680" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="680" width="356" height="138" rx="0" fill="url(#g5)"/><g id="Badge_UPCOMING"><rect x="1058" y="694" width="77.6" height="24" rx="12" fill="#0A0A0A"/><text x="1096.8" y="710" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">UPCOMING</text></g><text x="1058" y="804" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Event Cover Photo</text></g>
+<text x="1060" y="848" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">New Year Watchnight Service</text>
+<text x="1060" y="872" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 31, 2026 • Main Hall</text>
+<text x="1060" y="908" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FF4757" text-anchor="start">♥ 45 Likes</text>
+<text x="1384" y="908" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FE5708" text-anchor="end">Details →</text>
+</g>
+<g id="LatestNews">
+<text x="290" y="988" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#18181B" text-anchor="start">Latest News</text>
+<g id="Button_View_All"><rect x="1296" y="964" width="104" height="36" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="1348" y="987" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#18181B" text-anchor="middle">View All</text></g>
+<rect x="290" y="1016" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="1016" width="356" height="138" rx="0" fill="url(#g6)"/><g id="Badge_NEWS"><rect x="304" y="1030" width="54" height="24" rx="12" fill="#0A0A0A"/><text x="331" y="1046" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEWS</text></g><text x="304" y="1140" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Announcement Visual</text></g>
+<text x="306" y="1184" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">December Food Bank Drive</text>
+<text x="306" y="1208" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 1 — Dec 20, 2026</text>
+<rect x="667" y="1016" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="1016" width="356" height="138" rx="0" fill="url(#g7)"/><g id="Badge_NEWS"><rect x="681" y="1030" width="54" height="24" rx="12" fill="#0A0A0A"/><text x="708" y="1046" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEWS</text></g><text x="681" y="1140" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Announcement Visual</text></g>
+<text x="683" y="1184" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Baptism Class Registration Open</text>
+<text x="683" y="1208" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 5 — Dec 18, 2026</text>
+<rect x="1044" y="1016" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="1016" width="356" height="138" rx="0" fill="url(#g8)"/><g id="Badge_NEWS"><rect x="1058" y="1030" width="54" height="24" rx="12" fill="#0A0A0A"/><text x="1085" y="1046" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEWS</text></g><text x="1058" y="1140" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Announcement Visual</text></g>
+<text x="1060" y="1184" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Youth Camp 2027 Early Bird</text>
+<text x="1060" y="1208" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Dec 10 — Jan 15, 2027</text>
+</g>
+<g id="NewSongs">
+<text x="290" y="1324" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#18181B" text-anchor="start">New Worship Songs</text>
+<g id="Button_View_All"><rect x="1296" y="1300" width="104" height="36" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="1348" y="1323" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#18181B" text-anchor="middle">View All</text></g>
+<rect x="290" y="1352" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="1352" width="356" height="138" rx="0" fill="url(#g9)"/><g id="Badge_WORSHIP"><rect x="304" y="1366" width="70.4" height="24" rx="12" fill="#0A0A0A"/><text x="339.2" y="1382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">WORSHIP</text></g><text x="304" y="1476" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Song Artwork</text></g>
+<text x="306" y="1520" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Goodness of God</text>
+<g id="Badge_NEW"><rect x="576" y="1502" width="54" height="24" rx="12" fill="#FF4757"/><text x="603" y="1518" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEW</text></g>
+<text x="306" y="1544" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Bethel Music • English</text>
+<rect x="667" y="1352" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="1352" width="356" height="138" rx="0" fill="url(#g10)"/><g id="Badge_WORSHIP"><rect x="681" y="1366" width="70.4" height="24" rx="12" fill="#0A0A0A"/><text x="716.2" y="1382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">WORSHIP</text></g><text x="681" y="1476" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Song Artwork</text></g>
+<text x="683" y="1520" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">恩典之路 (Path of Grace)</text>
+<g id="Badge_NEW"><rect x="953" y="1502" width="54" height="24" rx="12" fill="#FF4757"/><text x="980" y="1518" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEW</text></g>
+<text x="683" y="1544" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Stream of Praise • Chinese</text>
+<rect x="1044" y="1352" width="356" height="250" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="1352" width="356" height="138" rx="0" fill="url(#g11)"/><g id="Badge_WORSHIP"><rect x="1058" y="1366" width="70.4" height="24" rx="12" fill="#0A0A0A"/><text x="1093.2" y="1382" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">WORSHIP</text></g><text x="1058" y="1476" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Song Artwork</text></g>
+<text x="1060" y="1520" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Build My Life</text>
+<text x="1060" y="1544" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Housefires • English</text>
+</g>
+<g id="WelcomeTestimonials">
+<rect x="290" y="1648" width="1110" height="390" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="845" y="1700" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="900" fill="#18181B" text-anchor="middle">Words of Welcome</text>
+<rect x="817" y="1714" width="56" height="3" rx="2" fill="#F0A500"/>
+<text x="845" y="1740" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#71717A" text-anchor="middle">Hear from our pastors and community leaders at LCMS Balakong.</text>
+<rect x="326" y="1772" width="334" height="230" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<circle cx="493" cy="1820" r="28" fill="#1A1A1A"/>
+<text x="493" y="1878" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="middle">&quot;No matter where you are in life, there is a place</text>
+<text x="493" y="1898" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="middle">for you here. Welcome home to Power Station.&quot;</text>
+<text x="493" y="1946" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="middle">Ps. Daniel Tan</text>
+<text x="493" y="1966" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#F0A500" text-anchor="middle">Senior Pastor</text>
+<rect x="678" y="1772" width="334" height="230" rx="12" fill="#FFFFFF" stroke="#F0A500" stroke-width="2"/>
+<circle cx="845" cy="1820" r="28" fill="#FE5708"/>
+<text x="845" y="1878" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="middle">&quot;Worship is more than music—it is our community</text>
+<text x="845" y="1898" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="middle">lifting one voice in gratitude and hope every week.&quot;</text>
+<text x="845" y="1946" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="middle">Rachel Lim</text>
+<text x="845" y="1966" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#F0A500" text-anchor="middle">Worship Director</text>
+<rect x="1030" y="1772" width="334" height="230" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<circle cx="1197" cy="1820" r="28" fill="#1A1A1A"/>
+<text x="1197" y="1878" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="middle">&quot;We believe in growing together through authentic</text>
+<text x="1197" y="1898" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#3F3F46" text-anchor="middle">fellowship, service, and joyful gatherings.&quot;</text>
+<text x="1197" y="1946" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="middle">Jonathan Chong</text>
+<text x="1197" y="1966" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#F0A500" text-anchor="middle">Youth &amp; Community</text>
+</g>
+</g>
+<g id="Footer">
+<rect x="250" y="2092" width="1190" height="68" rx="0" fill="#1A1A1A"/>
+<text x="290" y="2131" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Power Station (LCMS Balakong) — Community, Worship &amp; Events</text>
+<text x="1400" y="2131" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="end">© 2026 BLK Project • Built with Love</text>
+</g>
+</svg>

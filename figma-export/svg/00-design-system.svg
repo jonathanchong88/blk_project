@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 1440 1080">
+<defs>
+
+</defs>
+<rect width="1440" height="1080" fill="#FFFFFF"/>
+<g id="Header">
+<g id="Badge_DESIGN_SYSTEM_v1_0"><rect x="56" y="48" width="149.6" height="24" rx="12" fill="#FE5708"/><text x="130.8" y="64" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">DESIGN SYSTEM v1.0</text></g>
+<text x="56" y="112" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="36" font-weight="900" fill="#18181B" text-anchor="start">Power Station (BLK Project) UI Kit</text>
+<text x="56" y="140" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="400" fill="#71717A" text-anchor="start">Foundational color tokens, typography scale, and reusable interface components for LCMS Balakong.</text>
+</g>
+<g id="ColorPalette">
+<text x="56" y="196" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#18181B" text-anchor="start">01. Color Palette</text>
+<rect x="56" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="56" y="216" width="120" height="68" rx="10" fill="#FE5708"/>
+<rect x="56" y="274" width="120" height="10" rx="0" fill="#FE5708"/>
+<text x="66" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Power Orange</text>
+<text x="66" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#FE5708</text>
+<rect x="190" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="190" y="216" width="120" height="68" rx="10" fill="#B87D00"/>
+<rect x="190" y="274" width="120" height="10" rx="0" fill="#B87D00"/>
+<text x="200" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Salvation Gold</text>
+<text x="200" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#B87D00</text>
+<rect x="324" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="324" y="216" width="120" height="68" rx="10" fill="#F5C842"/>
+<rect x="324" y="274" width="120" height="10" rx="0" fill="#F5C842"/>
+<text x="334" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Gold Highlight</text>
+<text x="334" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#F5C842</text>
+<rect x="458" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="458" y="216" width="120" height="68" rx="10" fill="#007BFF"/>
+<rect x="458" y="274" width="120" height="10" rx="0" fill="#007BFF"/>
+<text x="468" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Schedule Blue</text>
+<text x="468" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#007BFF</text>
+<rect x="592" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="592" y="216" width="120" height="68" rx="10" fill="#1A1A1A"/>
+<rect x="592" y="274" width="120" height="10" rx="0" fill="#1A1A1A"/>
+<text x="602" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Charcoal</text>
+<text x="602" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#1A1A1A</text>
+<rect x="726" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="726" y="216" width="120" height="68" rx="10" fill="#0A0A0A"/>
+<rect x="726" y="274" width="120" height="10" rx="0" fill="#0A0A0A"/>
+<text x="736" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Salvation Black</text>
+<text x="736" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#0A0A0A</text>
+<rect x="860" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="860" y="216" width="120" height="68" rx="10" fill="#F8F9FA"/>
+<rect x="860" y="274" width="120" height="10" rx="0" fill="#F8F9FA"/>
+<text x="870" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Surface Light</text>
+<text x="870" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#F8F9FA</text>
+<rect x="994" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="994" y="216" width="120" height="68" rx="10" fill="#E4E4E7"/>
+<rect x="994" y="274" width="120" height="10" rx="0" fill="#E4E4E7"/>
+<text x="1004" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Border Gray</text>
+<text x="1004" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#E4E4E7</text>
+<rect x="1128" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="1128" y="216" width="120" height="68" rx="10" fill="#FF4757"/>
+<rect x="1128" y="274" width="120" height="10" rx="0" fill="#FF4757"/>
+<text x="1138" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Danger Red</text>
+<text x="1138" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#FF4757</text>
+<rect x="1262" y="216" width="120" height="118" rx="10" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<rect x="1262" y="216" width="120" height="68" rx="10" fill="#16A34A"/>
+<rect x="1262" y="274" width="120" height="10" rx="0" fill="#16A34A"/>
+<text x="1272" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">Success Green</text>
+<text x="1272" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">#16A34A</text>
+</g>
+<g id="Typography">
+<text x="56" y="386" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#18181B" text-anchor="start">02. Typography (Inter)</text>
+<rect x="56" y="406" width="1328" height="310" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="84" y="462" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#71717A" text-anchor="start">Display Hero — 44px Black</text>
+<text x="310" y="462" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="44" font-weight="900" fill="#18181B" text-anchor="start">Welcome to Power Station</text>
+<text x="84" y="514" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#71717A" text-anchor="start">Heading 1 — 30px Bold</text>
+<text x="310" y="514" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="30" font-weight="700" fill="#18181B" text-anchor="start">Upcoming Community Events</text>
+<text x="84" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#71717A" text-anchor="start">Heading 2 — 22px Bold</text>
+<text x="310" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" fill="#18181B" text-anchor="start">Worship Schedule &amp; Service Planner</text>
+<text x="84" y="598" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#71717A" text-anchor="start">Heading 3 — 16px SemiBold</text>
+<text x="310" y="598" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#18181B" text-anchor="start">Sunday Celebration Service — LCMS Balakong</text>
+<text x="84" y="636" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#71717A" text-anchor="start">Body Regular — 14px Regular</text>
+<text x="310" y="636" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#18181B" text-anchor="start">Stay connected with our community. Discover upcoming events, worship setlists, and local activities.</text>
+<text x="84" y="674" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#71717A" text-anchor="start">Caption — 11px Bold</text>
+<text x="310" y="674" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">WORSHIP MINISTRY • UPDATED DEC 2026</text>
+</g>
+<g id="Components">
+<text x="56" y="766" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#18181B" text-anchor="start">03. Core Components</text>
+<rect x="56" y="786" width="650" height="236" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="80" y="818" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Buttons</text>
+<g id="Button_Primary_Action"><rect x="80" y="834" width="136" height="40" rx="8" fill="#1A1A1A"/><text x="148" y="859" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Primary Action</text></g>
+<g id="Button_Orange_CTA"><rect x="228" y="834" width="124" height="40" rx="8" fill="#FE5708"/><text x="290" y="859" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Orange CTA</text></g>
+<g id="Button_Plan_Service"><rect x="364" y="834" width="120" height="40" rx="8" fill="#007BFF"/><text x="424" y="859" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Plan Service</text></g>
+<g id="Button_Secondary"><rect x="496" y="834" width="120" height="40" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="556" y="859" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#18181B" text-anchor="middle">Secondary</text></g>
+<text x="80" y="912" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Status &amp; Role Badges</text>
+<g id="Badge_NEW"><rect x="80" y="928" width="54" height="24" rx="12" fill="#FF4757"/><text x="107" y="944" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEW</text></g>
+<g id="Badge_Worship_Leader"><rect x="146" y="928" width="120.8" height="24" rx="12" fill="#E3F2FD"/><text x="206.4" y="944" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Worship Leader</text></g>
+<g id="Badge_Acoustic_Guitar"><rect x="284" y="928" width="128" height="24" rx="12" fill="#FEF3C7"/><text x="348" y="944" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#B87D00" text-anchor="middle">Acoustic Guitar</text></g>
+<g id="Badge_Approved"><rect x="420" y="928" width="77.6" height="24" rx="12" fill="#DCFCE7"/><text x="458.8" y="944" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#16A34A" text-anchor="middle">Approved</text></g>
+<g id="Badge_Admin"><rect x="514" y="928" width="56" height="24" rx="12" fill="#1A1A1A"/><text x="542" y="944" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Admin</text></g>
+<rect x="734" y="786" width="650" height="236" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="758" y="818" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Inputs &amp; Selectors</text>
+<g id="Input"><rect x="758" y="836" width="602" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="772" y="862" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Search events / 搜索活动</text><text x="1346" y="862" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="end">⌕</text></g>
+<g id="Input"><rect x="758" y="892" width="602" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="772" y="918" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Email address (e.g. member@powerstation.my)</text></g>
+<g id="Input"><rect x="758" y="948" width="602" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="772" y="974" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Sort by: Latest</text><text x="1346" y="974" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="end">▾</text></g>
+</g>
+</svg>

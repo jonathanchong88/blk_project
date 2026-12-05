@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs>
+<linearGradient id="g24" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4C1D95"/><stop offset="100%" stop-color="#2E1065"/></linearGradient>
+<linearGradient id="g25" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#831843"/><stop offset="100%" stop-color="#500724"/></linearGradient>
+<linearGradient id="g26" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0F766E"/><stop offset="100%" stop-color="#134E4A"/></linearGradient>
+<linearGradient id="g27" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+<linearGradient id="g28" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#78350F"/></linearGradient>
+<linearGradient id="g29" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#374151"/><stop offset="100%" stop-color="#111827"/></linearGradient>
+</defs>
+<rect width="1440" height="960" fill="#F8F9FA"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="250" height="960" rx="0" fill="#1A1A1A"/>
+<text x="20" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start" letter-spacing="0.8">POWER STATION</text>
+<text x="20" y="64" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="start">(LCMS Balakong)</text>
+<rect x="16" y="84" width="218" height="1" rx="0" fill="#FFFFFF" opacity="0.1"/>
+<text x="30" y="128" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Home</text>
+<text x="30" y="172" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Events</text>
+<text x="30" y="216" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Salvation</text>
+<text x="30" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Activities</text>
+<text x="30" y="304" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">News</text>
+<text x="30" y="348" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Users</text>
+<text x="30" y="392" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Commitments</text>
+<text x="30" y="428" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#71717A" text-anchor="start" letter-spacing="1.2">WORSHIP</text>
+<rect x="16" y="442" width="218" height="38" rx="8" fill="#FE5708"/>
+<text x="30" y="466" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">Songs</text>
+<text x="30" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Worship Band</text>
+<text x="30" y="554" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Schedule</text>
+</g>
+<g id="TopBar">
+<rect x="250" y="0" width="1190" height="64" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="284" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#71717A" text-anchor="start">Power Station • Community Portal</text>
+<rect x="1140" y="17" width="94" height="30" rx="6" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<text x="1187" y="36" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#3F3F46" text-anchor="middle">English ▾</text>
+<rect x="1246" y="16" width="92" height="32" rx="6" fill="#F4F4F5"/>
+<circle cx="1264" cy="32" r="9" fill="#FE5708"/>
+<text x="1280" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Profile</text>
+<text x="1358" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#FF4757" text-anchor="start">Logout</text>
+</g>
+<g id="MainContent">
+<text x="290" y="124" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#18181B" text-anchor="start">Worship Songs Library</text>
+<text x="290" y="148" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#71717A" text-anchor="start">Browse chord charts, lyrics, keys, and multilingual worship repertoire.</text>
+<g id="Button__Add_Song"><rect x="1270" y="104" width="130" height="40" rx="8" fill="#FE5708"/><text x="1335" y="129" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">+ Add Song</text></g>
+<g id="Input"><rect x="290" y="172" width="940" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="304" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Search songs or authors...</text><text x="1216" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="end">⌕</text></g>
+<g id="Input"><rect x="1242" y="172" width="158" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="1256" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Sort: Latest</text><text x="1386" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="end">▾</text></g>
+<rect x="290" y="244" width="356" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="244" width="356" height="150" rx="0" fill="url(#g24)"/><g id="Badge_Key_A"><rect x="304" y="258" width="63.2" height="24" rx="12" fill="#0A0A0A"/><text x="335.6" y="274" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Key: A</text></g><text x="304" y="380" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Chord Chart &amp; Lyrics</text></g>
+<text x="306" y="432" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Goodness of God</text>
+<g id="Badge_NEW"><rect x="576" y="414" width="54" height="24" rx="12" fill="#FF4757"/><text x="603" y="430" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEW</text></g>
+<text x="306" y="460" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Bethel Music • English</text>
+<rect x="667" y="244" width="356" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="244" width="356" height="150" rx="0" fill="url(#g25)"/><g id="Badge_Key_G"><rect x="681" y="258" width="63.2" height="24" rx="12" fill="#0A0A0A"/><text x="712.6" y="274" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Key: G</text></g><text x="681" y="380" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Chord Chart &amp; Lyrics</text></g>
+<text x="683" y="432" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">恩典之路 (Path of Grace)</text>
+<g id="Badge_NEW"><rect x="953" y="414" width="54" height="24" rx="12" fill="#FF4757"/><text x="980" y="430" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEW</text></g>
+<text x="683" y="460" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Stream of Praise • Chinese</text>
+<rect x="1044" y="244" width="356" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="244" width="356" height="150" rx="0" fill="url(#g26)"/><g id="Badge_Key_E"><rect x="1058" y="258" width="63.2" height="24" rx="12" fill="#0A0A0A"/><text x="1089.6" y="274" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Key: E</text></g><text x="1058" y="380" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Chord Chart &amp; Lyrics</text></g>
+<text x="1060" y="432" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Way Maker</text>
+<text x="1060" y="460" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Sinach • English</text>
+<rect x="290" y="528" width="356" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="528" width="356" height="150" rx="0" fill="url(#g27)"/><g id="Badge_Key_G"><rect x="304" y="542" width="63.2" height="24" rx="12" fill="#0A0A0A"/><text x="335.6" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Key: G</text></g><text x="304" y="664" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Chord Chart &amp; Lyrics</text></g>
+<text x="306" y="716" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Build My Life</text>
+<text x="306" y="744" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Housefires • English</text>
+<rect x="667" y="528" width="356" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="528" width="356" height="150" rx="0" fill="url(#g28)"/><g id="Badge_Key_D"><rect x="681" y="542" width="63.2" height="24" rx="12" fill="#0A0A0A"/><text x="712.6" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Key: D</text></g><text x="681" y="664" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Chord Chart &amp; Lyrics</text></g>
+<text x="683" y="716" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">活出愛 (Live Out Love)</text>
+<g id="Badge_NEW"><rect x="953" y="698" width="54" height="24" rx="12" fill="#FF4757"/><text x="980" y="714" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">NEW</text></g>
+<text x="683" y="744" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Stream of Praise • Chinese</text>
+<rect x="1044" y="528" width="356" height="258" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="528" width="356" height="150" rx="0" fill="url(#g29)"/><g id="Badge_Key_B"><rect x="1058" y="542" width="63.2" height="24" rx="12" fill="#0A0A0A"/><text x="1089.6" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">Key: B</text></g><text x="1058" y="664" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Chord Chart &amp; Lyrics</text></g>
+<text x="1060" y="716" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Gratitude</text>
+<text x="1060" y="744" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Brandon Lake • English</text>
+</g>
+<g id="Footer">
+<rect x="250" y="892" width="1190" height="68" rx="0" fill="#1A1A1A"/>
+<text x="290" y="931" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Power Station (LCMS Balakong) — Community, Worship &amp; Events</text>
+<text x="1400" y="931" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="end">© 2026 BLK Project • Built with Love</text>
+</g>
+</svg>

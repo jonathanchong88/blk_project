@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040">
+<defs>
+<linearGradient id="g18" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#065F46"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+<linearGradient id="g19" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1E40AF"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+<linearGradient id="g20" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9A3412"/><stop offset="100%" stop-color="#7C2D12"/></linearGradient>
+<linearGradient id="g21" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+<linearGradient id="g22" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6B21A8"/><stop offset="100%" stop-color="#3B0764"/></linearGradient>
+<linearGradient id="g23" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B45309"/><stop offset="100%" stop-color="#78350F"/></linearGradient>
+</defs>
+<rect width="1440" height="1040" fill="#F8F9FA"/>
+<g id="Sidebar">
+<rect x="0" y="0" width="250" height="1040" rx="0" fill="#1A1A1A"/>
+<text x="20" y="44" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start" letter-spacing="0.8">POWER STATION</text>
+<text x="20" y="64" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="start">(LCMS Balakong)</text>
+<rect x="16" y="84" width="218" height="1" rx="0" fill="#FFFFFF" opacity="0.1"/>
+<text x="30" y="128" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Home</text>
+<text x="30" y="172" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Events</text>
+<text x="30" y="216" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Salvation</text>
+<text x="30" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Activities</text>
+<rect x="16" y="280" width="218" height="38" rx="8" fill="#FE5708"/>
+<text x="30" y="304" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">News</text>
+<text x="30" y="348" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Users</text>
+<text x="30" y="392" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Commitments</text>
+<text x="30" y="428" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#71717A" text-anchor="start" letter-spacing="1.2">WORSHIP</text>
+<text x="30" y="466" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Songs</text>
+<text x="30" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Worship Band</text>
+<text x="30" y="554" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" fill="#A1A1AA" text-anchor="start">Schedule</text>
+</g>
+<g id="TopBar">
+<rect x="250" y="0" width="1190" height="64" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="284" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#71717A" text-anchor="start">Power Station • Community Portal</text>
+<rect x="1140" y="17" width="94" height="30" rx="6" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>
+<text x="1187" y="36" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#3F3F46" text-anchor="middle">English ▾</text>
+<rect x="1246" y="16" width="92" height="32" rx="6" fill="#F4F4F5"/>
+<circle cx="1264" cy="32" r="9" fill="#FE5708"/>
+<text x="1280" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">Profile</text>
+<text x="1358" y="37" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#FF4757" text-anchor="start">Logout</text>
+</g>
+<g id="MainContent">
+<text x="290" y="124" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="900" fill="#18181B" text-anchor="start">News &amp; Announcements</text>
+<text x="290" y="148" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="400" fill="#71717A" text-anchor="start">Stay informed with church notices, community drives, and ministry updates.</text>
+<g id="Button_Past_News"><rect x="1130" y="104" width="118" height="40" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="1189" y="129" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#18181B" text-anchor="middle">Past News</text></g>
+<g id="Button__Create_News"><rect x="1260" y="104" width="140" height="40" rx="8" fill="#FE5708"/><text x="1330" y="129" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">+ Create News</text></g>
+<g id="Input"><rect x="290" y="172" width="890" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="304" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Search news &amp; announcements...</text><text x="1166" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500" fill="#A1A1AA" text-anchor="end">⌕</text></g>
+<g id="Button_Date_"><rect x="1192" y="172" width="98" height="42" rx="8" fill="#007BFF"/><text x="1241" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Date ↓</text></g>
+<g id="Button_Name"><rect x="1302" y="172" width="98" height="42" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="1351" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#18181B" text-anchor="middle">Name</text></g>
+<rect x="290" y="244" width="356" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="244" width="356" height="150" rx="0" fill="url(#g18)"/><g id="Badge_ANNOUNCEMENT"><rect x="304" y="258" width="106.4" height="24" rx="12" fill="#0A0A0A"/><text x="357.2" y="274" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANNOUNCEMENT</text></g><text x="304" y="380" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Dec 1 — Dec 20, 2026</text></g>
+<g id="Badge_Dec_1_Dec_20_2026"><rect x="306" y="410" width="164" height="24" rx="12" fill="#E3F2FD"/><text x="388" y="426" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Dec 1 — Dec 20, 2026</text></g>
+<text x="306" y="458" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">December Food Bank Drive</text>
+<text x="306" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#52525B" text-anchor="start">Help bless 100 local families in Balakong with groceries.</text>
+<text x="306" y="540" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FE5708" text-anchor="start">Read more →</text>
+<text x="630" y="540" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="end">Edit • Delete</text>
+<rect x="667" y="244" width="356" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="244" width="356" height="150" rx="0" fill="url(#g19)"/><g id="Badge_ANNOUNCEMENT"><rect x="681" y="258" width="106.4" height="24" rx="12" fill="#0A0A0A"/><text x="734.2" y="274" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANNOUNCEMENT</text></g><text x="681" y="380" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Dec 5 — Dec 18, 2026</text></g>
+<g id="Badge_Dec_5_Dec_18_2026"><rect x="683" y="410" width="164" height="24" rx="12" fill="#E3F2FD"/><text x="765" y="426" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Dec 5 — Dec 18, 2026</text></g>
+<text x="683" y="458" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Baptism Class Registration</text>
+<text x="683" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#52525B" text-anchor="start">Sign up for our 3-week baptism preparation class.</text>
+<text x="683" y="540" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FE5708" text-anchor="start">Read more →</text>
+<text x="1007" y="540" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="end">Edit • Delete</text>
+<rect x="1044" y="244" width="356" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="244" width="356" height="150" rx="0" fill="url(#g20)"/><g id="Badge_ANNOUNCEMENT"><rect x="1058" y="258" width="106.4" height="24" rx="12" fill="#0A0A0A"/><text x="1111.2" y="274" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANNOUNCEMENT</text></g><text x="1058" y="380" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Dec 10 — Jan 15, 2027</text></g>
+<g id="Badge_Dec_10_Jan_15_2027"><rect x="1060" y="410" width="171.20000000000002" height="24" rx="12" fill="#E3F2FD"/><text x="1145.6" y="426" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Dec 10 — Jan 15, 2027</text></g>
+<text x="1060" y="458" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Youth Camp 2027 Early Bird</text>
+<text x="1060" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#52525B" text-anchor="start">Early bird pricing is open for ages 13–22. Reserve today.</text>
+<text x="1060" y="540" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FE5708" text-anchor="start">Read more →</text>
+<text x="1384" y="540" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="end">Edit • Delete</text>
+<rect x="290" y="588" width="356" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="290" y="588" width="356" height="150" rx="0" fill="url(#g21)"/><g id="Badge_ANNOUNCEMENT"><rect x="304" y="602" width="106.4" height="24" rx="12" fill="#0A0A0A"/><text x="357.2" y="618" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANNOUNCEMENT</text></g><text x="304" y="724" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Dec 6 — Dec 27, 2026</text></g>
+<g id="Badge_Dec_6_Dec_27_2026"><rect x="306" y="754" width="164" height="24" rx="12" fill="#E3F2FD"/><text x="388" y="770" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Dec 6 — Dec 27, 2026</text></g>
+<text x="306" y="802" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Sunday Parking Advisory</text>
+<text x="306" y="828" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#52525B" text-anchor="start">Shuttle vans operate from the east lot starting 9:15 AM.</text>
+<text x="306" y="884" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FE5708" text-anchor="start">Read more →</text>
+<text x="630" y="884" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="end">Edit • Delete</text>
+<rect x="667" y="588" width="356" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="667" y="588" width="356" height="150" rx="0" fill="url(#g22)"/><g id="Badge_ANNOUNCEMENT"><rect x="681" y="602" width="106.4" height="24" rx="12" fill="#0A0A0A"/><text x="734.2" y="618" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANNOUNCEMENT</text></g><text x="681" y="724" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Jan 4 — Jan 18, 2027</text></g>
+<g id="Badge_Jan_4_Jan_18_2027"><rect x="683" y="754" width="164" height="24" rx="12" fill="#E3F2FD"/><text x="765" y="770" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Jan 4 — Jan 18, 2027</text></g>
+<text x="683" y="802" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Choir &amp; Band Auditions</text>
+<text x="683" y="828" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#52525B" text-anchor="start">Join our vocalists, musicians, and AV production crew.</text>
+<text x="683" y="884" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FE5708" text-anchor="start">Read more →</text>
+<text x="1007" y="884" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="end">Edit • Delete</text>
+<rect x="1044" y="588" width="356" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Cover"><rect x="1044" y="588" width="356" height="150" rx="0" fill="url(#g23)"/><g id="Badge_ANNOUNCEMENT"><rect x="1058" y="602" width="106.4" height="24" rx="12" fill="#0A0A0A"/><text x="1111.2" y="618" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANNOUNCEMENT</text></g><text x="1058" y="724" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="start">Jan 24, 2027</text></g>
+<g id="Badge_Jan_24_2027"><rect x="1060" y="754" width="106.4" height="24" rx="12" fill="#E3F2FD"/><text x="1113.2" y="770" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#1565C0" text-anchor="middle">Jan 24, 2027</text></g>
+<text x="1060" y="802" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Annual General Meeting</text>
+<text x="1060" y="828" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#52525B" text-anchor="start">Members are invited to attend immediately after service.</text>
+<text x="1060" y="884" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FE5708" text-anchor="start">Read more →</text>
+<text x="1384" y="884" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="end">Edit • Delete</text>
+</g>
+<g id="Footer">
+<rect x="250" y="972" width="1190" height="68" rx="0" fill="#1A1A1A"/>
+<text x="290" y="1011" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Power Station (LCMS Balakong) — Community, Worship &amp; Events</text>
+<text x="1400" y="1011" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="end">© 2026 BLK Project • Built with Love</text>
+</g>
+</svg>
