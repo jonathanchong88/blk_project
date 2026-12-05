@@ -1,12 +1,16 @@
 {
-  "name": "Power Station (BLK Project) — UI Generator",
+  "name": "Power Station (BLK Project) — UI Generator 1.1",
   "id": "blk-project-power-station-ui-generator",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
   "documentAccess": "dynamic-page",
-  "editorType": ["figma"],
+  "editorType": [
+    "figma"
+  ],
   "networkAccess": {
-    "allowedDomains": ["none"]
+    "allowedDomains": [
+      "none"
+    ]
   }
 }

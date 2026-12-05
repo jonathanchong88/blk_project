@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import QrCheckInPass from './QrCheckInPass';
 
 function EventDetail({ token, BASE_URL }) {
     const [event, setEvent] = useState(null);
@@ -10,6 +11,7 @@ function EventDetail({ token, BASE_URL }) {
     const [attendees, setAttendees] = useState([]);
     const [isAttending, setIsAttending] = useState(false);
     const [currentUserId, setCurrentUserId] = useState(null);
+    const [currentUserName, setCurrentUserName] = useState(null);
     const [setlist, setSetlist] = useState([]);
     const [showSongModal, setShowSongModal] = useState(false);
     const [allSongs, setAllSongs] = useState([]);
@@ -107,6 +109,7 @@ function EventDetail({ token, BASE_URL }) {
                 if (data) {
                     setUserRole(data.role);
                     setCurrentUserId(data.id);
+                    setCurrentUserName(data.full_name || data.name || data.username || null);
                 }
             });
         }
@@ -464,12 +467,26 @@ function EventDetail({ token, BASE_URL }) {
                 <div style={{ marginTop: '20px' }}>
                     <button onClick={handleAttend} className={`attend-btn ${isAttending ? 'attending' : ''}`} disabled={isPastEvent} style={isPastEvent ? { opacity: 0.6, cursor: 'not-allowed' } : {}}>{isAttending ? 'RSVP\'d ✓' : 'RSVP'}</button>
                 </div>
+                {token && isAttending && !isPastEvent && currentUserId && (
+                    <QrCheckInPass
+                        eventId={event.id}
+                        eventTitle={event.title}
+                        eventDate={event.date}
+                        userId={currentUserId}
+                        memberName={currentUserName}
+                        memberRole={userRole}
+                        checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
+                    />
+                )}
             </div>
 
             {token && ['admin', 'editor', 'developer'].includes(userRole) && (
                 <div className="event-info-card" style={{ marginTop: '20px', padding: 0, overflow: 'hidden' }}>
-                    <div style={{ padding: '15px 20px', borderBottom: '1px solid #eee', backgroundColor: '#fff' }}>
+                    <div style={{ padding: '15px 20px', borderBottom: '1px solid #eee', backgroundColor: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#2c3e50' }}>Check-in Management</h3>
+                        <Link to={`/studio/scanner?eventId=${id}`} className="ps-rsvp-btn" style={{ textDecoration: 'none' }}>
+                            Open QR Scanner
+                        </Link>
                     </div>
                     
                     <div style={{ padding: '20px' }}>
