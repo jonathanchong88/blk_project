@@ -18,24 +18,25 @@ Follow this workflow whenever working on a Power Station (`PS-XXX`) Trello ticke
   - Use Power Station CSS custom properties in `frontend/src/App.css` (`--ps-orange: #FE5708`, `--ps-charcoal: #1A1A1A`, `--ps-gold: #B87D00`, `--ps-gold-glow: #F5C842`, `--ps-blue: #007BFF`, `--ps-surface: #F8F9FA`, `--ps-success: #16A34A`, `--ps-danger: #FF4757`, `--ps-purple: #7C3AED`).
   - Add bilingual (`en` and `zh`) keys to `frontend/src/i18n.js` for all user-facing strings.
 
-## 2. Figma SVG Reference Map
+## 2. Trello Ticket & Figma SVG Reference Map
 
-Before planning or coding, inspect the matching SVG export(s) in `figma-export/svg/`:
+Always fetch the target Trello card with `trelloReadCard` (`action: "get"`) before planning so the exact scope and acceptance criteria come directly from Trello.
 
-| Ticket | Focus | SVG Export(s) |
+| Ticket | Trello Card | Figma SVG Export(s) |
 | --- | --- | --- |
-| `PS-101` | Two-Mode Shell Split (`/*` + `/studio/*`) | `figma-export/svg/00-design-system.svg` |
-| `PS-102` | Events & QR Check-In | `figma-export/svg/01b-pwa-events-qr.svg`, `figma-export/svg/02c-studio-qr-scanner.svg` |
-| `PS-103` | Teaching Hub & Content CMS | `figma-export/svg/01c-pwa-teaching.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
-| `PS-104` | Worship & Rehearsal Planner | `figma-export/svg/01a-pwa-home.svg`, `figma-export/svg/02b-studio-worship-planner.svg` |
-| `PS-105` | Gallery & Studio Overview / Approvals | `figma-export/svg/01d-pwa-gallery.svg`, `figma-export/svg/02a-studio-overview-approvals.svg` |
-| `PS-106` | Connect, Next-Step CRM & Web Push | `figma-export/svg/01e-pwa-connect-salvation.svg`, `figma-export/svg/02e-studio-crm-push.svg` |
+| `PS-101` | [Two-Mode Shell Split (`/*` + `/studio/*`)](https://trello.com/c/62ouTmcz) | `figma-export/svg/00-design-system.svg` |
+| `PS-102` | [Client PWA Home (`/`) Refresh](https://trello.com/c/8BDSDgEx) | `figma-export/svg/01a-pwa-home.svg` |
+| `PS-103` | [Events 1-Tap RSVP + Member QR Pass (`/events`)](https://trello.com/c/NEtzxv04) | `figma-export/svg/01b-pwa-events-qr.svg` |
+| `PS-104` | [Studio Browser QR Check-In Scanner (`/studio/scanner`)](https://trello.com/c/1VLGRHs1) | `figma-export/svg/02c-studio-qr-scanner.svg` |
+| `PS-105` | [Mount Existing Admin Tools in `/studio/*`](https://trello.com/c/EgJSUnq1) | `figma-export/svg/02a-studio-overview-approvals.svg`, `02b`, `02d`, `02e` |
+| `PS-106` | [Wire Remaining Client Tabs + Mobile QA & Deploy](https://trello.com/c/6NuiyXo2) | `figma-export/svg/01c-pwa-teaching.svg`, `01d-pwa-gallery.svg`, `01e-pwa-connect-salvation.svg` |
+| `PS-107` | [Teaching Hub (`/teaching`) & Studio Content CMS (`/studio/cms`)](https://trello.com/c/44NbNDJw) | `figma-export/svg/01c-pwa-teaching.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
 
 ## 3. Plan-First Procedure (Before Writing Code)
 
 Unless the user explicitly asks to skip planning and code immediately:
 
-1. **Inspect** the relevant `figma-export/svg/*.svg`, `frontend/src/App.jsx`, `frontend/src/App.css`, `frontend/src/i18n.js`, affected components, and (if in scope) `backend/` routes/models.
+1. **Inspect** the Trello card (`trelloReadCard`), matching `figma-export/svg/*.svg`, `frontend/src/App.jsx`, `frontend/src/App.css`, `frontend/src/i18n.js`, affected components, and (if in scope) `backend/` routes/models.
 2. **Present a structured implementation plan** with these 5 sections:
    1. **Architecture & Data Flow** (Client `/*` vs Studio `/studio/*` routes, state/API flow, legacy redirects preserved).
    2. **File-by-File Change List** (new files to create vs existing files to update).

@@ -28,8 +28,8 @@ vi.mock('../components/Home', () => ({
 vi.mock('../components/Events', () => ({
   default: () => <div data-testid="page-events">Events Page</div>,
 }));
-vi.mock('../components/SongList', () => ({
-  default: () => <div data-testid="page-teaching">Teaching Songs Page</div>,
+vi.mock('../components/TeachingHub', () => ({
+  default: () => <div data-testid="page-teaching">Teaching Hub Page</div>,
 }));
 vi.mock('../components/Activities', () => ({
   default: () => <div data-testid="page-gallery">Gallery Activities Page</div>,
