@@ -1,49 +1,73 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LayoutDashboard, LogIn, LogOut, User } from 'lucide-react';
+import { STUDIO_ROLES } from './ProtectedRoute';
 
-function TopBar({ token, logout }) {
+function TopBar({ token, logout, userRole, isApproved = true }) {
   const { t, i18n } = useTranslation();
+  const isZh = (i18n.language || 'en').startsWith('zh');
+  const canAccessStudio = Boolean(token && isApproved && STUDIO_ROLES.includes(userRole));
 
-  const handleLanguageChange = (e) => {
-    i18n.changeLanguage(e.target.value);
+  const toggleLanguage = () => {
+    i18n.changeLanguage(isZh ? 'en' : 'zh');
   };
 
   return (
-    <div className="topbar">
-      <div className="topbar-menu">
-        <select 
-          value={i18n.language || 'en'} 
-          onChange={handleLanguageChange}
-          style={{
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            background: 'white',
-            cursor: 'pointer',
-            fontSize: '0.9rem',
-            outline: 'none',
-            fontFamily: 'inherit'
-          }}
+    <header className="client-topbar">
+      <Link to="/" className="client-brand">
+        <span className="ps-brand-mark" aria-hidden="true">活</span>
+        <span className="client-brand-text">
+          <span className="client-brand-title">{t('topbar.brand_title')}</span>
+          <span className="client-brand-subtitle">{t('topbar.brand_subtitle')}</span>
+        </span>
+      </Link>
+
+      <div className="client-topbar-actions">
+        <button
+          type="button"
+          className="ps-lang-toggle"
+          onClick={toggleLanguage}
+          aria-label="Toggle language"
         >
-          <option value="en">English</option>
-          <option value="zh">简体中文</option>
-        </select>
-        
+          {isZh ? 'EN' : '中文'}
+        </button>
+
+        {canAccessStudio && (
+          <Link to="/studio/overview" className="client-studio-pill">
+            <LayoutDashboard size={12} aria-hidden="true" />
+            <span>{t('topbar.studio')}</span>
+          </Link>
+        )}
+
         {token ? (
           <>
-            <NavLink to="/profile" className={({ isActive }) => `topbar-link ${isActive ? 'active' : ''}`}>
-              {t('topbar.profile')}
+            <NavLink
+              to="/profile"
+              className="client-icon-action"
+              aria-label={t('topbar.profile')}
+              title={t('topbar.profile')}
+            >
+              <User size={14} aria-hidden="true" />
             </NavLink>
-            <button onClick={logout} className="topbar-link logout-btn">
-              {t('topbar.logout')}
+            <button
+              type="button"
+              onClick={logout}
+              className="client-icon-action logout"
+              aria-label={t('topbar.logout')}
+              title={t('topbar.logout')}
+            >
+              <LogOut size={14} aria-hidden="true" />
             </button>
           </>
         ) : (
-          <NavLink to="/login" className="topbar-link">{t('topbar.login')}</NavLink>
+          <NavLink to="/login" className="client-icon-action">
+            <LogIn size={13} aria-hidden="true" />
+            <span>{t('topbar.login')}</span>
+          </NavLink>
         )}
       </div>
-    </div>
+    </header>
   );
 }
 

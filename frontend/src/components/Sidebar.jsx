@@ -1,102 +1,69 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import {
+  LayoutDashboard,
+  Music,
+  QrCode,
+  FileText,
+  HeartHandshake,
+  ExternalLink,
+} from 'lucide-react';
 
-function Sidebar({ userRole }) {
+const STUDIO_NAV_ITEMS = [
+  { to: '/studio/overview', labelKey: 'studio.overview', icon: LayoutDashboard },
+  { to: '/studio/worship', labelKey: 'studio.worship', icon: Music },
+  { to: '/studio/scanner', labelKey: 'studio.scanner', icon: QrCode },
+  { to: '/studio/cms', labelKey: 'studio.cms', icon: FileText },
+  { to: '/studio/crm', labelKey: 'studio.crm', icon: HeartHandshake },
+];
+
+function Sidebar({ userRole, isOpen = false, onClose = () => {} }) {
   const { t } = useTranslation();
-  const [isMenuOpen, setIsMenuOpen] = useState(window.innerWidth > 768);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const location = useLocation();
-  const canManageUsers = ['developer', 'admin', 'editor'].includes(userRole);
-
-  useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth <= 768;
-      setIsMobile(mobile);
-      if (!mobile) setIsMenuOpen(true);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    if (isMobile) {
-      setIsMenuOpen(false);
-    }
-  }, [location, isMobile]);
-
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
   return (
     <>
-      {isMenuOpen && (
-        <div 
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 999
-          }}
-          onClick={() => setIsMenuOpen(false)}
+      {isOpen && (
+        <div
+          className="studio-backdrop"
+          onClick={onClose}
+          aria-hidden="true"
         />
       )}
-      {!isMenuOpen && (
-        <button className="sidebar-toggle-btn" onClick={toggleMenu} aria-label="Open menu">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-        </button>
-      )}
-      <aside 
-        className={`sidebar ${!isMenuOpen ? 'closed' : ''}`}
-        style={isMobile ? { position: 'fixed', top: 0, left: 0, height: '100%', width: isMenuOpen ? '50%' : undefined, zIndex: 1000 } : {}}
+      <aside
+        className={`studio-sidebar ${isOpen ? 'open' : ''}`}
+        aria-label="Admin Studio sidebar"
       >
-        <div className="sidebar-header">
+        <div className="studio-sidebar-header">
+          <span className="ps-brand-mark" aria-hidden="true">活</span>
           <div>
-            <h2 className="sidebar-brand">Power Station</h2>
-            <div className="sidebar-subtitle">(LCMS Balakong)</div>
+            <h2 className="studio-sidebar-brand">Power Station</h2>
+            <div className="studio-sidebar-sub">{t('studio.brand_subtitle')}</div>
           </div>
         </div>
-        <nav className="sidebar-nav">
-          <NavLink to="/" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.home')}
-          </NavLink>
-          <NavLink to="/events" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.events')}
-          </NavLink>
-          <NavLink to="/salvation" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.salvation')}
-          </NavLink>
-          <NavLink to="/activities" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.activities')}
-          </NavLink>
-          <NavLink to="/news" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.news')}
-          </NavLink>
-          {canManageUsers && (
-            <>
-              <NavLink to="/users" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                {t('sidebar.users')}
-              </NavLink>
-              <NavLink to="/salvation/admin" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                {t('sidebar.commitments')}
-              </NavLink>
-            </>
-          )}
 
-          <div className="sidebar-section-header">{t('sidebar.worship_section')}</div>
-          <NavLink to="/worship/songs" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.worship.songs')}
-          </NavLink>
-          <NavLink to="/worship/band" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.worship.band')}
-          </NavLink>
-          <NavLink to="/worship/schedule" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-            {t('sidebar.worship.schedule')}
-          </NavLink>
+        <span className="studio-role-badge">
+          ROLE: {(userRole || 'admin').toUpperCase()}
+        </span>
+
+        <nav className="studio-nav" aria-label="Studio navigation">
+          {STUDIO_NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={onClose}
+              className={({ isActive }) => `studio-nav-link ${isActive ? 'active' : ''}`}
+            >
+              <Icon size={16} aria-hidden="true" />
+              <span>{t(labelKey)}</span>
+            </NavLink>
+          ))}
         </nav>
+
+        <Link to="/" className="studio-client-switch" onClick={onClose}>
+          <ExternalLink size={14} aria-hidden="true" />
+          <span>{t('studio.open_client')}</span>
+        </Link>
       </aside>
     </>
   );

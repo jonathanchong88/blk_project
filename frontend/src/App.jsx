@@ -1,21 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
 import './App.css';
 import Auth from './components/Auth';
 import Home from './components/Home';
-import Sidebar from './components/Sidebar';
-import TopBar from './components/TopBar';
-import Hero from './components/Hero';
+import ClientShell from './components/ClientShell';
+import StudioShell from './components/StudioShell';
+import {
+  StudioOverview,
+  StudioWorship,
+  StudioScannerPlaceholder,
+  StudioCms,
+  StudioCrm,
+} from './components/StudioPages';
 import Events from './components/Events';
 import EventDetail from './components/EventDetail';
 import Profile from './components/Profile';
 import EditProfile from './components/EditProfile';
-import UserList from './components/UserList';
 import CreateEvent from './components/CreateEvent';
 import EditEvent from './components/EditEvent';
 import PastEvents from './components/PastEvents';
-import ProtectedRoute from './components/ProtectedRoute';
+import ProtectedRoute, { STUDIO_ROLES } from './components/ProtectedRoute';
 import SongList from './components/SongList';
 import SongDetail from './components/SongDetail';
 import CreateEditSong from './components/CreateEditSong';
@@ -27,10 +32,7 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import VerifyEmail from './components/VerifyEmail';
 import Salvation from './components/Salvation';
-import SalvationList from './components/SalvationList';
 import Activities from './components/Activities';
-import Footer from './components/Footer';
-import PendingApproval from './components/PendingApproval';
 import News from './components/News';
 import PastNews from './components/PastNews';
 import CreateEditNews from './components/CreateEditNews';
@@ -38,13 +40,14 @@ import NewsDetail from './components/NewsDetail';
 import WelcomeManager from './components/WelcomeManager';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
-const API_URL = `${BASE_URL}/api/todos`;
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [userRole, setUserRole] = useState(null);
   const [currentUserId, setCurrentUserId] = useState(null);
-  const [isApproved, setIsApproved] = useState(true); // Default to true to avoid flicker before fetch
+  const [currentUserName, setCurrentUserName] = useState(null);
+  const [isApproved, setIsApproved] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(Boolean(localStorage.getItem('token')));
   const navigate = useNavigate();
 
   const logout = async () => {
@@ -53,6 +56,9 @@ function App() {
     localStorage.removeItem('token');
     setUserRole(null);
     setCurrentUserId(null);
+    setCurrentUserName(null);
+    setIsApproved(true);
+    setProfileLoading(false);
     navigate('/login');
   };
 
@@ -61,10 +67,10 @@ function App() {
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
       if (response.status === 401) {
-        console.warn("401 Unauthorized detected globally. Logging out.");
+        console.warn('401 Unauthorized detected globally. Logging out.');
         logout();
       } else if (response.status === 403) {
-        console.warn("403 Forbidden detected. Force refreshing to resync permissions.");
+        console.warn('403 Forbidden detected. Force refreshing to resync permissions.');
         window.location.href = '/';
       }
       return response;
@@ -72,108 +78,224 @@ function App() {
     return () => {
       window.fetch = originalFetch;
     };
-  }, []); // Run setup once
+  }, []);
 
   useEffect(() => {
+    let active = true;
+
     if (token) {
+      setProfileLoading(true);
       fetch(`${BASE_URL}/api/profile`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data) {
-          setUserRole(data.role);
-          setCurrentUserId(data.id);
-          setIsApproved(data.is_active !== false); // Handle null/undefined as true for existing users if needed, but logic says default is false
-        }
-      })
-      .catch(err => console.error('Error fetching user profile:', err));
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active) return;
+          if (data) {
+            setUserRole(data.role);
+            setCurrentUserId(data.id);
+            setCurrentUserName(data.full_name || data.username || data.email || null);
+            setIsApproved(data.is_active !== false);
+          } else {
+            setUserRole(null);
+            setCurrentUserId(null);
+            setCurrentUserName(null);
+          }
+        })
+        .catch((err) => console.error('Error fetching user profile:', err))
+        .finally(() => {
+          if (active) setProfileLoading(false);
+        });
     } else {
       setUserRole(null);
       setCurrentUserId(null);
+      setCurrentUserName(null);
       setIsApproved(true);
+      setProfileLoading(false);
     }
+
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   return (
-    <div className="App">
-      <Sidebar userRole={userRole} />
-      <div className="app-body">
-        <TopBar token={token} logout={logout} />
-        <Hero />
-        <div className="main-content">
-          {token && !isApproved ? (
-            <PendingApproval logout={logout} />
-          ) : (
-            <Routes>
-            <Route path="/" element={<Home BASE_URL={BASE_URL} token={token} userRole={userRole} />} />
-            <Route path="/login" element={<Auth setToken={setToken} BASE_URL={BASE_URL} />} />
-            <Route path="/forgot-password" element={<ForgotPassword BASE_URL={BASE_URL} />} />
-            <Route path="/reset-password" element={<ResetPassword BASE_URL={BASE_URL} />} />
-            <Route path="/verify-email" element={<VerifyEmail BASE_URL={BASE_URL} />} />
-            <Route path="/events" element={<Events token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/events/past" element={<PastEvents token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/events/:id" element={<EventDetail token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/salvation" element={<Salvation BASE_URL={BASE_URL} />} />
-            <Route path="/activities" element={<Activities token={token} BASE_URL={BASE_URL} />} />
-            
-            <Route path="/events/create" element={
-              <ProtectedRoute token={token}><CreateEvent token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            <Route path="/events/:id/edit" element={
-              <ProtectedRoute token={token}><EditEvent token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            <Route path="/profile" element={
-              <ProtectedRoute token={token}><Profile token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            <Route path="/profile/edit" element={
-              <ProtectedRoute token={token}><EditProfile token={token} BASE_URL={BASE_URL} currentUserRole={userRole} /></ProtectedRoute>
-            } />
-            <Route path="/users" element={
-              <ProtectedRoute token={token}><UserList token={token} BASE_URL={BASE_URL} userRole={userRole} currentUserId={currentUserId} /></ProtectedRoute>
-            } />
-            <Route path="/users/:id/edit" element={
-              <ProtectedRoute token={token}><EditProfile token={token} BASE_URL={BASE_URL} currentUserRole={userRole} /></ProtectedRoute>
-            } />
-            <Route path="/salvation/admin" element={
-              <ProtectedRoute token={token}><SalvationList token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            
-            <Route path="/admin/welcome-section" element={
-              <ProtectedRoute token={token}><WelcomeManager token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
+    <Routes>
+      {/* Church Admin Studio (/studio/*) */}
+      <Route
+        path="/studio"
+        element={
+          <ProtectedRoute
+            token={token}
+            allowedRoles={STUDIO_ROLES}
+            userRole={userRole}
+            isApproved={isApproved}
+            profileLoading={profileLoading}
+            unauthorizedRedirect="/"
+          >
+            <StudioShell
+              userRole={userRole}
+              currentUserName={currentUserName}
+              logout={logout}
+            />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="/studio/overview" replace />} />
+        <Route
+          path="overview"
+          element={
+            <StudioOverview
+              token={token}
+              BASE_URL={BASE_URL}
+              userRole={userRole}
+              currentUserId={currentUserId}
+            />
+          }
+        />
+        <Route
+          path="worship"
+          element={<StudioWorship token={token} BASE_URL={BASE_URL} />}
+        />
+        <Route path="scanner" element={<StudioScannerPlaceholder />} />
+        <Route
+          path="cms"
+          element={<StudioCms token={token} BASE_URL={BASE_URL} />}
+        />
+        <Route
+          path="crm"
+          element={<StudioCrm token={token} BASE_URL={BASE_URL} />}
+        />
+        <Route path="*" element={<Navigate to="/studio/overview" replace />} />
+      </Route>
 
-            {/* News Routes */}
-            <Route path="/news" element={<News token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
-            <Route path="/news/past" element={<PastNews token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/news/create" element={
-              <ProtectedRoute token={token}><CreateEditNews token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            <Route path="/news/:id/edit" element={
-              <ProtectedRoute token={token}><CreateEditNews token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            <Route path="/news/:id" element={<NewsDetail token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
+      {/* Client PWA Mode (/*) */}
+      <Route
+        element={
+          <ClientShell
+            token={token}
+            logout={logout}
+            userRole={userRole}
+            isApproved={isApproved}
+          />
+        }
+      >
+        <Route path="/" element={<Home BASE_URL={BASE_URL} token={token} userRole={userRole} />} />
+        <Route path="/login" element={<Auth setToken={setToken} BASE_URL={BASE_URL} />} />
+        <Route path="/forgot-password" element={<ForgotPassword BASE_URL={BASE_URL} />} />
+        <Route path="/reset-password" element={<ResetPassword BASE_URL={BASE_URL} />} />
+        <Route path="/verify-email" element={<VerifyEmail BASE_URL={BASE_URL} />} />
 
-            {/* Song Routes */}
-            <Route path="/worship/songs" element={<SongList token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/worship/songs/create" element={
-              <ProtectedRoute token={token}><CreateEditSong token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-            <Route path="/worship/songs/:id" element={<SongDetail token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/worship/songs/:id/edit" element={
-              <ProtectedRoute token={token}><CreateEditSong token={token} BASE_URL={BASE_URL} /></ProtectedRoute>
-            } />
-           <Route path="/worship/band" element={<WorshipBand token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
-           <Route path="/worship/roles/:id" element={<WorshipRoleDetail token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/worship/schedule" element={<WorshipSchedule token={token} BASE_URL={BASE_URL} />} />
-            <Route path="/worship/planner/:id" element={<WorshipServicePlanner token={token} BASE_URL={BASE_URL} />} />
+        {/* Canonical 5-Tab Client Routes */}
+        <Route path="/events" element={<Events token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/events/past" element={<PastEvents token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/events/:id" element={<EventDetail token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/teaching" element={<SongList token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/gallery" element={<Activities token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/connect" element={<Salvation BASE_URL={BASE_URL} />} />
 
-          </Routes>
-          )}
-        </div>
-        <Footer />
-      </div>
-    </div>
+        {/* Legacy Deep-Link Redirects */}
+        <Route path="/salvation" element={<Navigate to="/connect" replace />} />
+        <Route path="/activities" element={<Navigate to="/gallery" replace />} />
+        <Route path="/worship/songs" element={<Navigate to="/teaching" replace />} />
+        <Route path="/users" element={<Navigate to="/studio/overview" replace />} />
+        <Route path="/salvation/admin" element={<Navigate to="/studio/crm" replace />} />
+
+        {/* Preserved Member & Editor Routes */}
+        <Route
+          path="/events/create"
+          element={
+            <ProtectedRoute token={token}>
+              <CreateEvent token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/events/:id/edit"
+          element={
+            <ProtectedRoute token={token}>
+              <EditEvent token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute token={token}>
+              <Profile token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/edit"
+          element={
+            <ProtectedRoute token={token}>
+              <EditProfile token={token} BASE_URL={BASE_URL} currentUserRole={userRole} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/users/:id/edit"
+          element={
+            <ProtectedRoute token={token}>
+              <EditProfile token={token} BASE_URL={BASE_URL} currentUserRole={userRole} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/welcome-section"
+          element={
+            <ProtectedRoute token={token}>
+              <WelcomeManager token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* News Routes */}
+        <Route path="/news" element={<News token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
+        <Route path="/news/past" element={<PastNews token={token} BASE_URL={BASE_URL} />} />
+        <Route
+          path="/news/create"
+          element={
+            <ProtectedRoute token={token}>
+              <CreateEditNews token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/news/:id/edit"
+          element={
+            <ProtectedRoute token={token}>
+              <CreateEditNews token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/news/:id" element={<NewsDetail token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
+
+        {/* Worship Deep Links */}
+        <Route
+          path="/worship/songs/create"
+          element={
+            <ProtectedRoute token={token}>
+              <CreateEditSong token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/worship/songs/:id" element={<SongDetail token={token} BASE_URL={BASE_URL} />} />
+        <Route
+          path="/worship/songs/:id/edit"
+          element={
+            <ProtectedRoute token={token}>
+              <CreateEditSong token={token} BASE_URL={BASE_URL} />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/worship/band" element={<WorshipBand token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
+        <Route path="/worship/roles/:id" element={<WorshipRoleDetail token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/worship/schedule" element={<WorshipSchedule token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/worship/planner/:id" element={<WorshipServicePlanner token={token} BASE_URL={BASE_URL} />} />
+      </Route>
+    </Routes>
   );
 }
 
