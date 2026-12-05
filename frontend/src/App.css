@@ -3088,3 +3088,320 @@ button:hover {
   }
 }
 
+/* ==========================================================================
+   PS-103: Teaching Hub (/teaching) & Studio Content CMS (/studio/cms)
+   ========================================================================== */
+
+.teaching-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.teaching-video-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #1E1B4B 0%, #0F172A 100%);
+  min-height: 182px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ps-white);
+  box-sizing: border-box;
+}
+
+.teaching-video-iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 10px;
+  display: block;
+}
+
+.teaching-youtube-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--ps-danger);
+  color: var(--ps-white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.teaching-play-btn {
+  align-self: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: var(--ps-orange);
+  color: var(--ps-white);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 18px;
+  cursor: pointer;
+  margin: 14px 0;
+}
+
+.teaching-video-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ps-white);
+}
+
+.teaching-selector-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.teaching-card {
+  background-color: var(--ps-white);
+  border: 1px solid var(--ps-border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.teaching-pdf-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.teaching-pdf-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--ps-blue);
+  color: var(--ps-white);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.teaching-notes-body {
+  margin: 8px 0 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #3F3F46;
+  white-space: pre-wrap;
+}
+
+.teaching-setlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.teaching-song-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--ps-surface);
+  text-decoration: none;
+  color: var(--ps-text);
+}
+
+.teaching-song-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teaching-key-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #FEF3C7;
+  color: var(--ps-gold);
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.teaching-chords-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ps-orange);
+  flex-shrink: 0;
+}
+
+/* --- Studio Content CMS (/studio/cms) --- */
+.studio-cms-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.studio-cms-tab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ps-border);
+  background-color: var(--ps-white);
+  color: var(--ps-text);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.studio-cms-tab.active {
+  background-color: var(--ps-charcoal);
+  border-color: var(--ps-charcoal);
+  color: var(--ps-white);
+}
+
+.studio-cms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.studio-cms-list-card {
+  background-color: var(--ps-white);
+  border: 1px solid var(--ps-border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.studio-cms-editor-card {
+  background-color: var(--ps-white);
+  border: 1.5px solid var(--ps-orange);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.studio-cms-item {
+  width: 100%;
+  text-align: left;
+  background-color: var(--ps-surface);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ps-text);
+  display: block;
+}
+
+.studio-cms-item.selected {
+  border-color: var(--ps-orange);
+  background-color: #FFFBF8;
+}
+
+.studio-cms-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.studio-status-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.studio-status-pill.published {
+  background-color: #DCFCE7;
+  color: var(--ps-success);
+}
+
+.studio-status-pill.draft {
+  background-color: #FEF3C7;
+  color: var(--ps-gold);
+}
+
+.studio-resource-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #F3E8FF;
+  color: var(--ps-purple);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.studio-cms-field {
+  margin-bottom: 14px;
+}
+
+.studio-cms-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #52525B;
+  margin-bottom: 6px;
+}
+
+.studio-cms-field input,
+.studio-cms-field select,
+.studio-cms-field textarea {
+  width: 100%;
+  margin-right: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #D4D4D8;
+  font-size: 13px;
+  font-family: inherit;
+  box-sizing: border-box;
+  background-color: var(--ps-white);
+  color: var(--ps-text);
+}
+
+.studio-cms-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.studio-cms-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.studio-btn-secondary {
+  background-color: var(--ps-white);
+  color: var(--ps-text);
+  border: 1px solid var(--ps-border);
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .studio-cms-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

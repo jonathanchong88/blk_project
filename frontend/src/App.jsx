@@ -21,7 +21,7 @@ import CreateEvent from './components/CreateEvent';
 import EditEvent from './components/EditEvent';
 import PastEvents from './components/PastEvents';
 import ProtectedRoute, { STUDIO_ROLES } from './components/ProtectedRoute';
-import SongList from './components/SongList';
+import TeachingHub from './components/TeachingHub';
 import SongDetail from './components/SongDetail';
 import CreateEditSong from './components/CreateEditSong';
 import WorshipBand from './components/WorshipBand';
@@ -193,7 +193,7 @@ function App() {
         <Route path="/events" element={<Events token={token} BASE_URL={BASE_URL} />} />
         <Route path="/events/past" element={<PastEvents token={token} BASE_URL={BASE_URL} />} />
         <Route path="/events/:id" element={<EventDetail token={token} BASE_URL={BASE_URL} />} />
-        <Route path="/teaching" element={<SongList token={token} BASE_URL={BASE_URL} />} />
+        <Route path="/teaching" element={<TeachingHub token={token} BASE_URL={BASE_URL} />} />
         <Route path="/gallery" element={<Activities token={token} BASE_URL={BASE_URL} />} />
         <Route path="/connect" element={<Salvation BASE_URL={BASE_URL} />} />
 
