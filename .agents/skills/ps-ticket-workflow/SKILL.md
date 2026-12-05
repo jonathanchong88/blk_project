@@ -31,6 +31,7 @@ Always fetch the target Trello card with `trelloReadCard` (`action: "get"`) befo
 | `PS-105` | [Mount Existing Admin Tools in `/studio/*`](https://trello.com/c/EgJSUnq1) | `figma-export/svg/02a-studio-overview-approvals.svg`, `02b`, `02d`, `02e` |
 | `PS-106` | [Wire Remaining Client Tabs + Mobile QA & Deploy](https://trello.com/c/6NuiyXo2) | `figma-export/svg/01c-pwa-teaching.svg`, `01d-pwa-gallery.svg`, `01e-pwa-connect-salvation.svg` |
 | `PS-107` | [Teaching Hub (`/teaching`) & Studio Content CMS (`/studio/cms`)](https://trello.com/c/44NbNDJw) | `figma-export/svg/01c-pwa-teaching.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
+| `PS-108` | [Events List, QR Check-In Pass & Studio QR Scanner (PR #14)](https://trello.com/c/gCTDoTEl) | `figma-export/svg/01b-pwa-events-qr.svg`, `figma-export/svg/02c-studio-qr-scanner.svg` |
 
 ## 3. Plan-First Procedure (Before Writing Code)
 
