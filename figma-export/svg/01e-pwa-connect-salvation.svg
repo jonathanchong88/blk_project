@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<defs>
+<linearGradient id="g21" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FE5708"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+<linearGradient id="g22" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1C1508"/><stop offset="100%" stop-color="#0A0A0A"/></linearGradient>
+<linearGradient id="g23" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#B87D00"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+</defs>
+<rect width="390" height="844" fill="#0A0A0A"/>
+<g id="PWAHeader">
+<rect x="0" y="0" width="390" height="88" rx="0" fill="#111114" stroke="#27272A" stroke-width="1"/>
+<text x="18" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">9:41</text>
+<text x="372" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#A1A1AA" text-anchor="end">PWA • powerstation.my</text>
+<rect x="18" y="42" width="28" height="28" rx="8" fill="url(#g21)"/>
+<text x="32" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="900" fill="#0A0A0A" text-anchor="middle">活</text>
+<text x="54" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="900" fill="#FFFFFF" text-anchor="start">Power Station 活力站</text>
+<text x="54" y="70" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="400" fill="#71717A" text-anchor="start">LCMS Balakong</text>
+<g id="Badge"><rect x="282" y="46" width="52" height="22" rx="11" fill="#27272A"/><text x="308" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">EN / 中</text></g>
+<g id="Badge"><rect x="340" y="46" width="32" height="22" rx="11" fill="#27272A"/><text x="356" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">🔔</text></g>
+</g>
+<g id="PWAContent">
+<rect x="16" y="104" width="358" height="224" rx="18" fill="url(#g22)" stroke="#B87D00" stroke-width="1.5"/>
+<text x="36" y="136" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#F5C842" text-anchor="start" letter-spacing="1.6">NEXT STEP • 认识救恩</text>
+<text x="36" y="172" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="900" fill="#FFFFFF" text-anchor="start">Begin a New Life in Christ</text>
+<text x="36" y="202" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#D4D4D8" text-anchor="start">Have questions about faith or ready to say yes to</text>
+<text x="36" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#D4D4D8" text-anchor="start">Jesus? Let our pastors pray &amp; walk with you.</text>
+<g id="Button"><rect x="36" y="254" width="240" height="44" rx="22" fill="url(#g23)"/><text x="156" y="280" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#0A0A0A" text-anchor="middle">I DECIDED TO FOLLOW JESUS</text></g>
+<text x="16" y="364" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="start">Connect With Power Station</text>
+<rect x="16" y="382" width="358" height="66" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="32" y="410" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">🙏 Submit a Prayer Request</text>
+<text x="32" y="430" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="start">Shared confidentially with our pastoral team</text>
+<text x="358" y="420" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#F5C842" text-anchor="end">Open →</text>
+<rect x="16" y="460" width="358" height="66" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="32" y="488" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">👥 Join a Cell Group 小组</text>
+<text x="32" y="508" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="start">Weekly fellowship in Balakong &amp; Cheras</text>
+<text x="358" y="498" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#F5C842" text-anchor="end">Join →</text>
+<rect x="16" y="538" width="358" height="66" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="32" y="566" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">🎸 Serve in Worship &amp; Media</text>
+<text x="32" y="586" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="start">Musicians, vocalists, PA &amp; projection crew</text>
+<text x="358" y="576" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#F5C842" text-anchor="end">Apply →</text>
+<rect x="16" y="616" width="358" height="66" rx="12" fill="#141416" stroke="#27272A" stroke-width="1"/>
+<text x="32" y="644" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">💬 Message a Pastor</text>
+<text x="32" y="664" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="start">Questions, baptism, or pastoral care</text>
+<text x="358" y="654" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#F5C842" text-anchor="end">Chat →</text>
+</g>
+<g id="BottomTabBar">
+<rect x="0" y="772" width="390" height="72" rx="0" fill="#111114" stroke="#27272A" stroke-width="1"/>
+<text x="39" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">⌂</text>
+<text x="39" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Home</text>
+<text x="117" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">◷</text>
+<text x="117" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Events</text>
+<text x="195" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">▶</text>
+<text x="195" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Teaching</text>
+<text x="273" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">◫</text>
+<text x="273" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Gallery</text>
+<text x="351" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#FE5708" text-anchor="middle">✦</text>
+<text x="351" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">Connect</text>
+</g>
+</svg>

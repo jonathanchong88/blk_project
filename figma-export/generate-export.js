@@ -1,18 +1,21 @@
 // Generates drag-and-drop editable SVG files for figma.com
-// AND a self-contained HTML file for previewing or importing via html.to.design.
+// AND a self-contained HTML showcase for Power Station (活力站)
+// Mode 1: Client Mode PWA (/*, 390x844, 5 screens)
+// Mode 2: Church Admin Studio (/studio/*, 1440x900, 5 screens)
 
 const fs = require('fs');
 const path = require('path');
 
 const OUT_DIR = __dirname;
 const SVG_DIR = path.join(OUT_DIR, 'svg');
+fs.rmSync(SVG_DIR, { recursive: true, force: true });
 fs.mkdirSync(SVG_DIR, { recursive: true });
 
 const C = {
   orange: '#FE5708',
+  orangeSoft: '#FFF1EB',
   gold: '#B87D00',
   goldLight: '#F5C842',
-  amber: '#F0A500',
   blue: '#007BFF',
   blueSoft: '#E3F2FD',
   blueDark: '#1565C0',
@@ -29,9 +32,12 @@ const C = {
   bgLight: '#F8F9FA',
   white: '#FFFFFF',
   danger: '#FF4757',
+  dangerSoft: '#FFE8EA',
   success: '#16A34A',
   successSoft: '#DCFCE7',
   warningSoft: '#FEF3C7',
+  purple: '#7C3AED',
+  purpleSoft: '#F3E8FF',
 };
 
 const esc = (s) =>
@@ -63,44 +69,37 @@ function makeSvg(width, height, bg, drawFn) {
     (op < 1 ? ` opacity="${op}"` : '') +
     `/>`;
 
-  const t = (x, y, text, size = 14, weight = 400, fill = C.slate900, anchor = 'start', ls = 0) =>
+  const t = (x, y, text, size = 13, weight = 400, fill = C.slate900, anchor = 'start', ls = 0) =>
     `<text x="${x}" y="${y}" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}"` +
     (ls ? ` letter-spacing="${ls}"` : '') +
     `>${esc(text)}</text>`;
 
   const circ = (cx, cy, rad, fill) => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}"/>`;
 
-  const badge = (x, y, label, bgFill, textFill) => {
-    const w = Math.max(54, label.length * 7.2 + 20);
+  const badge = (x, y, label, bgFill, textFill, fixedW) => {
+    const w = fixedW || Math.max(48, label.length * 6.8 + 18);
     return (
-      `<g id="Badge_${esc(label).replace(/\W+/g, '_')}">` +
-      r(x, y, w, 24, bgFill, 12) +
-      t(x + w / 2, y + 16, label, 11, 700, textFill, 'middle') +
+      `<g id="Badge">` +
+      r(x, y, w, 22, bgFill, 11) +
+      t(x + w / 2, y + 15, label, 10, 700, textFill, 'middle') +
       `</g>`
     );
   };
 
   const btn = (x, y, w, h, label, bgFill, textFill, stroke = '', rx = 8) =>
-    `<g id="Button_${esc(label).replace(/\W+/g, '_')}">` +
+    `<g id="Button">` +
     r(x, y, w, h, bgFill, rx, stroke) +
-    t(x + w / 2, y + h / 2 + 5, label, 13, 700, textFill, 'middle') +
+    t(x + w / 2, y + h / 2 + 4, label, 12, 700, textFill, 'middle') +
     `</g>`;
 
   const input = (x, y, w, h, placeholder, dark = false, trailing = '') =>
     `<g id="Input">` +
     r(x, y, w, h, dark ? '#18181B' : C.white, 8, dark ? '#3F3F46' : C.slate300) +
-    t(x + 14, y + h / 2 + 5, placeholder, 13, 400, dark ? C.slate400 : C.slate500) +
-    (trailing ? t(x + w - 14, y + h / 2 + 5, trailing, 12, 500, C.slate400, 'end') : '') +
+    t(x + 12, y + h / 2 + 4, placeholder, 12, 400, dark ? C.slate400 : C.slate500) +
+    (trailing ? t(x + w - 12, y + h / 2 + 4, trailing, 11, 500, C.slate400, 'end') : '') +
     `</g>`;
 
-  const cover = (x, y, w, h, c1, c2, tag, caption) =>
-    `<g id="Cover">` +
-    r(x, y, w, h, grad(c1, c2), 0) +
-    (tag ? badge(x + 14, y + 14, tag, C.black, C.white) : '') +
-    (caption ? t(x + 14, y + h - 14, caption, 11, 600, C.white, 'start') : '') +
-    `</g>`;
-
-  const ctx = { body, grad, r, t, circ, badge, btn, input, cover, push: (s) => body.push(s) };
+  const ctx = { grad, r, t, circ, badge, btn, input, push: (s) => body.push(s) };
   drawFn(ctx);
 
   return (
@@ -113,671 +112,631 @@ function makeSvg(width, height, bg, drawFn) {
   );
 }
 
-// Reusable App Shell (1440 x height)
-function appShell(height, activeNav, drawMain) {
-  return makeSvg(1440, height, C.bgLight, (ctx) => {
-    const { r, t, circ, push } = ctx;
-
-    // Sidebar (250px)
-    push(`<g id="Sidebar">`);
-    push(r(0, 0, 250, height, C.charcoal));
-    push(t(20, 44, 'POWER STATION', 20, 900, C.white, 'start', 0.8));
-    push(t(20, 64, '(LCMS Balakong)', 12, 500, C.slate400));
-    push(r(16, 84, 218, 1, C.white, 0, '', 0, 0.1));
-
-    const mainLinks = ['Home', 'Events', 'Salvation', 'Activities', 'News', 'Users', 'Commitments'];
-    let y = 104;
-    for (const label of mainLinks) {
-      const act = label === activeNav;
-      if (act) push(r(16, y, 218, 38, C.orange, 8));
-      push(t(30, y + 24, label, 14, act ? 700 : 500, act ? C.white : C.slate400));
-      y += 44;
-    }
-
-    y += 16;
-    push(t(30, y, 'WORSHIP', 11, 700, C.slate500, 'start', 1.2));
-    y += 14;
-    for (const label of ['Songs', 'Worship Band', 'Schedule']) {
-      const act = label === activeNav;
-      if (act) push(r(16, y, 218, 38, C.orange, 8));
-      push(t(30, y + 24, label, 14, act ? 700 : 500, act ? C.white : C.slate400));
-      y += 44;
-    }
-    push(`</g>`);
-
-    // TopBar
-    push(`<g id="TopBar">`);
-    push(r(250, 0, 1190, 64, C.white, 0, C.slate200));
-    push(t(284, 37, 'Power Station • Community Portal', 13, 600, C.slate500));
-    push(r(1140, 17, 94, 30, C.white, 6, C.slate300));
-    push(t(1187, 36, 'English ▾', 12, 500, C.slate700, 'middle'));
-    push(r(1246, 16, 92, 32, C.slate100, 6));
-    push(circ(1264, 32, 9, C.orange));
-    push(t(1280, 37, 'Profile', 13, 600, C.slate900));
-    push(t(1358, 37, 'Logout', 13, 600, C.danger));
-    push(`</g>`);
-
-    // Main Content area (x=290, width=1110, y starts at 96)
-    push(`<g id="MainContent">`);
-    drawMain(ctx, 290, 96, 1110);
-    push(`</g>`);
-
-    // Footer
-    push(`<g id="Footer">`);
-    push(r(250, height - 68, 1190, 68, C.charcoal));
-    push(t(290, height - 29, 'Power Station (LCMS Balakong) — Community, Worship & Events', 13, 500, C.slate400));
-    push(t(1400, height - 29, '© 2026 BLK Project • Built with Love', 12, 400, C.slate500, 'end'));
-    push(`</g>`);
-  });
-}
-
 // ---------------------------------------------------------------------------
-// 00 — Design System
+// 00 — Design System & Two-Mode Architecture (1440 x 860)
 // ---------------------------------------------------------------------------
-const s00 = makeSvg(1440, 1080, C.white, ({ r, t, badge, btn, input, push }) => {
-  push(`<g id="Header">`);
-  push(badge(56, 48, 'DESIGN SYSTEM v1.0', C.orange, C.white));
-  push(t(56, 112, 'Power Station (BLK Project) UI Kit', 36, 900, C.slate900));
-  push(t(56, 140, 'Foundational color tokens, typography scale, and reusable interface components for LCMS Balakong.', 15, 400, C.slate500));
-  push(`</g>`);
+const s00 = makeSvg(1440, 860, C.white, ({ r, t, badge, btn, grad, push }) => {
+  push(badge(48, 44, 'PURE WEB & PWA • NO NATIVE APP', C.orange, C.white));
+  push(t(48, 102, 'Power Station (活力站) — Design System & Architecture', 34, 900, C.slate900));
+  push(t(48, 130, 'Two-mode web architecture for LCMS Balakong: Mobile-first Client PWA (/*) + Role-gated Church Admin Studio (/studio/*).', 14, 400, C.slate500));
 
-  push(`<g id="ColorPalette">`);
-  push(t(56, 196, '01. Color Palette', 20, 700, C.slate900));
+  // Two-mode cards
+  push(r(48, 166, 660, 152, C.white, 14, C.orange, 1.5));
+  push(badge(72, 188, 'CLIENT MODE (/*) • 390×844 PWA', C.orangeSoft, C.orange));
+  push(t(72, 236, 'Mobile-First Church Companion', 18, 700, C.slate900));
+  push(t(72, 264, '5 Bottom Tabs: Home (Next Service, Worship RSVP, News) • Events (1-Tap RSVP + QR Pass)', 12, 400, C.slate600));
+  push(t(72, 286, 'Teaching (YouTube, Drive PDF, Notes, Chords) • Gallery (Drive Albums) • Connect (Salvation)', 12, 400, C.slate600));
+
+  push(r(732, 166, 660, 152, C.white, 14, C.charcoal, 1.5));
+  push(badge(756, 188, 'CHURCH ADMIN STUDIO (/studio/*) • 1440×900', C.charcoal, C.white));
+  push(t(756, 236, 'Role-Gated Ministry Operations Dashboard', 18, 700, C.slate900));
+  push(t(756, 264, '5 Studio Views: Overview & Member Approvals • Worship & Rehearsal Planner', 12, 400, C.slate600));
+  push(t(756, 286, 'Browser QR Check-In Scanner • Teaching/News/Album CMS • Next-Step CRM & Web Push', 12, 400, C.slate600));
+
+  // Color swatches
+  push(t(48, 372, 'Brand & Semantic Color Tokens', 18, 700, C.slate900));
   const swatches = [
     ['Power Orange', C.orange],
     ['Salvation Gold', C.gold],
-    ['Gold Highlight', C.goldLight],
-    ['Schedule Blue', C.blue],
-    ['Charcoal', C.charcoal],
+    ['Gold Glow', C.goldLight],
+    ['Action Blue', C.blue],
+    ['Studio Charcoal', C.charcoal],
     ['Salvation Black', C.black],
     ['Surface Light', C.bgLight],
-    ['Border Gray', C.slate200],
-    ['Danger Red', C.danger],
     ['Success Green', C.success],
+    ['Danger Red', C.danger],
+    ['Drive Purple', C.purple],
   ];
   swatches.forEach(([name, hex], i) => {
-    const x = 56 + i * 134;
-    const y = 216;
-    push(r(x, y, 120, 118, C.white, 10, C.slate200));
-    push(r(x, y, 120, 68, hex, 10));
-    push(r(x, y + 58, 120, 10, hex));
-    push(t(x + 10, y + 90, name, 11, 700, C.slate900));
-    push(t(x + 10, y + 106, hex, 11, 400, C.slate500));
+    const x = 48 + i * 135;
+    push(r(x, 392, 122, 112, C.white, 10, C.slate200));
+    push(r(x, 392, 122, 64, hex, 10));
+    push(r(x, 446, 122, 10, hex));
+    push(t(x + 10, 476, name, 11, 700, C.slate900));
+    push(t(x + 10, 494, hex, 10, 400, C.slate500));
   });
-  push(`</g>`);
 
-  push(`<g id="Typography">`);
-  push(t(56, 386, '02. Typography (Inter)', 20, 700, C.slate900));
-  push(r(56, 406, 1328, 310, C.white, 12, C.slate200));
-  const samples = [
-    ['Display Hero — 44px Black', 44, 900, 'Welcome to Power Station', 462],
-    ['Heading 1 — 30px Bold', 30, 700, 'Upcoming Community Events', 514],
-    ['Heading 2 — 22px Bold', 22, 700, 'Worship Schedule & Service Planner', 558],
-    ['Heading 3 — 16px SemiBold', 16, 600, 'Sunday Celebration Service — LCMS Balakong', 598],
-    ['Body Regular — 14px Regular', 14, 400, 'Stay connected with our community. Discover upcoming events, worship setlists, and local activities.', 636],
-    ['Caption — 11px Bold', 11, 700, 'WORSHIP MINISTRY • UPDATED DEC 2026', 674],
-  ];
-  for (const [meta, sz, wt, text, y] of samples) {
-    push(t(84, y, meta, 12, 500, C.slate500));
-    push(t(310, y, text, sz, wt, C.slate900));
-  }
-  push(`</g>`);
+  // Buttons & Badges
+  push(r(48, 544, 660, 260, C.white, 14, C.slate200));
+  push(t(72, 580, 'Action Buttons', 15, 700, C.slate900));
+  push(btn(72, 600, 120, 38, '1-Tap RSVP', C.orange, C.white));
+  push(btn(204, 600, 134, 38, 'Confirm Serving', C.success, C.white));
+  push(btn(350, 600, 124, 38, 'Open Scanner', C.blue, C.white));
+  push(btn(486, 600, 178, 38, 'MAKE A COMMITMENT', grad(C.gold, C.goldLight), C.black, '', 19));
 
-  push(`<g id="Components">`);
-  push(t(56, 766, '03. Core Components', 20, 700, C.slate900));
-  push(r(56, 786, 650, 236, C.white, 12, C.slate200));
-  push(t(80, 818, 'Buttons', 14, 700, C.slate900));
-  push(btn(80, 834, 136, 40, 'Primary Action', C.charcoal, C.white));
-  push(btn(228, 834, 124, 40, 'Orange CTA', C.orange, C.white));
-  push(btn(364, 834, 120, 40, 'Plan Service', C.blue, C.white));
-  push(btn(496, 834, 120, 40, 'Secondary', C.white, C.slate900, C.slate200));
+  push(t(72, 684, 'Status & Role Badges', 15, 700, C.slate900));
+  push(badge(72, 702, 'Confirmed ✓', C.successSoft, C.success));
+  push(badge(176, 702, 'Pending Approval', C.warningSoft, C.gold));
+  push(badge(304, 702, 'QR Verified', C.blueSoft, C.blueDark));
+  push(badge(402, 702, 'Worship Leader', C.purpleSoft, C.purple));
+  push(badge(526, 702, 'Web Push Ready', C.orangeSoft, C.orange));
 
-  push(t(80, 912, 'Status & Role Badges', 14, 700, C.slate900));
-  push(badge(80, 928, 'NEW', C.danger, C.white));
-  push(badge(146, 928, 'Worship Leader', C.blueSoft, C.blueDark));
-  push(badge(284, 928, 'Acoustic Guitar', C.warningSoft, C.gold));
-  push(badge(420, 928, 'Approved', C.successSoft, C.success));
-  push(badge(514, 928, 'Admin', C.charcoal, C.white));
-
-  push(r(734, 786, 650, 236, C.white, 12, C.slate200));
-  push(t(758, 818, 'Inputs & Selectors', 14, 700, C.slate900));
-  push(input(758, 836, 602, 42, 'Search events / 搜索活动', false, '⌕'));
-  push(input(758, 892, 602, 42, 'Email address (e.g. member@powerstation.my)', false));
-  push(input(758, 948, 602, 42, 'Sort by: Latest', false, '▾'));
-  push(`</g>`);
+  push(r(732, 544, 660, 260, C.white, 14, C.slate200));
+  push(t(756, 580, 'Typography Scale (Inter + 中文)', 15, 700, C.slate900));
+  push(t(756, 626, 'Power Station 活力站 — 32px Black', 28, 900, C.slate900));
+  push(t(756, 666, 'Sunday Celebration Service — 20px Bold', 20, 700, C.slate900));
+  push(t(756, 702, 'Worship Serving RSVP • Acoustic Guitar — 15px SemiBold', 15, 600, C.slate700));
+  push(t(756, 736, 'Body copy for sermons, announcements, and CRM notes — 13px Regular', 13, 400, C.slate500));
+  push(t(756, 770, 'EYEBROW / STATUS LABEL — 11PX BOLD UPPERCASE', 11, 700, C.orange, 'start', 1));
 });
 
 // ---------------------------------------------------------------------------
-// 01 — Home Dashboard
+// Mode 1: Client Mode PWA Shell (390 x 844)
 // ---------------------------------------------------------------------------
-const s01 = appShell(2160, 'Home', ({ r, t, circ, badge, btn, cover, grad, push }, x0, y0, w) => {
-  // Hero
-  push(`<g id="HeroBanner">`);
-  push(r(x0, y0, w, 240, grad('#141418', '#2A1810'), 16));
-  push(badge(x0 + 44, y0 + 36, 'POWER STATION • LCMS BALAKONG', C.orange, C.white));
-  push(t(x0 + 44, y0 + 106, 'Welcome Home to Our Community', 36, 900, C.white));
-  push(t(x0 + 44, y0 + 136, 'Stay connected with upcoming church events, weekly worship setlists, community news, and life-changing gatherings.', 15, 400, C.slate300));
-  push(btn(x0 + 44, y0 + 164, 156, 42, 'Explore Events', C.orange, C.white));
-  push(btn(x0 + 214, y0 + 164, 210, 42, 'KNOW ABOUT SALVATION', grad(C.gold, C.goldLight), C.black, '', 21));
-  push(`</g>`);
-
-  // Dashboard Widgets
-  const wy = y0 + 272;
-  push(`<g id="DashboardWidgets">`);
-  // Widget 1: My Schedule
-  push(r(x0, wy, 545, 224, C.white, 12, C.slate200));
-  push(r(x0 + 20, wy + 22, 4, 22, C.blue, 2));
-  push(t(x0 + 34, wy + 39, 'My Upcoming Schedule', 17, 700, C.slate900));
-  push(t(x0 + 520, wy + 38, 'View all →', 12, 600, C.blue, 'end'));
-  const sched = [
-    ['Sunday Celebration Service', 'Dec 6, 2026 • 10:00 AM', 'Worship Leader'],
-    ['Youth Prayer & Worship Night', 'Dec 11, 2026 • 8:00 PM', 'Acoustic Guitar'],
-    ['Christmas Eve Candlelight', 'Dec 24, 2026 • 7:30 PM', 'Vocalist'],
-  ];
-  sched.forEach(([ev, dt, role], i) => {
-    const ry = wy + 68 + i * 48;
-    push(t(x0 + 24, ry + 14, ev, 14, 600, C.slate900));
-    push(t(x0 + 24, ry + 32, dt, 12, 400, C.slate500));
-    push(badge(x0 + 392, ry + 8, role, C.blueSoft, C.blueDark));
-  });
-
-  // Widget 2: Salvation Decisions
-  const wx2 = x0 + 565;
-  push(r(wx2, wy, 545, 224, C.white, 12, C.slate200));
-  push(r(wx2 + 20, wy + 22, 4, 22, C.orange, 2));
-  push(t(wx2 + 34, wy + 39, 'Salvation Decisions', 17, 700, C.orange));
-  push(t(wx2 + 24, wy + 118, '24', 56, 900, C.slate900));
-  push(t(wx2 + 24, wy + 150, 'Total commitments recorded this quarter • Click to review & follow up', 13, 400, C.slate500));
-  push(badge(wx2 + 24, wy + 174, '+5 this month', C.successSoft, C.success));
-  push(badge(wx2 + 148, wy + 174, 'Admin View', C.slate100, C.slate700));
-  push(`</g>`);
-
-  // Helper for 3-column section
-  const drawRow = (secId, title, y, cards) => {
-    push(`<g id="${secId}">`);
-    push(t(x0, y + 24, title, 22, 700, C.slate900));
-    push(btn(x0 + w - 104, y, 104, 36, 'View All', C.white, C.slate900, C.slate200));
-    cards.forEach((c, i) => {
-      const cx = x0 + i * 377;
-      const cy = y + 52;
-      push(r(cx, cy, 356, 250, C.white, 12, C.slate200));
-      push(cover(cx, cy, 356, 138, c.c1, c.c2, c.tag, c.cap));
-      push(t(cx + 16, cy + 168, c.title, 15, 700, C.slate900));
-      if (c.isNew) push(badge(cx + 286, cy + 150, 'NEW', C.danger, C.white));
-      push(t(cx + 16, cy + 192, c.meta, 12, 400, C.slate500));
-      if (c.footL) push(t(cx + 16, cy + 228, c.footL, 12, 600, C.danger));
-      if (c.footR) push(t(cx + 340, cy + 228, c.footR, 12, 600, C.orange, 'end'));
-    });
+function pwaShell(activeTab, dark, drawBody) {
+  return makeSvg(390, 844, dark ? C.black : C.bgLight, (ctx) => {
+    const { r, t, badge, grad, push } = ctx;
+    // Header
+    push(`<g id="PWAHeader">`);
+    push(r(0, 0, 390, 88, dark ? '#111114' : C.white, 0, dark ? '#27272A' : C.slate200));
+    push(t(18, 22, '9:41', 11, 700, dark ? C.white : C.slate900));
+    push(t(372, 22, 'PWA • powerstation.my', 10, 500, C.slate400, 'end'));
+    push(r(18, 42, 28, 28, grad(C.orange, C.goldLight), 8));
+    push(t(32, 61, '活', 13, 900, C.black, 'middle'));
+    push(t(54, 55, 'Power Station 活力站', 14, 900, dark ? C.white : C.slate900));
+    push(t(54, 70, 'LCMS Balakong', 10, 400, C.slate500));
+    push(badge(282, 46, 'EN / 中', dark ? '#27272A' : C.slate100, dark ? C.white : C.slate700, 52));
+    push(badge(340, 46, '🔔', dark ? '#27272A' : C.orangeSoft, C.orange, 32));
     push(`</g>`);
-  };
 
-  drawRow('UpcomingEvents', 'Upcoming Events', wy + 260, [
-    { title: 'Sunday Celebration Service', meta: 'Dec 6, 2026 • Main Sanctuary', tag: 'UPCOMING', cap: 'Event Cover Photo', footL: '♥ 18 Likes', footR: 'Details →', c1: '#1E3A5F', c2: '#0F172A' },
-    { title: 'Christmas Caroling Outreach', meta: 'Dec 13, 2026 • Balakong Town', tag: 'UPCOMING', cap: 'Event Cover Photo', footL: '♥ 32 Likes', footR: 'Details →', c1: '#7C2D12', c2: '#431407' },
-    { title: 'New Year Watchnight Service', meta: 'Dec 31, 2026 • Main Hall', tag: 'UPCOMING', cap: 'Event Cover Photo', footL: '♥ 45 Likes', footR: 'Details →', c1: '#312E81', c2: '#1E1B4B' },
-  ]);
-
-  drawRow('LatestNews', 'Latest News', wy + 596, [
-    { title: 'December Food Bank Drive', meta: 'Dec 1 — Dec 20, 2026', tag: 'NEWS', cap: 'Announcement Visual', c1: '#065F46', c2: '#064E3B' },
-    { title: 'Baptism Class Registration Open', meta: 'Dec 5 — Dec 18, 2026', tag: 'NEWS', cap: 'Announcement Visual', c1: '#1E40AF', c2: '#1E3A8A' },
-    { title: 'Youth Camp 2027 Early Bird', meta: 'Dec 10 — Jan 15, 2027', tag: 'NEWS', cap: 'Announcement Visual', c1: '#9A3412', c2: '#7C2D12' },
-  ]);
-
-  drawRow('NewSongs', 'New Worship Songs', wy + 932, [
-    { title: 'Goodness of God', meta: 'Bethel Music • English', tag: 'WORSHIP', cap: 'Song Artwork', isNew: true, c1: '#4C1D95', c2: '#2E1065' },
-    { title: '恩典之路 (Path of Grace)', meta: 'Stream of Praise • Chinese', tag: 'WORSHIP', cap: 'Song Artwork', isNew: true, c1: '#831843', c2: '#500724' },
-    { title: 'Build My Life', meta: 'Housefires • English', tag: 'WORSHIP', cap: 'Song Artwork', isNew: false, c1: '#0F766E', c2: '#134E4A' },
-  ]);
-
-  // Welcome Testimonials
-  const ty = wy + 1280;
-  push(`<g id="WelcomeTestimonials">`);
-  push(r(x0, ty, w, 390, C.white, 16, C.slate200));
-  push(t(x0 + w / 2, ty + 52, 'Words of Welcome', 26, 900, C.slate900, 'middle'));
-  push(r(x0 + w / 2 - 28, ty + 66, 56, 3, C.amber, 2));
-  push(t(x0 + w / 2, ty + 92, 'Hear from our pastors and community leaders at LCMS Balakong.', 14, 400, C.slate500, 'middle'));
-
-  const people = [
-    ['Ps. Daniel Tan', 'Senior Pastor', '"No matter where you are in life, there is a place', 'for you here. Welcome home to Power Station."', false],
-    ['Rachel Lim', 'Worship Director', '"Worship is more than music—it is our community', 'lifting one voice in gratitude and hope every week."', true],
-    ['Jonathan Chong', 'Youth & Community', '"We believe in growing together through authentic', 'fellowship, service, and joyful gatherings."', false],
-  ];
-  people.forEach(([name, role, q1, q2, center], i) => {
-    const cx = x0 + 36 + i * 352;
-    const cy = ty + 124;
-    push(r(cx, cy, 334, 230, C.white, 12, center ? C.amber : C.slate200, center ? 2 : 1));
-    push(circ(cx + 167, cy + 48, 28, center ? C.orange : C.charcoal));
-    push(t(cx + 167, cy + 106, q1, 13, 400, C.slate700, 'middle'));
-    push(t(cx + 167, cy + 126, q2, 13, 400, C.slate700, 'middle'));
-    push(t(cx + 167, cy + 174, name, 14, 700, C.slate900, 'middle'));
-    push(t(cx + 167, cy + 194, role, 12, 600, C.amber, 'middle'));
-  });
-  push(`</g>`);
-});
-
-// ---------------------------------------------------------------------------
-// 02 — Events
-// ---------------------------------------------------------------------------
-const s02 = appShell(1120, 'Events', ({ r, t, badge, btn, input, cover, push }, x0, y0, w) => {
-  push(t(x0, y0 + 28, 'Upcoming Events', 28, 900, C.slate900));
-  push(t(x0, y0 + 52, 'Discover gatherings, outreach, and special services at Power Station.', 14, 400, C.slate500));
-  push(btn(x0 + w - 280, y0 + 8, 124, 40, 'Past Events', C.white, C.slate900, C.slate200));
-  push(btn(x0 + w - 144, y0 + 8, 144, 40, '+ Create Event', C.orange, C.white));
-
-  push(input(x0, y0 + 76, w - 132, 42, 'Search events / 搜索活动', false, '⌕'));
-  push(btn(x0 + w - 120, y0 + 76, 120, 42, 'Sorting ↑', C.white, C.slate900, C.slate300));
-
-  const drawMonth = (label, my, items) => {
-    push(`<g id="Month_${label.replace(/\s+/g, '_')}">`);
-    push(t(x0, my, label.toUpperCase(), 13, 700, C.slate500, 'start', 1.2));
-    push(r(x0, my + 10, w, 1, C.slate200));
-    items.forEach(([title, dt, loc, likes, c1, c2], i) => {
-      const cx = x0 + i * 377;
-      const cy = my + 26;
-      push(r(cx, cy, 356, 300, C.white, 12, C.slate200));
-      push(cover(cx, cy, 356, 155, c1, c2, dt, loc));
-      push(t(cx + 16, cy + 186, title, 16, 700, C.slate900));
-      push(t(cx + 16, cy + 208, dt + ' • ' + loc, 12, 400, C.slate500));
-      push(t(cx + 16, cy + 234, 'Join us for a meaningful time of worship and fellowship.', 12, 400, C.slate600));
-      push(t(cx + 16, cy + 276, '♥ ' + likes, 13, 600, C.danger));
-      push(badge(cx + 244, cy + 258, 'View Details', C.slate100, C.slate900));
-    });
+    // Body (y = 102..766)
+    push(`<g id="PWAContent">`);
+    drawBody(ctx);
     push(`</g>`);
-  };
 
-  drawMonth('December 2026', y0 + 160, [
-    ['Sunday Celebration Service', 'Dec 6, 2026', 'Main Sanctuary', 18, '#1E3A5F', '#0F172A'],
-    ['Youth Prayer & Worship Night', 'Dec 11, 2026', 'Youth Hall', 27, '#581C87', '#3B0764'],
-    ['Christmas Eve Candlelight', 'Dec 24, 2026', 'Main Sanctuary', 64, '#7C2D12', '#431407'],
-  ]);
-  drawMonth('January 2027', y0 + 530, [
-    ['New Year Thanksgiving Service', 'Jan 3, 2027', 'Main Sanctuary', 41, '#065F46', '#064E3B'],
-    ['Community Family Picnic', 'Jan 16, 2027', 'Balakong Park', 22, '#0369A1', '#0C4A6E'],
-    ['Leadership Vision Retreat', 'Jan 23, 2027', 'Conference Room', 15, '#3730A3', '#1E1B4B'],
-  ]);
-});
-
-// ---------------------------------------------------------------------------
-// 03 — News
-// ---------------------------------------------------------------------------
-const s03 = appShell(1040, 'News', ({ r, t, badge, btn, input, cover, push }, x0, y0, w) => {
-  push(t(x0, y0 + 28, 'News & Announcements', 28, 900, C.slate900));
-  push(t(x0, y0 + 52, 'Stay informed with church notices, community drives, and ministry updates.', 14, 400, C.slate500));
-  push(btn(x0 + w - 270, y0 + 8, 118, 40, 'Past News', C.white, C.slate900, C.slate200));
-  push(btn(x0 + w - 140, y0 + 8, 140, 40, '+ Create News', C.orange, C.white));
-
-  push(input(x0, y0 + 76, w - 220, 42, 'Search news & announcements...', false, '⌕'));
-  push(btn(x0 + w - 208, y0 + 76, 98, 42, 'Date ↓', C.blue, C.white));
-  push(btn(x0 + w - 98, y0 + 76, 98, 42, 'Name', C.white, C.slate900, C.slate300));
-
-  const rows = [
-    [
-      ['December Food Bank Drive', 'Dec 1 — Dec 20, 2026', 'Help bless 100 local families in Balakong with groceries.', '#065F46', '#064E3B'],
-      ['Baptism Class Registration', 'Dec 5 — Dec 18, 2026', 'Sign up for our 3-week baptism preparation class.', '#1E40AF', '#1E3A8A'],
-      ['Youth Camp 2027 Early Bird', 'Dec 10 — Jan 15, 2027', 'Early bird pricing is open for ages 13–22. Reserve today.', '#9A3412', '#7C2D12'],
-    ],
-    [
-      ['Sunday Parking Advisory', 'Dec 6 — Dec 27, 2026', 'Shuttle vans operate from the east lot starting 9:15 AM.', '#334155', '#0F172A'],
-      ['Choir & Band Auditions', 'Jan 4 — Jan 18, 2027', 'Join our vocalists, musicians, and AV production crew.', '#6B21A8', '#3B0764'],
-      ['Annual General Meeting', 'Jan 24, 2027', 'Members are invited to attend immediately after service.', '#B45309', '#78350F'],
-    ],
-  ];
-
-  rows.forEach((row, ri) => {
-    row.forEach(([title, range, desc, c1, c2], ci) => {
-      const cx = x0 + ci * 377;
-      const cy = y0 + 148 + ri * 344;
-      push(r(cx, cy, 356, 320, C.white, 12, C.slate200));
-      push(cover(cx, cy, 356, 150, c1, c2, 'ANNOUNCEMENT', range));
-      push(badge(cx + 16, cy + 166, range, C.blueSoft, C.blueDark));
-      push(t(cx + 16, cy + 214, title, 16, 700, C.slate900));
-      push(t(cx + 16, cy + 240, desc, 12, 400, C.slate600));
-      push(t(cx + 16, cy + 296, 'Read more →', 12, 700, C.orange));
-      push(t(cx + 340, cy + 296, 'Edit • Delete', 11, 400, C.slate400, 'end'));
+    // Bottom 5-Tab Bar
+    push(`<g id="BottomTabBar">`);
+    push(r(0, 772, 390, 72, dark ? '#111114' : C.white, 0, dark ? '#27272A' : C.slate200));
+    const tabs = [
+      ['Home', '⌂'],
+      ['Events', '◷'],
+      ['Teaching', '▶'],
+      ['Gallery', '◫'],
+      ['Connect', '✦'],
+    ];
+    tabs.forEach(([label, icon], i) => {
+      const cx = 39 + i * 78;
+      const act = label === activeTab;
+      push(t(cx, 800, icon, 16, 700, act ? C.orange : C.slate400, 'middle'));
+      push(t(cx, 820, label, 10, act ? 700 : 500, act ? C.orange : C.slate500, 'middle'));
     });
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 04A — Worship Songs
-// ---------------------------------------------------------------------------
-const s04a = appShell(960, 'Songs', ({ r, t, badge, btn, input, cover, push }, x0, y0, w) => {
-  push(t(x0, y0 + 28, 'Worship Songs Library', 28, 900, C.slate900));
-  push(t(x0, y0 + 52, 'Browse chord charts, lyrics, keys, and multilingual worship repertoire.', 14, 400, C.slate500));
-  push(btn(x0 + w - 130, y0 + 8, 130, 40, '+ Add Song', C.orange, C.white));
-
-  push(input(x0, y0 + 76, w - 170, 42, 'Search songs or authors...', false, '⌕'));
-  push(input(x0 + w - 158, y0 + 76, 158, 42, 'Sort: Latest', false, '▾'));
-
-  const rows = [
-    [
-      ['Goodness of God', 'Bethel Music • English', 'Key: A', true, '#4C1D95', '#2E1065'],
-      ['恩典之路 (Path of Grace)', 'Stream of Praise • Chinese', 'Key: G', true, '#831843', '#500724'],
-      ['Way Maker', 'Sinach • English', 'Key: E', false, '#0F766E', '#134E4A'],
-    ],
-    [
-      ['Build My Life', 'Housefires • English', 'Key: G', false, '#1D4ED8', '#1E3A8A'],
-      ['活出愛 (Live Out Love)', 'Stream of Praise • Chinese', 'Key: D', true, '#B45309', '#78350F'],
-      ['Gratitude', 'Brandon Lake • English', 'Key: B', false, '#374151', '#111827'],
-    ],
-  ];
-
-  rows.forEach((row, ri) => {
-    row.forEach(([title, meta, keyTag, isNew, c1, c2], ci) => {
-      const cx = x0 + ci * 377;
-      const cy = y0 + 148 + ri * 284;
-      push(r(cx, cy, 356, 258, C.white, 12, C.slate200));
-      push(cover(cx, cy, 356, 150, c1, c2, keyTag, 'Chord Chart & Lyrics'));
-      push(t(cx + 16, cy + 188, title, 16, 700, C.slate900));
-      if (isNew) push(badge(cx + 286, cy + 170, 'NEW', C.danger, C.white));
-      push(t(cx + 16, cy + 216, meta, 12, 400, C.slate500));
-    });
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 04B — Worship Band
-// ---------------------------------------------------------------------------
-const s04b = appShell(900, 'Worship Band', ({ r, t, btn, cover, push }, x0, y0, w) => {
-  push(t(x0, y0 + 28, 'Worship Band & Ministry Roles', 28, 900, C.slate900));
-  push(t(x0, y0 + 52, 'Manage musicians, vocalists, audio/visual crew, and role rosters.', 14, 400, C.slate500));
-  push(r(x0 + w - 332, y0 + 8, 174, 40, C.slate200, 8));
-  push(btn(x0 + w - 328, y0 + 12, 82, 32, 'Roles', C.charcoal, C.white));
-  push(t(x0 + w - 202, y0 + 33, 'Members', 13, 600, C.slate700, 'middle'));
-  push(btn(x0 + w - 144, y0 + 8, 144, 40, '+ Add Member', C.orange, C.white));
-
-  const rows = [
-    [
-      ['Worship Leader', '4 Members', '#9A3412', '#431407'],
-      ['Vocalist', '8 Members', '#831843', '#500724'],
-      ['Acoustic Guitar', '5 Members', '#B45309', '#78350F'],
-      ['Electric Guitar', '3 Members', '#4C1D95', '#2E1065'],
-    ],
-    [
-      ['Bass', '3 Members', '#0F766E', '#134E4A'],
-      ['Drums', '4 Members', '#1E3A8A', '#172554'],
-      ['Keyboard', '5 Members', '#374151', '#111827'],
-      ['PA & Projection', '6 Members', '#065F46', '#064E3B'],
-    ],
-  ];
-
-  rows.forEach((row, ri) => {
-    row.forEach(([role, cnt, c1, c2], ci) => {
-      const cx = x0 + ci * 282;
-      const cy = y0 + 96 + ri * 284;
-      push(r(cx, cy, 262, 258, C.white, 12, C.slate200));
-      push(cover(cx, cy, 262, 154, c1, c2, cnt, role));
-      push(t(cx + 16, cy + 190, role, 16, 700, C.slate900));
-      push(t(cx + 16, cy + 216, 'View roster & assign to services →', 12, 400, C.slate500));
-    });
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 04C — Worship Schedule & Planner
-// ---------------------------------------------------------------------------
-const s04c = appShell(900, 'Schedule', ({ r, t, badge, btn, input, push }, x0, y0, w) => {
-  push(t(x0, y0 + 28, 'Worship Schedule & Service Planner', 28, 900, C.slate900));
-  push(t(x0, y0 + 52, 'Assign band members, schedule rehearsals, and build Sunday setlists.', 14, 400, C.slate500));
-  push(btn(x0 + w - 164, y0 + 8, 164, 40, '+ Plan New Service', C.orange, C.white));
-
-  // Left Column: Upcoming Services
-  const sy = y0 + 92;
-  push(t(x0, sy, 'DECEMBER 2026', 12, 700, C.slate500, 'start', 1.2));
-
-  const services = [
-    ['Sunday Celebration Service', 'Dec 6, 2026 • 10:00 AM', ['Worship Leader: Rachel Lim', 'Keys: Grace Tan', 'Acoustic: Jonathan Chong', 'Drums: Marcus Lee']],
-    ['Youth Prayer & Worship Night', 'Dec 11, 2026 • 8:00 PM', ['Worship Leader: David Ng', 'Electric: Samuel Koh', 'Bass: Esther Wong']],
-  ];
-  services.forEach(([title, dt, chips], i) => {
-    const cy = sy + 20 + i * 212;
-    push(r(x0, cy, 540, 192, C.white, 12, C.slate200));
-    push(t(x0 + 20, cy + 36, title, 17, 700, C.slate900));
-    push(t(x0 + 20, cy + 56, dt, 12, 400, C.slate500));
-    push(btn(x0 + 402, cy + 20, 118, 36, 'Open Planner', C.blue, C.white));
-    chips.forEach((ch, j) => {
-      const bx = x0 + 20 + (j % 2) * 246;
-      const by = cy + 92 + Math.floor(j / 2) * 36;
-      push(badge(bx, by, ch, C.blueSoft, C.blueDark));
-    });
-  });
-
-  // Right Column: Active Service Planner
-  const px = x0 + 564;
-  push(r(px, sy + 20, 546, 560, C.white, 12, C.orange, 1.5));
-  push(t(px + 24, sy + 56, 'Service Planner — Dec 6', 18, 700, C.slate900));
-  push(badge(px + 448, sy + 38, 'ACTIVE', C.orange, C.white));
-
-  push(t(px + 24, sy + 96, 'Rehearsal Date & Time', 12, 600, C.slate600));
-  push(input(px + 24, sy + 106, 240, 40, 'Sat, Dec 5 • 4:00 PM'));
-  push(t(px + 280, sy + 96, 'Worship Leader', 12, 600, C.slate600));
-  push(input(px + 280, sy + 106, 242, 40, 'Rachel Lim', false, '▾'));
-
-  push(t(px + 24, sy + 184, 'Order of Worship / Setlist', 14, 700, C.slate900));
-  push(btn(px + 412, sy + 162, 110, 34, '+ Add Song', C.white, C.slate900, C.slate200));
-
-  const songs = [
-    ['01', 'Goodness of God', 'Bethel Music', 'Key: A'],
-    ['02', 'Way Maker', 'Sinach', 'Key: E'],
-    ['03', '恩典之路 (Path of Grace)', 'Stream of Praise', 'Key: G'],
-    ['04', 'Build My Life', 'Housefires', 'Key: G'],
-  ];
-  songs.forEach(([num, title, auth, keyTag], i) => {
-    const ry = sy + 214 + i * 66;
-    push(r(px + 24, ry, 498, 54, C.bgLight, 8));
-    push(t(px + 40, ry + 32, num, 13, 900, C.orange));
-    push(t(px + 72, ry + 24, title, 14, 700, C.slate900));
-    push(t(px + 72, ry + 42, auth, 11, 400, C.slate500));
-    push(badge(px + 436, ry + 15, keyTag, C.warningSoft, C.gold));
-  });
-
-  push(btn(px + 344, sy + 504, 178, 42, 'Save Service Plan', C.orange, C.white));
-});
-
-// ---------------------------------------------------------------------------
-// 05 — Salvation Experience
-// ---------------------------------------------------------------------------
-const s05 = makeSvg(1440, 1840, C.black, ({ r, t, btn, input, grad, push }) => {
-  // Hero
-  push(`<g id="SalvationHero">`);
-  push(r(0, 0, 1440, 500, grad('#1C1508', '#0A0A0A', true)));
-  push(t(720, 118, 'A NEW BEGINNING WITH CHRIST', 12, 700, C.goldLight, 'middle', 3.5));
-  push(t(720, 224, 'SALVATION', 92, 900, C.white, 'middle', -2));
-  push(r(688, 250, 64, 3, grad(C.gold, C.goldLight), 2));
-  push(t(720, 296, 'Discover the love of God, the hope found in Jesus, and how you can begin a new life today.', 18, 400, C.slate300, 'middle'));
-  push(btn(590, 344, 260, 50, 'MAKE A COMMITMENT', grad(C.gold, C.goldLight), C.black, '', 25));
-  push(`</g>`);
-
-  // Teaching Steps
-  push(`<g id="SalvationTeaching">`);
-  push(t(720, 560, 'THE GOSPEL JOURNEY', 12, 700, C.gold, 'middle', 3));
-  push(t(720, 602, 'Four Truths That Change Everything', 32, 900, C.white, 'middle'));
-  const steps = [
-    ['01', 'God Loves You', 'You were created with purpose and', 'unconditional love by a Father who', 'knows you by name.'],
-    ['02', 'Our Separation', 'Sin and brokenness separate us', 'from God, leaving a void nothing', 'else can truly satisfy.'],
-    ['03', 'Jesus Made a Way', 'Jesus gave His life on the cross', 'and rose again so we could be', 'forgiven and restored.'],
-    ['04', 'Respond in Faith', 'Salvation is a free gift—believe', 'in Jesus, turn to Him, and invite', 'Him to lead your life.'],
-  ];
-  steps.forEach(([num, title, l1, l2, l3], i) => {
-    const cx = 120 + i * 305;
-    const cy = 636;
-    push(r(cx, cy, 285, 220, '#141416', 12, '#27272A'));
-    push(t(cx + 24, cy + 50, num, 28, 900, C.goldLight));
-    push(t(cx + 24, cy + 84, title, 17, 700, C.white));
-    push(t(cx + 24, cy + 116, l1, 13, 400, C.slate400));
-    push(t(cx + 24, cy + 138, l2, 13, 400, C.slate400));
-    push(t(cx + 24, cy + 160, l3, 13, 400, C.slate400));
-  });
-  push(`</g>`);
-
-  // FAQ
-  push(`<g id="SalvationFAQ">`);
-  push(t(720, 932, 'Frequently Asked Questions', 28, 900, C.white, 'middle'));
-  push(r(280, 964, 880, 114, '#141416', 12, C.gold));
-  push(t(304, 1000, 'Do I need to have my whole life figured out first?', 15, 700, C.white));
-  push(t(1136, 1000, '−', 18, 700, C.goldLight, 'end'));
-  push(t(304, 1030, 'Not at all. God invites you to come just as you are—faith is a journey of growing with Him and a caring church family.', 13, 400, C.slate400));
-
-  push(r(280, 1094, 880, 62, '#141416', 12, '#27272A'));
-  push(t(304, 1130, 'What happens after I pray the prayer of commitment?', 15, 700, C.white));
-  push(t(1136, 1130, '+', 18, 700, C.goldLight, 'end'));
-
-  push(r(280, 1172, 880, 62, '#141416', 12, '#27272A'));
-  push(t(304, 1208, 'Can someone from Power Station pray with me?', 15, 700, C.white));
-  push(t(1136, 1208, '+', 18, 700, C.goldLight, 'end'));
-  push(`</g>`);
-
-  // Commitment Form
-  push(`<g id="CommitmentForm">`);
-  push(r(340, 1296, 760, 464, '#141416', 16, C.gold));
-  push(t(384, 1344, 'TAKE YOUR NEXT STEP', 11, 700, C.goldLight, 'start', 2.5));
-  push(t(384, 1384, 'I Decided to Follow Jesus', 28, 900, C.white));
-  push(t(384, 1412, 'Share your decision so our pastors can celebrate with you, pray for you, and send a welcome guide.', 13, 400, C.slate400));
-  push(input(384, 1442, 672, 46, 'Full Name', true));
-  push(input(384, 1504, 328, 46, 'Email Address', true));
-  push(input(728, 1504, 328, 46, 'Phone / WhatsApp Number', true));
-  push(input(384, 1566, 672, 76, 'Prayer request or questions (optional)...', true));
-  push(btn(384, 1666, 250, 48, 'SUBMIT MY COMMITMENT', grad(C.gold, C.goldLight), C.black, '', 24));
-  push(`</g>`);
-});
-
-// ---------------------------------------------------------------------------
-// 06A & 06B — Auth (Login & Sign Up)
-// ---------------------------------------------------------------------------
-function makeAuthSvg(isLogin) {
-  return makeSvg(1440, 900, '#121215', ({ r, t, badge, btn, input, grad, push }) => {
-    push(r(0, 0, 1440, 900, grad('#111114', '#1F1B18')));
-    push(`<g id="AuthSplitCard">`);
-    push(r(240, 150, 960, 600, C.white, 20));
-    push(r(240, 150, 440, 600, grad('#1A1A1F', '#2E160B', true), 20));
-    push(r(660, 150, 20, 600, '#241812'));
-
-    push(badge(288, 300, 'POWER STATION • LCMS BALAKONG', C.orange, C.white));
-    push(t(288, 374, isLogin ? 'Welcome Back' : 'Join Us Today', 38, 900, C.white));
-    push(t(288, 412, isLogin ? 'Sign in to discover upcoming events, view your' : 'Create your account to unlock community events,', 14, 400, C.slate300));
-    push(t(288, 434, isLogin ? 'worship schedule, and connect with our church.' : 'worship resources, and ministry tools.', 14, 400, C.slate300));
-
-    const fx = 728;
-    let fy = isLogin ? 240 : 210;
-    push(t(fx, fy, isLogin ? 'Login' : 'Create Account', 28, 900, C.slate900));
-    push(t(fx, fy + 26, isLogin ? 'Please enter your details to continue.' : 'Fill in your details to get started.', 13, 400, C.slate500));
-    fy += 58;
-
-    if (!isLogin) {
-      push(t(fx, fy, 'Username', 12, 600, C.slate700));
-      push(input(fx, fy + 10, 424, 44, 'Enter your username'));
-      fy += 74;
-    }
-    push(t(fx, fy, 'Email Address', 12, 600, C.slate700));
-    push(input(fx, fy + 10, 424, 44, 'you@example.com'));
-    fy += 74;
-
-    push(t(fx, fy, 'Password', 12, 600, C.slate700));
-    push(input(fx, fy + 10, 424, 44, '••••••••••••', false, 'Show'));
-    fy += 72;
-
-    if (isLogin) {
-      push(t(fx + 424, fy, 'Forgot password?', 12, 600, C.orange, 'end'));
-      fy += 24;
-    }
-
-    push(btn(fx, fy, 424, 46, isLogin ? 'Sign In' : 'Create Account', C.orange, C.white));
-    push(t(fx + 212, fy + 82, isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in', 13, 500, C.slate500, 'middle'));
     push(`</g>`);
   });
 }
 
+// PWA 01 — Home
+const pwa01 = pwaShell('Home', false, ({ r, t, badge, btn, grad, push }) => {
+  // Next Service
+  push(r(16, 104, 358, 152, grad('#18181B', '#3B1808'), 16));
+  push(badge(32, 120, 'NEXT SERVICE • IN 2 DAYS', C.orange, C.white));
+  push(t(358, 135, '10:00 AM', 11, 700, C.goldLight, 'end'));
+  push(t(32, 172, 'Sunday Celebration Service', 18, 900, C.white));
+  push(t(32, 194, 'Sun, Dec 6 • Main Sanctuary, LCMS Balakong', 12, 400, C.slate300));
+  push(btn(32, 210, 156, 32, '1-Tap Check-In Pass', C.orange, C.white));
+  push(btn(198, 210, 84, 32, 'Setlist', C.white, C.slate900));
+
+  // Worship Serving RSVP
+  push(r(16, 272, 358, 126, C.white, 14, C.blue, 1.5));
+  push(t(32, 298, 'Your Worship Serving RSVP', 14, 700, C.slate900));
+  push(badge(262, 282, 'Awaiting RSVP', C.warningSoft, C.gold, 96));
+  push(t(32, 324, 'Role: Acoustic Guitar • Sun, Dec 6 (Rehearsal Sat 4 PM)', 11, 400, C.slate600));
+  push(btn(32, 344, 216, 36, '✓ Confirm Serving', C.success, C.white));
+  push(btn(258, 344, 100, 36, '✕ Decline', C.dangerSoft, C.danger));
+
+  // News
+  push(t(16, 434, 'Latest News 教会消息', 15, 700, C.slate900));
+  push(t(374, 434, 'View all →', 11, 600, C.orange, 'end'));
+  const news = [
+    ['December Food Bank Drive', 'Dec 1 – Dec 20 • Bless 100 local families', 'OUTREACH'],
+    ['Baptism Class Registration Open', 'Starts Dec 12 • Sign up with Ps. Daniel', 'MINISTRY'],
+    ['Christmas Eve Candlelight Service', 'Dec 24, 7:30 PM • Invite friends & family', 'SPECIAL'],
+  ];
+  news.forEach(([title, sub, tag], i) => {
+    const y = 450 + i * 74;
+    push(r(16, y, 358, 64, C.white, 12, C.slate200));
+    push(t(30, y + 26, title, 13, 700, C.slate900));
+    push(badge(290, y + 12, tag, C.slate100, C.slate700, 72));
+    push(t(30, y + 48, sub, 11, 400, C.slate500));
+  });
+});
+
+// PWA 02 — Events & QR Pass
+const pwa02 = pwaShell('Events', false, ({ r, t, badge, btn, grad, push }) => {
+  push(badge(16, 104, 'Upcoming (6)', C.charcoal, C.white, 96));
+  push(badge(120, 104, 'My RSVPs (2)', C.orangeSoft, C.orange, 96));
+  push(badge(224, 104, 'Past', C.slate100, C.slate600, 56));
+
+  push(r(16, 140, 358, 100, C.white, 14, C.slate200));
+  push(badge(30, 154, 'DEC 24 • 7:30 PM', C.orangeSoft, C.orange, 116));
+  push(badge(286, 154, 'Going ✓', C.successSoft, C.success, 74));
+  push(t(30, 200, 'Christmas Eve Candlelight Service', 15, 700, C.slate900));
+  push(t(30, 222, 'Main Sanctuary • 84 attending', 11, 400, C.slate500));
+
+  // QR Pass
+  push(r(16, 256, 358, 326, grad('#18181B', '#26262A', true), 16, C.orange, 1.5));
+  push(t(32, 286, 'PWA CHECK-IN PASS', 10, 700, C.goldLight, 'start', 1.2));
+  push(badge(256, 270, 'READY TO SCAN', C.success, C.white, 102));
+  push(r(121, 310, 148, 148, C.white, 12));
+  push(r(145, 324, 100, 100, C.charcoal, 6));
+  push(t(195, 444, 'BLK-2026-0849', 10, 700, C.slate700, 'middle'));
+  push(t(195, 492, 'Jonathan Chong • Member', 14, 700, C.white, 'middle'));
+  push(t(195, 514, 'Show this QR pass to the usher at the entrance.', 11, 400, C.slate400, 'middle'));
+
+  // Event 2
+  push(r(16, 598, 358, 80, C.white, 14, C.slate200));
+  push(t(30, 632, 'Youth Prayer & Worship Night', 14, 700, C.slate900));
+  push(t(30, 654, 'Fri, Dec 11 • 8:00 PM • Youth Hall', 11, 400, C.slate500));
+  push(btn(266, 622, 94, 34, '1-Tap RSVP', C.orange, C.white));
+});
+
+// PWA 03 — Teaching
+const pwa03 = pwaShell('Teaching', false, ({ r, t, circ, badge, btn, grad, push }) => {
+  // YouTube Embed
+  push(r(16, 104, 358, 176, grad('#1E1B4B', '#0F172A'), 14));
+  push(badge(30, 118, 'YOUTUBE • 42:18', C.danger, C.white, 112));
+  push(circ(195, 190, 24, C.orange));
+  push(t(197, 196, '▶', 16, 700, C.white, 'middle'));
+  push(t(30, 262, 'Walking in Unshakeable Hope • Ps. Daniel Tan', 13, 700, C.white));
+
+  // Drive PDF
+  push(r(16, 294, 358, 66, C.white, 12, C.slate200));
+  push(t(30, 322, '📄 Small Group Study Guide (PDF)', 13, 700, C.slate900));
+  push(t(30, 342, 'Google Drive • Romans 8 • EN & 中文', 11, 400, C.slate500));
+  push(btn(282, 310, 78, 34, 'Open PDF', C.blue, C.white));
+
+  // Sermon Notes
+  push(r(16, 374, 358, 112, C.white, 12, C.slate200));
+  push(t(30, 400, 'Sermon Notes 讲道笔记', 14, 700, C.slate900));
+  push(t(30, 426, '1. Hope is anchored in God’s promise (Rom 8:28).', 12, 400, C.slate700));
+  push(t(30, 450, '2. Community strengthens faith when we carry', 12, 400, C.slate700));
+  push(t(30, 468, '    one another’s burdens in love.', 12, 400, C.slate700));
+
+  // Setlist & Chords
+  push(r(16, 500, 358, 186, C.white, 12, C.slate200));
+  push(t(30, 526, 'Sunday Setlist & Chords 敬拜诗歌', 14, 700, C.slate900));
+  const songs = [
+    ['Goodness of God', 'Key: A'],
+    ['恩典之路 (Path of Grace)', 'Key: G'],
+    ['Way Maker', 'Key: E'],
+  ];
+  songs.forEach(([title, key], i) => {
+    const y = 544 + i * 44;
+    push(r(28, y, 334, 36, C.bgLight, 8));
+    push(t(40, y + 22, title, 12, 600, C.slate900));
+    push(badge(234, y + 7, key, C.warningSoft, C.gold, 54));
+    push(t(350, y + 22, 'Chords →', 11, 700, C.orange, 'end'));
+  });
+});
+
+// PWA 04 — Gallery
+const pwa04 = pwaShell('Gallery', false, ({ r, t, badge, grad, push }) => {
+  push(t(16, 124, 'Photo Albums 活动相册', 18, 900, C.slate900));
+  push(t(16, 144, 'Synced directly from Power Station Google Drive', 12, 400, C.slate500));
+
+  push(badge(16, 160, 'All Albums', C.charcoal, C.white, 82));
+  push(badge(106, 160, 'Sunday', C.slate100, C.slate700, 64));
+  push(badge(178, 160, 'Youth', C.slate100, C.slate700, 56));
+  push(badge(242, 160, 'Outreach', C.slate100, C.slate700, 74));
+
+  const albums = [
+    ['Christmas Outreach', '48 photos • Dec 2026', '#7C2D12', '#431407'],
+    ['Youth Camp 2026', '120 photos • Nov 2026', '#1E3A8A', '#172554'],
+    ['Baptism Sunday', '64 photos • Oct 2026', '#065F46', '#064E3B'],
+    ['Worship Night', '36 photos • Oct 2026', '#581C87', '#3B0764'],
+    ['Family Picnic', '52 photos • Sep 2026', '#0369A1', '#0C4A6E'],
+    ['Anniversary 2026', '95 photos • Aug 2026', '#9A3412', '#431407'],
+  ];
+  albums.forEach(([title, meta, c1, c2], i) => {
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const x = 16 + col * 185;
+    const y = 198 + row * 182;
+    push(r(x, y, 173, 168, C.white, 12, C.slate200));
+    push(r(x, y, 173, 108, grad(c1, c2), 12));
+    push(r(x, y + 96, 173, 12, grad(c1, c2)));
+    push(badge(x + 10, y + 10, 'DRIVE', C.black, C.white, 52));
+    push(t(x + 12, y + 132, title, 13, 700, C.slate900));
+    push(t(x + 12, y + 152, meta, 10, 400, C.slate500));
+  });
+});
+
+// PWA 05 — Connect & Salvation
+const pwa05 = pwaShell('Connect', true, ({ r, t, btn, grad, push }) => {
+  push(r(16, 104, 358, 224, grad('#1C1508', '#0A0A0A', true), 18, C.gold, 1.5));
+  push(t(36, 136, 'NEXT STEP • 认识救恩', 10, 700, C.goldLight, 'start', 1.6));
+  push(t(36, 172, 'Begin a New Life in Christ', 22, 900, C.white));
+  push(t(36, 202, 'Have questions about faith or ready to say yes to', 12, 400, C.slate300));
+  push(t(36, 222, 'Jesus? Let our pastors pray & walk with you.', 12, 400, C.slate300));
+  push(btn(36, 254, 240, 44, 'I DECIDED TO FOLLOW JESUS', grad(C.gold, C.goldLight), C.black, '', 22));
+
+  push(t(16, 364, 'Connect With Power Station', 15, 700, C.white));
+  const items = [
+    ['🙏 Submit a Prayer Request', 'Shared confidentially with our pastoral team', 'Open →'],
+    ['👥 Join a Cell Group 小组', 'Weekly fellowship in Balakong & Cheras', 'Join →'],
+    ['🎸 Serve in Worship & Media', 'Musicians, vocalists, PA & projection crew', 'Apply →'],
+    ['💬 Message a Pastor', 'Questions, baptism, or pastoral care', 'Chat →'],
+  ];
+  items.forEach(([title, sub, cta], i) => {
+    const y = 382 + i * 78;
+    push(r(16, y, 358, 66, '#141416', 12, '#27272A'));
+    push(t(32, y + 28, title, 13, 700, C.white));
+    push(t(32, y + 48, sub, 11, 400, C.slate400));
+    push(t(358, y + 38, cta, 12, 700, C.goldLight, 'end'));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Mode 2: Church Admin Studio Shell (/studio/*, 1440 x 900)
+// ---------------------------------------------------------------------------
+function studioShell(activeKey, roleLabel, drawMain) {
+  return makeSvg(1440, 900, C.bgLight, (ctx) => {
+    const { r, t, badge, grad, push } = ctx;
+    // Sidebar
+    push(`<g id="StudioSidebar">`);
+    push(r(0, 0, 256, 900, C.charcoal));
+    push(r(16, 24, 32, 32, grad(C.orange, C.goldLight), 8));
+    push(t(32, 45, '活', 15, 900, C.black, 'middle'));
+    push(t(58, 38, 'POWER STATION', 15, 900, C.white));
+    push(t(58, 54, 'Admin Studio (/studio)', 11, 400, C.slate400));
+    push(badge(16, 68, 'ROLE: ' + roleLabel, C.orange, C.white, 150));
+
+    const nav = [
+      ['Overview', 'Overview & Approvals'],
+      ['Worship', 'Worship & Rehearsal'],
+      ['Scanner', 'QR Check-In Scanner'],
+      ['CMS', 'Teaching, News & Albums'],
+      ['CRM', 'Next-Step CRM & Push'],
+    ];
+    nav.forEach(([k, label], i) => {
+      const y = 114 + i * 46;
+      const act = k === activeKey;
+      if (act) push(r(16, y, 224, 38, C.orange, 8));
+      push(t(28, y + 24, label, 13, act ? 700 : 500, act ? C.white : C.slate400));
+    });
+
+    push(r(16, 834, 224, 40, '#26262A', 8));
+    push(t(28, 859, '↗ Open Client PWA (/*)', 12, 600, C.white));
+    push(`</g>`);
+
+    // TopBar
+    push(`<g id="StudioTopBar">`);
+    push(r(256, 0, 1184, 58, C.white, 0, C.slate200));
+    push(t(288, 34, '/studio/' + activeKey.toLowerCase(), 12, 600, C.slate500));
+    push(badge(1148, 18, 'EN / 简体中文', C.slate100, C.slate700, 96));
+    push(t(1408, 34, 'Ps. Daniel Tan (Admin)', 13, 600, C.slate900, 'end'));
+    push(`</g>`);
+
+    // Content (x=288, y=84, w=1120)
+    push(`<g id="StudioContent">`);
+    drawMain(ctx, 288, 84, 1120);
+    push(`</g>`);
+  });
+}
+
+// Studio 01 — Overview & Approvals
+const st01 = studioShell('Overview', 'ADMIN / LEADER', ({ r, t, badge, btn, input, push }, x0, y0, w) => {
+  push(t(x0, y0 + 24, 'Studio Overview & Member Approvals', 24, 900, C.slate900));
+  push(t(x0, y0 + 46, 'Monitor Sunday attendance, approve new PWA accounts, and manage ministry access.', 13, 400, C.slate500));
+  push(btn(x0 + w - 134, y0 + 6, 134, 38, '+ Invite Leader', C.orange, C.white));
+
+  const kpis = [
+    ['Pending Approvals', '6', 'Requires admin review', C.orange],
+    ['Sunday RSVPs (Dec 6)', '118', '+14% vs last week', C.blue],
+    ['Worship Volunteers', '34', '8/8 roles filled', C.success],
+    ['Salvation Decisions', '24', '5 awaiting follow-up', C.gold],
+  ];
+  kpis.forEach(([lbl, val, sub, col], i) => {
+    const x = x0 + i * 285;
+    push(r(x, y0 + 74, 265, 118, C.white, 12, C.slate200));
+    push(t(x + 20, y0 + 102, lbl, 12, 600, C.slate500));
+    push(t(x + 20, y0 + 144, val, 34, 900, col));
+    push(t(x + 20, y0 + 172, sub, 11, 400, C.slate500));
+  });
+
+  // Approvals Table
+  push(r(x0, y0 + 216, w, 550, C.white, 14, C.slate200));
+  push(t(x0 + 24, y0 + 252, 'Pending Member Approvals Queue (6)', 16, 700, C.slate900));
+  push(input(x0 + w - 280, y0 + 228, 256, 36, 'Filter by name or email...', false, '⌕'));
+
+  const rows = [
+    ['Emily Tan', 'emily.tan@gmail.com', 'Dec 4, 2026', 'Member'],
+    ['Joshua Lim', 'joshua.lim@outlook.com', 'Dec 4, 2026', 'Worship Team'],
+    ['Grace Wong', 'grace.wong@gmail.com', 'Dec 3, 2026', 'Member'],
+    ['Caleb Chong', 'caleb.c@gmail.com', 'Dec 2, 2026', 'Media / PA'],
+    ['Hannah Lee', 'hannah.lee@gmail.com', 'Dec 1, 2026', 'Editor'],
+  ];
+  rows.forEach(([name, email, dt, role], i) => {
+    const ry = y0 + 286 + i * 74;
+    push(r(x0 + 24, ry, w - 48, 60, C.bgLight, 10));
+    push(t(x0 + 40, ry + 26, name, 13, 700, C.slate900));
+    push(t(x0 + 40, ry + 44, email, 11, 400, C.slate500));
+    push(t(x0 + 360, ry + 35, 'Applied ' + dt, 12, 400, C.slate500));
+    push(badge(x0 + 570, ry + 19, 'Role: ' + role + ' ▾', C.blueSoft, C.blueDark, 150));
+    push(btn(x0 + w - 216, ry + 14, 90, 32, 'Approve', C.success, C.white));
+    push(btn(x0 + w - 116, ry + 14, 76, 32, 'Reject', C.dangerSoft, C.danger));
+  });
+});
+
+// Studio 02 — Worship & Rehearsal Planner
+const st02 = studioShell('Worship', 'WORSHIP LEADER', ({ r, t, badge, btn, push }, x0, y0, w) => {
+  push(t(x0, y0 + 24, 'Worship & Rehearsal Planner', 24, 900, C.slate900));
+  push(t(x0, y0 + 46, 'Sunday Celebration Service — Dec 6, 2026 • Rehearsal: Sat Dec 5, 4:00 PM', 13, 400, C.slate500));
+  push(btn(x0 + w - 278, y0 + 6, 154, 38, 'Notify Team via Push', C.blue, C.white));
+  push(btn(x0 + w - 112, y0 + 6, 112, 38, 'Save Plan', C.orange, C.white));
+
+  // Left: Band Roster
+  push(r(x0, y0 + 74, 548, 690, C.white, 14, C.slate200));
+  push(t(x0 + 20, y0 + 108, 'Band Roster & Serving RSVPs', 16, 700, C.slate900));
+  push(badge(x0 + 416, y0 + 92, '6/7 Confirmed', C.successSoft, C.success, 112));
+  const roster = [
+    ['Worship Leader', 'Rachel Lim', 'Confirmed ✓', C.successSoft, C.success],
+    ['Vocalist', 'Sarah Koh', 'Confirmed ✓', C.successSoft, C.success],
+    ['Keyboard', 'Grace Tan', 'Confirmed ✓', C.successSoft, C.success],
+    ['Acoustic Guitar', 'Jonathan Chong', 'Pending RSVP', C.warningSoft, C.gold],
+    ['Electric Guitar', 'Samuel Ng', 'Confirmed ✓', C.successSoft, C.success],
+    ['Drums', 'Marcus Lee', 'Confirmed ✓', C.successSoft, C.success],
+    ['PA & Projection', 'David Yap', 'Confirmed ✓', C.successSoft, C.success],
+  ];
+  roster.forEach(([role, person, st, bg, fg], i) => {
+    const ry = y0 + 136 + i * 68;
+    push(r(x0 + 20, ry, 508, 56, C.bgLight, 10));
+    push(t(x0 + 36, ry + 22, role, 11, 700, C.slate500));
+    push(t(x0 + 36, ry + 42, person, 13, 700, C.slate900));
+    push(badge(x0 + 404, ry + 17, st, bg, fg, 108));
+  });
+
+  // Right: Setlist & Chords
+  const rx = x0 + 572;
+  push(r(rx, y0 + 74, 548, 690, C.white, 14, C.slate200));
+  push(t(rx + 20, y0 + 108, 'Order of Worship & Chords', 16, 700, C.slate900));
+  push(btn(rx + 428, y0 + 86, 100, 32, '+ Add Song', C.white, C.slate900, C.slate200));
+
+  const songs = [
+    ['01', 'Goodness of God', 'Bethel Music • 63 BPM', 'Key: A'],
+    ['02', 'Way Maker', 'Sinach • 68 BPM', 'Key: E'],
+    ['03', '恩典之路 (Path of Grace)', 'Stream of Praise • 72 BPM', 'Key: G'],
+    ['04', 'Build My Life', 'Housefires • 70 BPM', 'Key: G'],
+  ];
+  songs.forEach(([num, title, meta, key], i) => {
+    const ry = y0 + 136 + i * 74;
+    push(r(rx + 20, ry, 508, 62, C.bgLight, 10));
+    push(t(rx + 36, ry + 36, num, 14, 900, C.orange));
+    push(t(rx + 68, ry + 26, title, 13, 700, C.slate900));
+    push(t(rx + 68, ry + 46, meta, 11, 400, C.slate500));
+    push(badge(rx + 364, ry + 20, key, C.warningSoft, C.gold, 56));
+    push(badge(rx + 428, ry + 20, 'PDF Chords', C.slate200, C.slate700, 84));
+  });
+
+  push(r(rx + 20, y0 + 454, 508, 120, C.white, 12, C.blue, 1.5));
+  push(t(rx + 36, y0 + 482, 'Rehearsal Notes (Synced to Client PWA)', 12, 700, C.blueDark));
+  push(t(rx + 36, y0 + 508, 'Acoustic starts solo on Verse 1 of Goodness of God.', 12, 400, C.slate600));
+  push(t(rx + 36, y0 + 530, 'Transition smoothly from Way Maker into Path of Grace (Key G).', 12, 400, C.slate600));
+});
+
+// Studio 03 — Browser QR Check-In Scanner
+const st03 = studioShell('Scanner', 'USHER / ADMIN', ({ r, t, badge, input, grad, push }, x0, y0, w) => {
+  push(t(x0, y0 + 24, 'Browser QR Check-In Scanner', 24, 900, C.slate900));
+  push(t(x0, y0 + 46, 'Sunday Celebration Service — Dec 6, 2026 • Runs directly in Chrome/Safari (no native app)', 13, 400, C.slate500));
+  push(badge(x0 + w - 134, y0 + 16, '● CAMERA ACTIVE', C.successSoft, C.success, 134));
+
+  // Camera Viewfinder
+  push(r(x0, y0 + 74, 580, 690, grad('#0F1014', '#1C1D24', true), 16));
+  push(badge(x0 + 180, y0 + 108, 'SCANNING MEMBER PWA QR PASS', C.orange, C.white, 220));
+  push(r(x0 + 150, y0 + 166, 280, 280, '#181920', 20, C.orange, 3));
+  push(r(x0 + 180, y0 + 306, 220, 3, C.orange, 2));
+  push(t(x0 + 290, y0 + 336, 'Align QR code inside frame', 12, 600, C.slate300, 'middle'));
+
+  push(r(x0 + 40, y0 + 488, 500, 44, C.success, 10));
+  push(t(x0 + 290, y0 + 515, '✓ Checked In: Jonathan Chong (BLK-2026-0849) • 9:48 AM', 13, 700, C.white, 'middle'));
+  push(input(x0 + 40, y0 + 558, 500, 44, 'Manual fallback: type member name or code...', true, 'Check In ↵'));
+
+  // Live Attendance
+  const rx = x0 + 604;
+  push(r(rx, y0 + 74, 516, 690, C.white, 14, C.slate200));
+  push(t(rx + 24, y0 + 110, 'Live Attendance', 16, 700, C.slate900));
+  push(t(rx + 24, y0 + 158, '84 / 120', 36, 900, C.orange));
+  push(badge(rx + 372, y0 + 134, '70% Checked In', C.orangeSoft, C.orange, 120));
+  push(r(rx + 24, y0 + 178, 468, 10, C.slate200, 5));
+  push(r(rx + 24, y0 + 178, 328, 10, C.orange, 5));
+
+  push(t(rx + 24, y0 + 224, 'Recent Check-Ins', 14, 700, C.slate900));
+  const checkins = [
+    ['Jonathan Chong', '9:48 AM', 'QR Pass'],
+    ['Rachel Lim', '9:45 AM', 'QR Pass'],
+    ['Grace Tan', '9:42 AM', 'QR Pass'],
+    ['Marcus Lee', '9:39 AM', 'Manual'],
+    ['Sarah Koh', '9:35 AM', 'QR Pass'],
+    ['David Yap', '9:31 AM', 'QR Pass'],
+  ];
+  checkins.forEach(([name, tm, method], i) => {
+    const ry = y0 + 246 + i * 62;
+    push(r(rx + 24, ry, 468, 50, C.bgLight, 8));
+    push(t(rx + 40, ry + 30, '✓ ' + name, 13, 600, C.slate900));
+    push(badge(rx + 340, ry + 14, method, C.blueSoft, C.blueDark, 72));
+    push(t(rx + 476, ry + 30, tm, 11, 400, C.slate500, 'end'));
+  });
+});
+
+// Studio 04 — Teaching, News & Album CMS
+const st04 = studioShell('CMS', 'EDITOR / ADMIN', ({ r, t, badge, btn, input, push }, x0, y0, w) => {
+  push(t(x0, y0 + 24, 'Teaching, News & Photo Album CMS', 24, 900, C.slate900));
+  push(t(x0, y0 + 46, 'Publish YouTube sermons, Google Drive study PDFs, church news, and Drive photo albums.', 13, 400, C.slate500));
+  push(btn(x0 + w - 134, y0 + 6, 134, 38, '+ New Content', C.orange, C.white));
+
+  push(btn(x0, y0 + 70, 186, 34, 'Teaching & Sermons (14)', C.charcoal, C.white));
+  push(btn(x0 + 196, y0 + 70, 150, 34, 'News & Notices (8)', C.white, C.slate900, C.slate200));
+  push(btn(x0 + 356, y0 + 70, 186, 34, 'Google Drive Albums (12)', C.white, C.slate900, C.slate200));
+
+  // Published List
+  push(r(x0, y0 + 122, 548, 640, C.white, 14, C.slate200));
+  push(t(x0 + 20, y0 + 156, 'Recent Teachings & Resources', 15, 700, C.slate900));
+  const items = [
+    ['Walking in Unshakeable Hope', 'Dec 6, 2026 • Ps. Daniel Tan', 'YouTube + PDF + Setlist'],
+    ['Living With Generous Hearts', 'Nov 29, 2026 • Ps. Daniel Tan', 'YouTube + PDF'],
+    ['The Power of Praying Together', 'Nov 22, 2026 • Elder Mark Lim', 'YouTube + PDF + Setlist'],
+    ['Anchored in Grace (恩典中扎根)', 'Nov 15, 2026 • Ps. Daniel Tan', 'YouTube + PDF'],
+  ];
+  items.forEach(([title, meta, tags], i) => {
+    const ry = y0 + 180 + i * 108;
+    push(r(x0 + 20, ry, 508, 94, C.bgLight, 10));
+    push(t(x0 + 36, ry + 28, title, 14, 700, C.slate900));
+    push(badge(x0 + 436, ry + 14, 'Published', C.successSoft, C.success, 76));
+    push(t(x0 + 36, ry + 50, meta, 11, 400, C.slate500));
+    push(badge(x0 + 36, ry + 62, tags, C.purpleSoft, C.purple, 168));
+  });
+
+  // Editor
+  const rx = x0 + 572;
+  push(r(rx, y0 + 122, 548, 640, C.white, 14, C.orange, 1.5));
+  push(t(rx + 24, y0 + 156, 'Edit / Publish Teaching', 16, 700, C.slate900));
+  push(t(rx + 24, y0 + 188, 'Title (English & 中文)', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 198, 500, 40, 'Walking in Unshakeable Hope 走在不动摇的盼望中'));
+  push(t(rx + 24, y0 + 260, 'YouTube Video URL', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 270, 500, 40, 'https://youtu.be/powerstation-dec06'));
+  push(t(rx + 24, y0 + 332, 'Google Drive Study Guide PDF URL', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 342, 500, 40, 'https://drive.google.com/file/d/study-romans8-pdf'));
+  push(t(rx + 24, y0 + 404, 'Linked Worship Setlist', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 414, 500, 40, 'Sunday Celebration — Dec 6 (4 songs)', false, '▾'));
+  push(t(rx + 24, y0 + 476, 'Sermon Key Notes', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 486, 500, 92, '1. Hope is anchored in God’s promise (Rom 8:28)...'));
+  push(btn(rx + 236, y0 + 604, 110, 40, 'Save Draft', C.white, C.slate900, C.slate200));
+  push(btn(rx + 356, y0 + 604, 168, 40, 'Publish to Client PWA', C.orange, C.white));
+});
+
+// Studio 05 — Next-Step CRM & Web Push Composer
+const st05 = studioShell('CRM', 'PASTOR / ADMIN', ({ r, t, badge, btn, input, push }, x0, y0, w) => {
+  push(t(x0, y0 + 24, 'Next-Step CRM & Web Push Composer', 24, 900, C.slate900));
+  push(t(x0, y0 + 46, 'Follow up on Salvation & Connect cards and send instant PWA Web Push notifications.', 13, 400, C.slate500));
+  push(badge(x0 + w - 186, y0 + 16, '286 PWA Push Subscribers', C.orangeSoft, C.orange, 186));
+
+  // Left: CRM Pipeline
+  push(r(x0, y0 + 74, 548, 690, C.white, 14, C.slate200));
+  push(t(x0 + 20, y0 + 108, 'Salvation & Connect Cards', 16, 700, C.slate900));
+  push(badge(x0 + 462, y0 + 92, '5 New', C.orange, C.white, 66));
+
+  const leads = [
+    ['Kevin Tan', 'Salvation Decision • Dec 4 • Assigned: Ps. Daniel', 'New', C.orangeSoft, C.orange],
+    ['Mei Ling', 'Join Cell Group • Dec 3 • Assigned: Rachel Lim', 'Contacted', C.blueSoft, C.blueDark],
+    ['Aaron Goh', 'Prayer Request • Dec 2 • Unassigned', 'New', C.orangeSoft, C.orange],
+    ['Chloe Lim', 'Salvation Decision • Nov 29 • Balakong Youth Cell', 'Connected', C.successSoft, C.success],
+  ];
+  leads.forEach(([name, meta, st, bg, fg], i) => {
+    const ry = y0 + 138 + i * 96;
+    push(r(x0 + 20, ry, 508, 82, C.bgLight, 10));
+    push(t(x0 + 36, ry + 30, name, 14, 700, C.slate900));
+    push(badge(x0 + 426, ry + 16, st, bg, fg, 86));
+    push(t(x0 + 36, ry + 56, meta, 11, 400, C.slate500));
+  });
+
+  // Right: Web Push Composer
+  const rx = x0 + 572;
+  push(r(rx, y0 + 74, 548, 690, C.white, 14, C.charcoal, 1.5));
+  push(t(rx + 24, y0 + 108, 'PWA Web Push Composer', 16, 700, C.slate900));
+  push(t(rx + 24, y0 + 142, 'Target Audience', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 152, 500, 40, 'All PWA Subscribers (286 devices)', false, '▾'));
+  push(t(rx + 24, y0 + 214, 'Notification Title', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 224, 500, 40, 'Christmas Eve Candlelight RSVP Open! 🎄'));
+  push(t(rx + 24, y0 + 286, 'Message Body', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 296, 500, 68, 'Tap to grab your 1-tap QR Check-In Pass for Dec 24 at 7:30 PM.'));
+  push(t(rx + 24, y0 + 386, 'Deep Link Route', 11, 600, C.slate600));
+  push(input(rx + 24, y0 + 396, 500, 40, '/events/christmas-eve-2026'));
+
+  // Live Preview
+  push(r(rx + 24, y0 + 462, 500, 96, C.charcoal, 12));
+  push(t(rx + 42, y0 + 488, 'POWER STATION 活力站 • NOW', 10, 700, C.goldLight));
+  push(t(rx + 42, y0 + 512, 'Christmas Eve Candlelight RSVP Open! 🎄', 13, 700, C.white));
+  push(t(rx + 42, y0 + 536, 'Tap to grab your 1-tap QR Check-In Pass for Dec 24 at 7:30 PM.', 11, 400, C.slate300));
+
+  push(btn(rx + 248, y0 + 584, 130, 40, 'Send Test to Me', C.white, C.slate900, C.slate200));
+  push(btn(rx + 388, y0 + 584, 136, 40, 'Send Push Now', C.orange, C.white));
+});
+
 const screens = [
-  ['00-design-system.svg', '00 — Design System & Tokens', s00],
-  ['01-home-dashboard.svg', '01 — Home Dashboard', s01],
-  ['02-events.svg', '02 — Events', s02],
-  ['03-news.svg', '03 — News & Announcements', s03],
-  ['04a-worship-songs.svg', '04A — Worship Songs', s04a],
-  ['04b-worship-band.svg', '04B — Worship Band', s04b],
-  ['04c-worship-schedule-planner.svg', '04C — Worship Schedule & Planner', s04c],
-  ['05-salvation.svg', '05 — Salvation Experience', s05],
-  ['06a-auth-login.svg', '06A — Auth (Login)', makeAuthSvg(true)],
-  ['06b-auth-signup.svg', '06B — Auth (Sign Up)', makeAuthSvg(false)],
+  ['00-design-system.svg', '00 — Design System & Two-Mode Architecture', s00, 'desktop'],
+  ['01a-pwa-home.svg', 'Client PWA 01 — Home (390×844)', pwa01, 'mobile'],
+  ['01b-pwa-events-qr.svg', 'Client PWA 02 — Events & QR Pass (390×844)', pwa02, 'mobile'],
+  ['01c-pwa-teaching.svg', 'Client PWA 03 — Teaching & Chords (390×844)', pwa03, 'mobile'],
+  ['01d-pwa-gallery.svg', 'Client PWA 04 — Drive Gallery (390×844)', pwa04, 'mobile'],
+  ['01e-pwa-connect-salvation.svg', 'Client PWA 05 — Connect & Salvation (390×844)', pwa05, 'mobile'],
+  ['02a-studio-overview-approvals.svg', 'Admin Studio 01 — Overview & Approvals (1440×900)', st01, 'desktop'],
+  ['02b-studio-worship-planner.svg', 'Admin Studio 02 — Worship & Rehearsal Planner (1440×900)', st02, 'desktop'],
+  ['02c-studio-qr-scanner.svg', 'Admin Studio 03 — Browser QR Check-In Scanner (1440×900)', st03, 'desktop'],
+  ['02d-studio-content-cms.svg', 'Admin Studio 04 — Teaching, News & Album CMS (1440×900)', st04, 'desktop'],
+  ['02e-studio-crm-push.svg', 'Admin Studio 05 — Next-Step CRM & Web Push (1440×900)', st05, 'desktop'],
 ];
 
 for (const [filename, _title, svg] of screens) {
   fs.writeFileSync(path.join(SVG_DIR, filename), svg, 'utf8');
 }
 
-// Generate single self-contained HTML showcase (for browser preview or html.to.design)
+const mobileScreens = screens.filter((s) => s[3] === 'mobile');
+const desktopScreens = screens.filter((s) => s[3] === 'desktop');
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Power Station (BLK Project) — Full App UI Screens</title>
+  <title>Power Station (活力站) — Client PWA + Admin Studio UI</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 40px;
-      background: #18181b;
-      color: #f4f4f5;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    header {
-      max-width: 1440px;
-      margin: 0 auto 36px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #27272a;
-    }
-    h1 { margin: 0; font-size: 24px; font-weight: 900; }
-    .hint { color: #a1a1aa; font-size: 13px; margin-top: 4px; }
-    .screen {
-      max-width: 1440px;
-      margin: 0 auto 56px;
-    }
-    .screen-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: #FE5708;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .frame-wrap {
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      border: 1px solid #27272a;
-      background: #0a0a0a;
-    }
-    .frame-wrap svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
+    body { margin: 0; padding: 40px; background: #121215; color: #f4f4f5; font-family: Inter, -apple-system, sans-serif; }
+    header { max-width: 1440px; margin: 0 auto 36px; border-bottom: 1px solid #27272a; padding-bottom: 20px; }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; }
+    .hint { color: #a1a1aa; font-size: 13px; margin-top: 6px; }
+    .section-title { max-width: 1440px; margin: 40px auto 18px; font-size: 14px; font-weight: 800; color: #FE5708; letter-spacing: 0.08em; text-transform: uppercase; }
+    .mobile-row { max-width: 1440px; margin: 0 auto 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .card-label { font-size: 12px; font-weight: 700; color: #d4d4d8; margin-bottom: 10px; }
+    .frame-wrap { border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); border: 1px solid #27272a; background: #0a0a0a; }
+    .frame-wrap svg { display: block; width: 100%; height: auto; }
+    .desktop-screen { max-width: 1440px; margin: 0 auto 48px; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Power Station (LCMS Balakong) — Full App UI</h1>
-      <div class="hint">10 screens • Drag any SVG from <code>figma-export/svg/</code> straight onto figma.com, or import this HTML via html.to.design</div>
-    </div>
+    <h1>Power Station (活力站) — Two-Mode Web & PWA UI</h1>
+    <div class="hint">11 Screens • Mode 1: Client PWA (/*, 390×844) + Mode 2: Church Admin Studio (/studio/*, 1440×900) • Drag any SVG from <code>figma-export/svg/</code> straight onto figma.com</div>
   </header>
-  ${screens
+
+  <div class="section-title">Mode 1 — Client Mode PWA (/* • 390×844)</div>
+  <div class="mobile-row">
+    ${mobileScreens
+      .map(
+        ([file, title, svg]) =>
+          `<div id="${file.replace('.svg', '')}"><div class="card-label">${esc(title)}</div><div class="frame-wrap">${svg}</div></div>`
+      )
+      .join('\n')}
+  </div>
+
+  <div class="section-title">Design System & Mode 2 — Church Admin Studio (/studio/* • 1440×900)</div>
+  ${desktopScreens
     .map(
       ([file, title, svg]) =>
-        `<section class="screen" id="${file.replace('.svg', '')}">\n` +
-        `  <div class="screen-label">${esc(title)}</div>\n` +
-        `  <div class="frame-wrap">\n${svg}\n  </div>\n` +
-        `</section>`
+        `<section class="desktop-screen" id="${file.replace('.svg', '')}"><div class="card-label">${esc(title)}</div><div class="frame-wrap">${svg}</div></section>`
     )
     .join('\n')}
 </body>
-</html>
-`;
+</html>`;
 
 fs.writeFileSync(path.join(OUT_DIR, 'power-station-ui.html'), html, 'utf8');
-console.log(`Generated ${screens.length} SVG files in figma-export/svg/ and figma-export/power-station-ui.html`);
+console.log(`Generated ${screens.length} SVG files + power-station-ui.html`);

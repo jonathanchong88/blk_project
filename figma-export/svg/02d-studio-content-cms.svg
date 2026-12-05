@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs>
+<linearGradient id="g28" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FE5708"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+</defs>
+<rect width="1440" height="900" fill="#F8F9FA"/>
+<g id="StudioSidebar">
+<rect x="0" y="0" width="256" height="900" rx="0" fill="#1A1A1A"/>
+<rect x="16" y="24" width="32" height="32" rx="8" fill="url(#g28)"/>
+<text x="32" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="900" fill="#0A0A0A" text-anchor="middle">活</text>
+<text x="58" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="900" fill="#FFFFFF" text-anchor="start">POWER STATION</text>
+<text x="58" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="start">Admin Studio (/studio)</text>
+<g id="Badge"><rect x="16" y="68" width="150" height="22" rx="11" fill="#FE5708"/><text x="91" y="83" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">ROLE: EDITOR / ADMIN</text></g>
+<text x="28" y="138" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Overview &amp; Approvals</text>
+<text x="28" y="184" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Worship &amp; Rehearsal</text>
+<text x="28" y="230" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">QR Check-In Scanner</text>
+<rect x="16" y="252" width="224" height="38" rx="8" fill="#FE5708"/>
+<text x="28" y="276" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">Teaching, News &amp; Albums</text>
+<text x="28" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Next-Step CRM &amp; Push</text>
+<rect x="16" y="834" width="224" height="40" rx="8" fill="#26262A"/>
+<text x="28" y="859" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="start">↗ Open Client PWA (/*)</text>
+</g>
+<g id="StudioTopBar">
+<rect x="256" y="0" width="1184" height="58" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="288" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#71717A" text-anchor="start">/studio/cms</text>
+<g id="Badge"><rect x="1148" y="18" width="96" height="22" rx="11" fill="#F4F4F5"/><text x="1196" y="33" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#3F3F46" text-anchor="middle">EN / 简体中文</text></g>
+<text x="1408" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="end">Ps. Daniel Tan (Admin)</text>
+</g>
+<g id="StudioContent">
+<text x="288" y="108" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="900" fill="#18181B" text-anchor="start">Teaching, News &amp; Photo Album CMS</text>
+<text x="288" y="130" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Publish YouTube sermons, Google Drive study PDFs, church news, and Drive photo albums.</text>
+<g id="Button"><rect x="1274" y="90" width="134" height="38" rx="8" fill="#FE5708"/><text x="1341" y="113" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">+ New Content</text></g>
+<g id="Button"><rect x="288" y="154" width="186" height="34" rx="8" fill="#1A1A1A"/><text x="381" y="175" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Teaching &amp; Sermons (14)</text></g>
+<g id="Button"><rect x="484" y="154" width="150" height="34" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="559" y="175" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#18181B" text-anchor="middle">News &amp; Notices (8)</text></g>
+<g id="Button"><rect x="644" y="154" width="186" height="34" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="737" y="175" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#18181B" text-anchor="middle">Google Drive Albums (12)</text></g>
+<rect x="288" y="206" width="548" height="640" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="308" y="240" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Recent Teachings &amp; Resources</text>
+<rect x="308" y="264" width="508" height="94" rx="10" fill="#F8F9FA"/>
+<text x="324" y="292" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Walking in Unshakeable Hope</text>
+<g id="Badge"><rect x="724" y="278" width="76" height="22" rx="11" fill="#DCFCE7"/><text x="762" y="293" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#16A34A" text-anchor="middle">Published</text></g>
+<text x="324" y="314" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">Dec 6, 2026 • Ps. Daniel Tan</text>
+<g id="Badge"><rect x="324" y="326" width="168" height="22" rx="11" fill="#F3E8FF"/><text x="408" y="341" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#7C3AED" text-anchor="middle">YouTube + PDF + Setlist</text></g>
+<rect x="308" y="372" width="508" height="94" rx="10" fill="#F8F9FA"/>
+<text x="324" y="400" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Living With Generous Hearts</text>
+<g id="Badge"><rect x="724" y="386" width="76" height="22" rx="11" fill="#DCFCE7"/><text x="762" y="401" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#16A34A" text-anchor="middle">Published</text></g>
+<text x="324" y="422" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">Nov 29, 2026 • Ps. Daniel Tan</text>
+<g id="Badge"><rect x="324" y="434" width="168" height="22" rx="11" fill="#F3E8FF"/><text x="408" y="449" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#7C3AED" text-anchor="middle">YouTube + PDF</text></g>
+<rect x="308" y="480" width="508" height="94" rx="10" fill="#F8F9FA"/>
+<text x="324" y="508" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">The Power of Praying Together</text>
+<g id="Badge"><rect x="724" y="494" width="76" height="22" rx="11" fill="#DCFCE7"/><text x="762" y="509" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#16A34A" text-anchor="middle">Published</text></g>
+<text x="324" y="530" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">Nov 22, 2026 • Elder Mark Lim</text>
+<g id="Badge"><rect x="324" y="542" width="168" height="22" rx="11" fill="#F3E8FF"/><text x="408" y="557" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#7C3AED" text-anchor="middle">YouTube + PDF + Setlist</text></g>
+<rect x="308" y="588" width="508" height="94" rx="10" fill="#F8F9FA"/>
+<text x="324" y="616" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Anchored in Grace (恩典中扎根)</text>
+<g id="Badge"><rect x="724" y="602" width="76" height="22" rx="11" fill="#DCFCE7"/><text x="762" y="617" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#16A34A" text-anchor="middle">Published</text></g>
+<text x="324" y="638" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">Nov 15, 2026 • Ps. Daniel Tan</text>
+<g id="Badge"><rect x="324" y="650" width="168" height="22" rx="11" fill="#F3E8FF"/><text x="408" y="665" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#7C3AED" text-anchor="middle">YouTube + PDF</text></g>
+<rect x="860" y="206" width="548" height="640" rx="14" fill="#FFFFFF" stroke="#FE5708" stroke-width="1.5"/>
+<text x="884" y="240" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Edit / Publish Teaching</text>
+<text x="884" y="272" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#52525B" text-anchor="start">Title (English &amp; 中文)</text>
+<g id="Input"><rect x="884" y="282" width="500" height="40" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="896" y="306" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Walking in Unshakeable Hope 走在不动摇的盼望中</text></g>
+<text x="884" y="344" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#52525B" text-anchor="start">YouTube Video URL</text>
+<g id="Input"><rect x="884" y="354" width="500" height="40" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="896" y="378" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">https://youtu.be/powerstation-dec06</text></g>
+<text x="884" y="416" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#52525B" text-anchor="start">Google Drive Study Guide PDF URL</text>
+<g id="Input"><rect x="884" y="426" width="500" height="40" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="896" y="450" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">https://drive.google.com/file/d/study-romans8-pdf</text></g>
+<text x="884" y="488" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#52525B" text-anchor="start">Linked Worship Setlist</text>
+<g id="Input"><rect x="884" y="498" width="500" height="40" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="896" y="522" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">Sunday Celebration — Dec 6 (4 songs)</text><text x="1372" y="522" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#A1A1AA" text-anchor="end">▾</text></g>
+<text x="884" y="560" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#52525B" text-anchor="start">Sermon Key Notes</text>
+<g id="Input"><rect x="884" y="570" width="500" height="92" rx="8" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/><text x="896" y="620" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#71717A" text-anchor="start">1. Hope is anchored in God’s promise (Rom 8:28)...</text></g>
+<g id="Button"><rect x="1096" y="688" width="110" height="40" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/><text x="1151" y="712" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#18181B" text-anchor="middle">Save Draft</text></g>
+<g id="Button"><rect x="1216" y="688" width="168" height="40" rx="8" fill="#FE5708"/><text x="1300" y="712" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Publish to Client PWA</text></g>
+</g>
+</svg>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<defs>
+<linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FE5708"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+<linearGradient id="g5" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#18181B"/><stop offset="100%" stop-color="#26262A"/></linearGradient>
+</defs>
+<rect width="390" height="844" fill="#F8F9FA"/>
+<g id="PWAHeader">
+<rect x="0" y="0" width="390" height="88" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="18" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" fill="#18181B" text-anchor="start">9:41</text>
+<text x="372" y="22" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#A1A1AA" text-anchor="end">PWA • powerstation.my</text>
+<rect x="18" y="42" width="28" height="28" rx="8" fill="url(#g4)"/>
+<text x="32" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="900" fill="#0A0A0A" text-anchor="middle">活</text>
+<text x="54" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="900" fill="#18181B" text-anchor="start">Power Station 活力站</text>
+<text x="54" y="70" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="400" fill="#71717A" text-anchor="start">LCMS Balakong</text>
+<g id="Badge"><rect x="282" y="46" width="52" height="22" rx="11" fill="#F4F4F5"/><text x="308" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#3F3F46" text-anchor="middle">EN / 中</text></g>
+<g id="Badge"><rect x="340" y="46" width="32" height="22" rx="11" fill="#FFF1EB"/><text x="356" y="61" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">🔔</text></g>
+</g>
+<g id="PWAContent">
+<g id="Badge"><rect x="16" y="104" width="96" height="22" rx="11" fill="#1A1A1A"/><text x="64" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">Upcoming (6)</text></g>
+<g id="Badge"><rect x="120" y="104" width="96" height="22" rx="11" fill="#FFF1EB"/><text x="168" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">My RSVPs (2)</text></g>
+<g id="Badge"><rect x="224" y="104" width="56" height="22" rx="11" fill="#F4F4F5"/><text x="252" y="119" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#52525B" text-anchor="middle">Past</text></g>
+<rect x="16" y="140" width="358" height="100" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<g id="Badge"><rect x="30" y="154" width="116" height="22" rx="11" fill="#FFF1EB"/><text x="88" y="169" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">DEC 24 • 7:30 PM</text></g>
+<g id="Badge"><rect x="286" y="154" width="74" height="22" rx="11" fill="#DCFCE7"/><text x="323" y="169" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#16A34A" text-anchor="middle">Going ✓</text></g>
+<text x="30" y="200" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#18181B" text-anchor="start">Christmas Eve Candlelight Service</text>
+<text x="30" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">Main Sanctuary • 84 attending</text>
+<rect x="16" y="256" width="358" height="326" rx="16" fill="url(#g5)" stroke="#FE5708" stroke-width="1.5"/>
+<text x="32" y="286" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#F5C842" text-anchor="start" letter-spacing="1.2">PWA CHECK-IN PASS</text>
+<g id="Badge"><rect x="256" y="270" width="102" height="22" rx="11" fill="#16A34A"/><text x="307" y="285" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">READY TO SCAN</text></g>
+<rect x="121" y="310" width="148" height="148" rx="12" fill="#FFFFFF"/>
+<rect x="145" y="324" width="100" height="100" rx="6" fill="#1A1A1A"/>
+<text x="195" y="444" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#3F3F46" text-anchor="middle">BLK-2026-0849</text>
+<text x="195" y="492" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Jonathan Chong • Member</text>
+<text x="195" y="514" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="middle">Show this QR pass to the usher at the entrance.</text>
+<rect x="16" y="598" width="358" height="80" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="30" y="632" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Youth Prayer &amp; Worship Night</text>
+<text x="30" y="654" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="start">Fri, Dec 11 • 8:00 PM • Youth Hall</text>
+<g id="Button"><rect x="266" y="622" width="94" height="34" rx="8" fill="#FE5708"/><text x="313" y="643" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1-Tap RSVP</text></g>
+</g>
+<g id="BottomTabBar">
+<rect x="0" y="772" width="390" height="72" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="39" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">⌂</text>
+<text x="39" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Home</text>
+<text x="117" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#FE5708" text-anchor="middle">◷</text>
+<text x="117" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">Events</text>
+<text x="195" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">▶</text>
+<text x="195" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Teaching</text>
+<text x="273" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">◫</text>
+<text x="273" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Gallery</text>
+<text x="351" y="800" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#A1A1AA" text-anchor="middle">✦</text>
+<text x="351" y="820" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="500" fill="#71717A" text-anchor="middle">Connect</text>
+</g>
+</svg>

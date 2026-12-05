@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs>
+<linearGradient id="g26" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FE5708"/><stop offset="100%" stop-color="#F5C842"/></linearGradient>
+<linearGradient id="g27" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0F1014"/><stop offset="100%" stop-color="#1C1D24"/></linearGradient>
+</defs>
+<rect width="1440" height="900" fill="#F8F9FA"/>
+<g id="StudioSidebar">
+<rect x="0" y="0" width="256" height="900" rx="0" fill="#1A1A1A"/>
+<rect x="16" y="24" width="32" height="32" rx="8" fill="url(#g26)"/>
+<text x="32" y="45" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="900" fill="#0A0A0A" text-anchor="middle">活</text>
+<text x="58" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="900" fill="#FFFFFF" text-anchor="start">POWER STATION</text>
+<text x="58" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#A1A1AA" text-anchor="start">Admin Studio (/studio)</text>
+<g id="Badge"><rect x="16" y="68" width="150" height="22" rx="11" fill="#FE5708"/><text x="91" y="83" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">ROLE: USHER / ADMIN</text></g>
+<text x="28" y="138" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Overview &amp; Approvals</text>
+<text x="28" y="184" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Worship &amp; Rehearsal</text>
+<rect x="16" y="206" width="224" height="38" rx="8" fill="#FE5708"/>
+<text x="28" y="230" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">QR Check-In Scanner</text>
+<text x="28" y="276" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Teaching, News &amp; Albums</text>
+<text x="28" y="322" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="#A1A1AA" text-anchor="start">Next-Step CRM &amp; Push</text>
+<rect x="16" y="834" width="224" height="40" rx="8" fill="#26262A"/>
+<text x="28" y="859" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="start">↗ Open Client PWA (/*)</text>
+</g>
+<g id="StudioTopBar">
+<rect x="256" y="0" width="1184" height="58" rx="0" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="288" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#71717A" text-anchor="start">/studio/scanner</text>
+<g id="Badge"><rect x="1148" y="18" width="96" height="22" rx="11" fill="#F4F4F5"/><text x="1196" y="33" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#3F3F46" text-anchor="middle">EN / 简体中文</text></g>
+<text x="1408" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="end">Ps. Daniel Tan (Admin)</text>
+</g>
+<g id="StudioContent">
+<text x="288" y="108" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="900" fill="#18181B" text-anchor="start">Browser QR Check-In Scanner</text>
+<text x="288" y="130" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="400" fill="#71717A" text-anchor="start">Sunday Celebration Service — Dec 6, 2026 • Runs directly in Chrome/Safari (no native app)</text>
+<g id="Badge"><rect x="1274" y="100" width="134" height="22" rx="11" fill="#DCFCE7"/><text x="1341" y="115" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#16A34A" text-anchor="middle">● CAMERA ACTIVE</text></g>
+<rect x="288" y="158" width="580" height="690" rx="16" fill="url(#g27)"/>
+<g id="Badge"><rect x="468" y="192" width="220" height="22" rx="11" fill="#FE5708"/><text x="578" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">SCANNING MEMBER PWA QR PASS</text></g>
+<rect x="438" y="250" width="280" height="280" rx="20" fill="#181920" stroke="#FE5708" stroke-width="3"/>
+<rect x="468" y="390" width="220" height="3" rx="2" fill="#FE5708"/>
+<text x="578" y="420" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#D4D4D8" text-anchor="middle">Align QR code inside frame</text>
+<rect x="328" y="572" width="500" height="44" rx="10" fill="#16A34A"/>
+<text x="578" y="599" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓ Checked In: Jonathan Chong (BLK-2026-0849) • 9:48 AM</text>
+<g id="Input"><rect x="328" y="642" width="500" height="44" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1"/><text x="340" y="668" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="400" fill="#A1A1AA" text-anchor="start">Manual fallback: type member name or code...</text><text x="816" y="668" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="500" fill="#A1A1AA" text-anchor="end">Check In ↵</text></g>
+<rect x="892" y="158" width="516" height="690" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+<text x="916" y="194" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#18181B" text-anchor="start">Live Attendance</text>
+<text x="916" y="242" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="36" font-weight="900" fill="#FE5708" text-anchor="start">84 / 120</text>
+<g id="Badge"><rect x="1264" y="218" width="120" height="22" rx="11" fill="#FFF1EB"/><text x="1324" y="233" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#FE5708" text-anchor="middle">70% Checked In</text></g>
+<rect x="916" y="262" width="468" height="10" rx="5" fill="#E4E4E7"/>
+<rect x="916" y="262" width="328" height="10" rx="5" fill="#FE5708"/>
+<text x="916" y="308" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18181B" text-anchor="start">Recent Check-Ins</text>
+<rect x="916" y="330" width="468" height="50" rx="8" fill="#F8F9FA"/>
+<text x="932" y="360" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">✓ Jonathan Chong</text>
+<g id="Badge"><rect x="1232" y="344" width="72" height="22" rx="11" fill="#E3F2FD"/><text x="1268" y="359" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#1565C0" text-anchor="middle">QR Pass</text></g>
+<text x="1368" y="360" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="end">9:48 AM</text>
+<rect x="916" y="392" width="468" height="50" rx="8" fill="#F8F9FA"/>
+<text x="932" y="422" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">✓ Rachel Lim</text>
+<g id="Badge"><rect x="1232" y="406" width="72" height="22" rx="11" fill="#E3F2FD"/><text x="1268" y="421" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#1565C0" text-anchor="middle">QR Pass</text></g>
+<text x="1368" y="422" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="end">9:45 AM</text>
+<rect x="916" y="454" width="468" height="50" rx="8" fill="#F8F9FA"/>
+<text x="932" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">✓ Grace Tan</text>
+<g id="Badge"><rect x="1232" y="468" width="72" height="22" rx="11" fill="#E3F2FD"/><text x="1268" y="483" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#1565C0" text-anchor="middle">QR Pass</text></g>
+<text x="1368" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="end">9:42 AM</text>
+<rect x="916" y="516" width="468" height="50" rx="8" fill="#F8F9FA"/>
+<text x="932" y="546" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">✓ Marcus Lee</text>
+<g id="Badge"><rect x="1232" y="530" width="72" height="22" rx="11" fill="#E3F2FD"/><text x="1268" y="545" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#1565C0" text-anchor="middle">Manual</text></g>
+<text x="1368" y="546" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="end">9:39 AM</text>
+<rect x="916" y="578" width="468" height="50" rx="8" fill="#F8F9FA"/>
+<text x="932" y="608" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">✓ Sarah Koh</text>
+<g id="Badge"><rect x="1232" y="592" width="72" height="22" rx="11" fill="#E3F2FD"/><text x="1268" y="607" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#1565C0" text-anchor="middle">QR Pass</text></g>
+<text x="1368" y="608" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="end">9:35 AM</text>
+<rect x="916" y="640" width="468" height="50" rx="8" fill="#F8F9FA"/>
+<text x="932" y="670" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="600" fill="#18181B" text-anchor="start">✓ David Yap</text>
+<g id="Badge"><rect x="1232" y="654" width="72" height="22" rx="11" fill="#E3F2FD"/><text x="1268" y="669" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#1565C0" text-anchor="middle">QR Pass</text></g>
+<text x="1368" y="670" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="400" fill="#71717A" text-anchor="end">9:31 AM</text>
+</g>
+</svg>

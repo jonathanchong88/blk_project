@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Power Station UI Generator</title>
+  <title>Power Station (活力站) UI Generator</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -22,9 +22,9 @@
       margin-bottom: 14px;
     }
     .logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #FE5708, #F5C842);
       display: flex;
       align-items: center;
@@ -34,22 +34,15 @@
       font-size: 15px;
       flex-shrink: 0;
     }
-    .header h1 {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-    .header p {
-      font-size: 11px;
-      color: #a1a1aa;
-    }
+    .header h1 { font-size: 14px; font-weight: 800; }
+    .header p { font-size: 11px; color: #a1a1aa; }
     .section-label {
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: #a1a1aa;
-      margin-bottom: 8px;
+      margin: 12px 0 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -61,16 +54,8 @@
       border: none;
       font-size: 11px;
       font-weight: 600;
-      text-transform: none;
-      letter-spacing: 0;
     }
-    .link-action:hover { text-decoration: underline; }
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .item {
       display: flex;
       align-items: flex-start;
@@ -80,12 +65,8 @@
       background: #1c1c20;
       border: 1px solid #27272a;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }
-    .item:hover {
-      border-color: #3f3f46;
-      background: #202025;
-    }
+    .item:hover { border-color: #3f3f46; background: #202025; }
     .item input[type="checkbox"] {
       margin-top: 2px;
       accent-color: #FE5708;
@@ -93,15 +74,8 @@
       height: 14px;
       cursor: pointer;
     }
-    .item-title {
-      font-weight: 600;
-      font-size: 12px;
-      color: #fafafa;
-    }
-    .item-desc {
-      font-size: 11px;
-      color: #a1a1aa;
-    }
+    .item-title { font-weight: 600; font-size: 12px; color: #fafafa; }
+    .item-desc { font-size: 11px; color: #a1a1aa; }
     .options {
       display: flex;
       flex-direction: column;
@@ -112,14 +86,7 @@
       border: 1px solid #27272a;
       margin-bottom: 14px;
     }
-    .opt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      color: #e4e4e7;
-    }
+    .opt-row { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; color: #e4e4e7; }
     .opt-row input { accent-color: #FE5708; cursor: pointer; }
     .btn-primary {
       width: 100%;
@@ -127,32 +94,24 @@
       border: none;
       border-radius: 8px;
       background: linear-gradient(135deg, #FE5708, #e04600);
-      color: #ffffff;
+      color: #fff;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
     }
     .btn-primary:hover { opacity: 0.92; }
-    .btn-primary:active { transform: scale(0.99); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status {
-      margin-top: 10px;
-      font-size: 11px;
-      color: #a1a1aa;
-      min-height: 16px;
-      text-align: center;
-    }
+    .status { margin-top: 10px; font-size: 11px; color: #a1a1aa; min-height: 16px; text-align: center; }
     .status.success { color: #4ade80; }
     .status.error { color: #f87171; }
   </style>
 </head>
 <body>
   <div class="header">
-    <div class="logo">PS</div>
+    <div class="logo">活</div>
     <div>
-      <h1>Power Station UI Kit</h1>
-      <p>LCMS Balakong • Full App Figma Generator</p>
+      <h1>Power Station 活力站</h1>
+      <p>Web & PWA Client (390×844) + Admin Studio (1440×900)</p>
     </div>
   </div>
 
@@ -165,55 +124,54 @@
     <label class="item">
       <input type="checkbox" value="designSystem" checked />
       <div>
-        <div class="item-title">Design System & Tokens</div>
-        <div class="item-desc">Colors, typography scale, buttons, badges, inputs & cards</div>
+        <div class="item-title">00 — Design System & Architecture</div>
+        <div class="item-desc">Tokens, typography, components & 2-mode map</div>
       </div>
     </label>
     <label class="item">
-      <input type="checkbox" value="home" checked />
+      <input type="checkbox" value="clientPwa" checked />
       <div>
-        <div class="item-title">Home Dashboard</div>
-        <div class="item-desc">Hero, widgets, upcoming events, news, songs & testimonials</div>
+        <div class="item-title">01 — Client Mode PWA (5 Screens • 390×844)</div>
+        <div class="item-desc">Home, Events + QR Pass, Teaching, Gallery & Connect</div>
       </div>
     </label>
     <label class="item">
-      <input type="checkbox" value="events" checked />
+      <input type="checkbox" value="studioOverview" checked />
       <div>
-        <div class="item-title">Events</div>
-        <div class="item-desc">Search, sort, month-grouped event cards & likes</div>
+        <div class="item-title">02A — Studio: Overview & Approvals (1440×900)</div>
+        <div class="item-desc">KPIs, pending member approvals & activity feed</div>
       </div>
     </label>
     <label class="item">
-      <input type="checkbox" value="news" checked />
+      <input type="checkbox" value="studioWorship" checked />
       <div>
-        <div class="item-title">News & Announcements</div>
-        <div class="item-desc">Search, date/name sorting, news grid & date ranges</div>
+        <div class="item-title">02B — Studio: Worship & Rehearsal Planner</div>
+        <div class="item-desc">Band roster RSVPs, rehearsal & setlist chords</div>
       </div>
     </label>
     <label class="item">
-      <input type="checkbox" value="worship" checked />
+      <input type="checkbox" value="studioScanner" checked />
       <div>
-        <div class="item-title">Worship Suite (3 Screens)</div>
-        <div class="item-desc">Songs Library, Worship Band Roles, Schedule & Planner</div>
+        <div class="item-title">02C — Studio: Browser QR Check-In Scanner</div>
+        <div class="item-desc">Live camera scanner, attendance meter & check-in log</div>
       </div>
     </label>
     <label class="item">
-      <input type="checkbox" value="salvation" checked />
+      <input type="checkbox" value="studioCms" checked />
       <div>
-        <div class="item-title">Salvation Experience</div>
-        <div class="item-desc">Dark gold hero, teaching steps, FAQ & commitment form</div>
+        <div class="item-title">02D — Studio: Teaching, News & Album CMS</div>
+        <div class="item-desc">YouTube embed, Drive PDF & photo album manager</div>
       </div>
     </label>
     <label class="item">
-      <input type="checkbox" value="auth" checked />
+      <input type="checkbox" value="studioCrm" checked />
       <div>
-        <div class="item-title">Auth (Login & Sign Up)</div>
-        <div class="item-desc">Split-screen presentation card + login & registration</div>
+        <div class="item-title">02E — Studio: Next-Step CRM & Web Push</div>
+        <div class="item-desc">Salvation follow-up pipeline & PWA push composer</div>
       </div>
     </label>
   </div>
 
-  <div class="section-label"><span>Options</span></div>
   <div class="options">
     <label class="opt-row">
       <input type="checkbox" id="createStyles" checked />
@@ -225,8 +183,8 @@
     </label>
   </div>
 
-  <button class="btn-primary" id="generateBtn">Generate UI in Figma</button>
-  <div class="status" id="status">Ready to generate native auto-layout frames.</div>
+  <button class="btn-primary" id="generateBtn">Generate Power Station UI</button>
+  <div class="status" id="status">Ready to generate 11 native Auto Layout frames.</div>
 
   <script>
     const checkboxes = () => Array.from(document.querySelectorAll('#screenList input[type="checkbox"]'));
@@ -251,7 +209,7 @@
       const screens = checkboxes().filter(cb => cb.checked).map(cb => cb.value);
       if (screens.length === 0) {
         statusEl.className = 'status error';
-        statusEl.textContent = 'Please select at least one screen.';
+        statusEl.textContent = 'Please select at least one screen group.';
         return;
       }
       generateBtn.disabled = true;
