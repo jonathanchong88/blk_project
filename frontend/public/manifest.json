@@ -1,6 +1,6 @@
 {
   "short_name": "Power Station",
-  "name": "Power Station - Community & Events",
+  "name": "Power Station (活力站)",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -17,6 +17,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff"
+  "theme_color": "#FE5708",
+  "background_color": "#1A1A1A"
 }
