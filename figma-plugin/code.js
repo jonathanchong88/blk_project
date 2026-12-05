@@ -1230,37 +1230,72 @@ figma.ui.onmessage = async (msg) => {
 
     const created = [];
     let firstPage = null;
-    let cursorX = 0;
 
-    for (const key of msg.screens) {
-      const def = screenMap[key];
-      if (!def) continue;
-      figma.ui.postMessage({ type: 'progress', text: 'Generating ' + def.page + '...' });
-
-      let targetPage = figma.currentPage;
-      if (msg.separatePages) {
-        targetPage = figma.createPage();
+    if (msg.separatePages) {
+      for (const key of msg.screens) {
+        const def = screenMap[key];
+        if (!def) continue;
+        figma.ui.postMessage({ type: 'progress', text: 'Generating ' + def.page + '...' });
+        const targetPage = figma.createPage();
         targetPage.name = def.page;
         if (!firstPage) firstPage = targetPage;
+        const nodes = def.build();
+        let localX = 0;
+        for (const node of nodes) {
+          node.x = localX;
+          node.y = 0;
+          targetPage.appendChild(node);
+          created.push(node);
+          localX += node.width + 80;
+        }
+      }
+      if (firstPage) {
+        await figma.setCurrentPageAsync(firstPage);
+        figma.viewport.scrollAndZoomIntoView(firstPage.children);
+      }
+    } else {
+      // Single-page layout (Figma Free friendly): 3 clean labeled rows
+      const targetPage = figma.currentPage;
+      const rows = [
+        { title: '00 — DESIGN SYSTEM & ARCHITECTURE', keys: ['designSystem'] },
+        { title: '01 — CLIENT MODE PWA (/* • 390×844)', keys: ['clientPwa'] },
+        { title: '02 — CHURCH ADMIN STUDIO (/studio/* • 1440×900)', keys: ['studioOverview', 'studioWorship', 'studioScanner', 'studioCms', 'studioCrm'] },
+      ];
+
+      let cursorY = 0;
+      for (const row of rows) {
+        const activeKeys = row.keys.filter((k) => msg.screens.includes(k));
+        if (activeKeys.length === 0) continue;
+
+        const heading = txt(row.title, { size: 32, weight: 'black', color: COLORS.orange });
+        heading.x = 0;
+        heading.y = cursorY;
+        targetPage.appendChild(heading);
+        created.push(heading);
+        cursorY += 64;
+
+        let cursorX = 0;
+        let rowMaxH = 0;
+        for (const key of activeKeys) {
+          const def = screenMap[key];
+          if (!def) continue;
+          figma.ui.postMessage({ type: 'progress', text: 'Generating ' + def.page + '...' });
+          const nodes = def.build();
+          for (const node of nodes) {
+            node.x = cursorX;
+            node.y = cursorY;
+            targetPage.appendChild(node);
+            created.push(node);
+            cursorX += node.width + 80;
+            if (node.height > rowMaxH) rowMaxH = node.height;
+          }
+        }
+        cursorY += rowMaxH + 160;
       }
 
-      const nodes = def.build();
-      let localX = msg.separatePages ? 0 : cursorX;
-      for (const node of nodes) {
-        node.x = localX;
-        node.y = 0;
-        targetPage.appendChild(node);
-        created.push(node);
-        localX += node.width + 80;
+      if (created.length > 0) {
+        figma.viewport.scrollAndZoomIntoView(created);
       }
-      if (!msg.separatePages) cursorX = localX + 80;
-    }
-
-    if (msg.separatePages && firstPage) {
-      await figma.setCurrentPageAsync(firstPage);
-      figma.viewport.scrollAndZoomIntoView(firstPage.children);
-    } else if (created.length > 0) {
-      figma.viewport.scrollAndZoomIntoView(created);
     }
 
     figma.ui.postMessage({ type: 'done', text: 'Generated ' + created.length + ' frame(s) for Power Station (活力站)!' });
