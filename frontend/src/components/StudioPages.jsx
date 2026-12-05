@@ -5,6 +5,7 @@ import UserList from './UserList';
 import WorshipSchedule from './WorshipSchedule';
 import SalvationList from './SalvationList';
 import WelcomeManager from './WelcomeManager';
+import StudioQrScanner from './StudioQrScanner';
 
 export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
   const { t } = useTranslation();
@@ -51,21 +52,8 @@ export function StudioWorship({ token, BASE_URL }) {
   );
 }
 
-export function StudioScannerPlaceholder() {
-  const { t } = useTranslation();
-  return (
-    <section>
-      <div className="studio-page-header">
-        <h1>{t('studio.scanner_title')}</h1>
-        <p>{t('studio.scanner_desc')}</p>
-      </div>
-      <div className="studio-card">
-        <p style={{ margin: 0, color: 'var(--ps-text-muted)' }}>
-          {t('studio.scanner_desc')}
-        </p>
-      </div>
-    </section>
-  );
+export function StudioScanner({ token, BASE_URL }) {
+  return <StudioQrScanner token={token} BASE_URL={BASE_URL} />;
 }
 
 export function StudioCms({ token, BASE_URL }) {

@@ -1,0 +1,64 @@
+---
+name: ps-ticket-workflow
+description: >-
+  Plans, implements, and tests Power Station (活力站) Trello tickets (PS-101 through PS-106 and future PS-XXX tickets) in the blk_project repository. Use when the user references a PS-XXX ticket, shares a Power Station Trello card, asks to plan or implement a Power Station feature, or asks to generate a ticket prompt for blk_project.
+---
+
+# Power Station (`PS-XXX`) Ticket Workflow
+
+Follow this workflow whenever working on a Power Station (`PS-XXX`) Trello ticket in `jonathanchong88/blk_project`.
+
+## 1. Product & Architecture Context
+- **Product:** Power Station (活力站) — Pure Web & PWA for LCMS Balakong (no native iOS/Android).
+- **Two-Mode Architecture:**
+  - **Client Mode (`/*`)** — Mobile-first PWA shell (`390×844` target, `ClientShell` + `TopBar` + 5-tab `BottomTabBar`: `Home`, `Events`, `Teaching`, `Gallery`, `Connect`).
+  - **Church Admin Studio (`/studio/*`)** — Desktop dashboard (`1440×900` target, `StudioShell` + `#1A1A1A` `Sidebar`: `Overview`, `Worship`, `QR Scanner`, `CMS`, `CRM & Push` + `Open Client PWA (/*)`).
+  - **Role-Gating:** Studio routes and the Client top-bar `Studio` pill are restricted to approved users with role in `['admin', 'editor', 'developer']` (`STUDIO_ROLES` in `frontend/src/components/ProtectedRoute.jsx`). Unauthorized users redirect to `/`.
+- **Design Tokens & i18n:**
+  - Use Power Station CSS custom properties in `frontend/src/App.css` (`--ps-orange: #FE5708`, `--ps-charcoal: #1A1A1A`, `--ps-gold: #B87D00`, `--ps-gold-glow: #F5C842`, `--ps-blue: #007BFF`, `--ps-surface: #F8F9FA`, `--ps-success: #16A34A`, `--ps-danger: #FF4757`, `--ps-purple: #7C3AED`).
+  - Add bilingual (`en` and `zh`) keys to `frontend/src/i18n.js` for all user-facing strings.
+
+## 2. Figma SVG Reference Map
+
+Before planning or coding, inspect the matching SVG export(s) in `figma-export/svg/`:
+
+| Ticket | Focus | SVG Export(s) |
+| --- | --- | --- |
+| `PS-101` | Two-Mode Shell Split (`/*` + `/studio/*`) | `figma-export/svg/00-design-system.svg` |
+| `PS-102` | Events & QR Check-In | `figma-export/svg/01b-pwa-events-qr.svg`, `figma-export/svg/02c-studio-qr-scanner.svg` |
+| `PS-103` | Teaching Hub & Content CMS | `figma-export/svg/01c-pwa-teaching.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
+| `PS-104` | Worship & Rehearsal Planner | `figma-export/svg/01a-pwa-home.svg`, `figma-export/svg/02b-studio-worship-planner.svg` |
+| `PS-105` | Gallery & Studio Overview / Approvals | `figma-export/svg/01d-pwa-gallery.svg`, `figma-export/svg/02a-studio-overview-approvals.svg` |
+| `PS-106` | Connect, Next-Step CRM & Web Push | `figma-export/svg/01e-pwa-connect-salvation.svg`, `figma-export/svg/02e-studio-crm-push.svg` |
+
+## 3. Plan-First Procedure (Before Writing Code)
+
+Unless the user explicitly asks to skip planning and code immediately:
+
+1. **Inspect** the relevant `figma-export/svg/*.svg`, `frontend/src/App.jsx`, `frontend/src/App.css`, `frontend/src/i18n.js`, affected components, and (if in scope) `backend/` routes/models.
+2. **Present a structured implementation plan** with these 5 sections:
+   1. **Architecture & Data Flow** (Client `/*` vs Studio `/studio/*` routes, state/API flow, legacy redirects preserved).
+   2. **File-by-File Change List** (new files to create vs existing files to update).
+   3. **Role-Gating, Auth & Edge Cases** (logged out, `profileLoading`, pending approval, regular member, `admin`/`editor`/`developer`, empty/error states).
+   4. **Unit Test Plan** (Vitest + React Testing Library cases under `frontend/src/__tests__/psXXX-*.test.jsx`).
+   5. **Verification Checklist** (`npm test`, `npx vite build`, `390×844` Client check, `1440×900` Studio check, EN/中文 check).
+3. **Stop and wait** for user approval ("proceed") before editing files.
+
+## 4. Implementation & Unit Testing Rules
+- Keep changes tightly scoped to the requested `PS-XXX` ticket.
+- Preserve all existing routes, legacy redirects (`/salvation` → `/connect`, `/activities` → `/gallery`, `/worship/songs` → `/teaching`, `/users` → `/studio/overview`, `/salvation/admin` → `/studio/crm`), and existing tests.
+- Add unit tests for the ticket under `frontend/src/__tests__/psXXX-<slug>.test.jsx` using Vitest and `@testing-library/react` (see `frontend/src/__tests__/ps101-shell-split.test.jsx` as the reference pattern).
+
+## 5. Verification Commands
+
+Run from `frontend/` before finishing any ticket implementation:
+
+```bash
+cd frontend && npm test && npx vite build
+```
+
+Both the full Vitest suite and the production Vite build must pass with zero errors.
+
+## 6. Generating a Reusable Ticket Prompt
+
+If the user asks to draft a Trello prompt for another `PS-XXX` ticket, base it on [docs/trello-ticket-prompt-template.md](../../../docs/trello-ticket-prompt-template.md) and pre-fill the ticket ID, Trello link, Figma SVG(s), and scoped requirements.

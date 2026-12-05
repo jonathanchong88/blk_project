@@ -14,10 +14,10 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
         try {
-            // Fetch all events, ordered by date
+            // Fetch all events, ordered by date, with likes count and attendee status
             const { data, error } = await supabase
                 .from('events')
-                .select('*, event_likes(count)')
+                .select('*, event_likes(count), event_attendees(user_id, checked_in)')
                 .order('date', { ascending: true });
 
             if (error) {
@@ -32,9 +32,19 @@ export default async function handler(req, res) {
                 } else if (event.event_likes && typeof event.event_likes === 'object') {
                     likesCount = event.event_likes.count || 0;
                 }
+
+                const attendeesList = Array.isArray(event.event_attendees) ? event.event_attendees : [];
+                const myAttendance = user
+                    ? attendeesList.find(a => String(a.user_id) === String(user.id))
+                    : null;
+
+                const { event_attendees, ...rest } = event;
                 return {
-                    ...event,
-                    likes_count: likesCount
+                    ...rest,
+                    likes_count: likesCount,
+                    attendees_count: attendeesList.length,
+                    is_attending: Boolean(myAttendance),
+                    checked_in: Boolean(myAttendance?.checked_in)
                 };
             });
             res.json(eventsWithCounts);

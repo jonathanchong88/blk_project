@@ -1,0 +1,444 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import jsQR from 'jsqr';
+import { formatPassCode, parseQrPayload } from '../utils/qrPass';
+
+function StudioQrScanner({ token, BASE_URL }) {
+  const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const initialEventId = searchParams.get('eventId') || '';
+
+  const [events, setEvents] = useState([]);
+  const [selectedEventId, setSelectedEventId] = useState(initialEventId);
+  const [attendees, setAttendees] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
+  const [recentCheckIns, setRecentCheckIns] = useState([]);
+  const [manualInput, setManualInput] = useState('');
+  const [banner, setBanner] = useState(null); // { type: 'success'|'info'|'error', text: string }
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
+
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+  const rafRef = useRef(null);
+  const lastScanRef = useRef({ payload: '', ts: 0 });
+
+  const selectedEvent = events.find((ev) => String(ev.id) === String(selectedEventId)) || null;
+
+  // Fetch events & member directory
+  useEffect(() => {
+    let active = true;
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    fetch(`${BASE_URL}/api/events`, { headers })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!active || !Array.isArray(data)) return;
+        setEvents(data);
+        if (!initialEventId && data.length > 0) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const nextUpcoming = data.find((ev) => new Date(ev.date) >= today) || data[0];
+          setSelectedEventId(String(nextUpcoming.id));
+        }
+      })
+      .catch((err) => console.error('Error fetching events:', err));
+
+    if (token) {
+      fetch(`${BASE_URL}/api/users`, { headers })
+        .then((res) => (res.ok ? res.json() : []))
+        .then((data) => {
+          if (active && Array.isArray(data)) setAllUsers(data);
+        })
+        .catch((err) => console.error('Error fetching users:', err));
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [token, BASE_URL, initialEventId]);
+
+  // Fetch check-in list for selected event
+  useEffect(() => {
+    let active = true;
+    if (!selectedEventId || !token) return;
+
+    fetch(`${BASE_URL}/api/events/checkin?event_id=${selectedEventId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!active || !Array.isArray(data)) return;
+        setAttendees(data);
+        const alreadyCheckedIn = data
+          .filter((a) => a.checked_in)
+          .map((a) => ({
+            id: a.id,
+            name: a.name || a.username || `Member #${a.id}`,
+            source: 'qr',
+            time: '',
+          }));
+        setRecentCheckIns(alreadyCheckedIn);
+      })
+      .catch((err) => console.error('Error fetching check-ins:', err));
+
+    return () => {
+      active = false;
+    };
+  }, [selectedEventId, token, BASE_URL]);
+
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  }, []);
+
+  useEffect(() => () => stopCamera(), [stopCamera]);
+
+  const performCheckIn = useCallback(
+    async (userId, source, fallbackName = null) => {
+      if (!selectedEventId) return;
+
+      const existing = attendees.find((a) => String(a.id) === String(userId));
+      const matchedUser =
+        existing || allUsers.find((u) => String(u.id) === String(userId));
+      const displayName =
+        matchedUser?.name || matchedUser?.username || fallbackName || `Member #${userId}`;
+
+      if (existing?.checked_in) {
+        setBanner({
+          type: 'info',
+          text: t('scanner.status_already', { name: displayName }),
+        });
+        return;
+      }
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/events/checkin`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            event_id: selectedEventId,
+            user_id: userId,
+            checked_in: true,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error('Check-in request failed');
+        }
+
+        const result = await res.json().catch(() => ({}));
+        const confirmedMember = result.attendee || matchedUser || { id: userId, name: displayName };
+        const finalName = confirmedMember.name || confirmedMember.username || displayName;
+        const code = formatPassCode(userId, selectedEvent?.date);
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        setAttendees((prev) => {
+          const exists = prev.some((a) => String(a.id) === String(userId));
+          if (exists) {
+            return prev.map((a) =>
+              String(a.id) === String(userId) ? { ...a, checked_in: true } : a
+            );
+          }
+          return [...prev, { ...confirmedMember, id: userId, checked_in: true }];
+        });
+
+        setRecentCheckIns((prev) => [
+          { id: `${userId}-${Date.now()}`, name: finalName, source, time: timeStr },
+          ...prev.filter((item) => String(item.id) !== String(userId)),
+        ]);
+
+        setBanner({
+          type: 'success',
+          text: t('scanner.status_checked_in', { name: finalName, code, time: timeStr }),
+        });
+      } catch (err) {
+        console.error('Check-in failed:', err);
+        setBanner({
+          type: 'error',
+          text: t('scanner.error_checkin_failed'),
+        });
+      }
+    },
+    [selectedEventId, attendees, allUsers, BASE_URL, token, selectedEvent, t]
+  );
+
+  const handleQrPayload = useCallback(
+    async (rawText) => {
+      const now = Date.now();
+      if (lastScanRef.current.payload === rawText && now - lastScanRef.current.ts < 2500) {
+        return;
+      }
+      lastScanRef.current = { payload: rawText, ts: now };
+
+      const parsed = parseQrPayload(rawText);
+      if (!parsed) {
+        setBanner({ type: 'error', text: t('scanner.error_invalid_qr') });
+        return;
+      }
+
+      if (selectedEventId && String(parsed.eventId) !== String(selectedEventId)) {
+        setBanner({ type: 'error', text: t('scanner.error_wrong_event') });
+        return;
+      }
+
+      await performCheckIn(parsed.userId, 'qr');
+    },
+    [selectedEventId, performCheckIn, t]
+  );
+
+  const startCamera = async () => {
+    setCameraError(false);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(true);
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => {});
+      }
+      setCameraActive(true);
+
+      const scanFrame = () => {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA) {
+          canvas.width = video.videoWidth || 320;
+          canvas.height = video.videoHeight || 240;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const decoded = jsQR(imageData.data, imageData.width, imageData.height);
+            if (decoded?.data) {
+              handleQrPayload(decoded.data);
+            }
+          }
+        }
+        rafRef.current = requestAnimationFrame(scanFrame);
+      };
+
+      rafRef.current = requestAnimationFrame(scanFrame);
+    } catch (err) {
+      console.error('Camera access error:', err);
+      setCameraError(true);
+      setCameraActive(false);
+    }
+  };
+
+  const handleManualSubmit = async (e) => {
+    e.preventDefault();
+    const query = manualInput.trim();
+    if (!query) return;
+
+    // Allow pasting/scanning raw PS:<eventId>:<userId> payload directly
+    if (/^PS:/i.test(query)) {
+      await handleQrPayload(query);
+      setManualInput('');
+      return;
+    }
+
+    const qLower = query.toLowerCase();
+    const pool = [...attendees, ...allUsers];
+    const match = pool.find((u) => {
+      const name = (u.name || '').toLowerCase();
+      const username = (u.username || '').toLowerCase();
+      const idStr = String(u.id || '').toLowerCase();
+      const passCode = formatPassCode(u.id, selectedEvent?.date).toLowerCase();
+      return (
+        name.includes(qLower) ||
+        username.includes(qLower) ||
+        idStr === qLower ||
+        passCode === qLower
+      );
+    });
+
+    if (!match) {
+      setBanner({
+        type: 'error',
+        text: t('scanner.error_member_not_found', { query }),
+      });
+      return;
+    }
+
+    await performCheckIn(match.id, 'manual', match.name || match.username);
+    setManualInput('');
+  };
+
+  const checkedInCount = attendees.filter((a) => a.checked_in).length;
+  const totalCount = attendees.length;
+  const attendancePct = totalCount > 0 ? Math.round((checkedInCount / totalCount) * 100) : 0;
+
+  return (
+    <section>
+      <div className="studio-scanner-header">
+        <div className="studio-page-header" style={{ marginBottom: 0 }}>
+          <h1>{t('studio.scanner_title')}</h1>
+          <p>
+            {selectedEvent ? `${selectedEvent.title} • ` : ''}
+            {t('scanner.subtitle')}
+          </p>
+        </div>
+
+        <div className="studio-scanner-controls">
+          <select
+            aria-label={t('scanner.select_event')}
+            className="studio-event-select"
+            value={selectedEventId}
+            onChange={(e) => {
+              setSelectedEventId(e.target.value);
+              setBanner(null);
+            }}
+          >
+            {events.map((ev) => (
+              <option key={ev.id} value={String(ev.id)}>
+                {ev.title}
+              </option>
+            ))}
+          </select>
+
+          <span className={`studio-camera-badge ${cameraActive ? 'active' : ''}`}>
+            ● {cameraActive ? t('scanner.camera_active') : t('scanner.camera_off')}
+          </span>
+        </div>
+      </div>
+
+      <div className="studio-scanner-grid">
+        {/* Left: Browser Camera Viewfinder & Manual Fallback */}
+        <div className="studio-scanner-panel">
+          <span className="studio-scanner-pill">{t('scanner.scanning_badge')}</span>
+
+          <div className="studio-viewfinder">
+            <video ref={videoRef} playsInline muted style={{ display: cameraActive ? 'block' : 'none' }} />
+            <canvas ref={canvasRef} style={{ display: 'none' }} />
+            {cameraActive ? (
+              <div className="studio-scan-line" aria-hidden="true" />
+            ) : (
+              <div className="studio-viewfinder-placeholder">
+                <p style={{ margin: '0 0 12px 0' }}>{t('scanner.align_hint')}</p>
+                <button
+                  type="button"
+                  className="ps-rsvp-btn"
+                  onClick={startCamera}
+                >
+                  {t('scanner.start_camera')}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {cameraActive && (
+            <button
+              type="button"
+              className="studio-logout-btn"
+              onClick={stopCamera}
+            >
+              {t('scanner.stop_camera')}
+            </button>
+          )}
+
+          {cameraError && (
+            <div className="studio-scanner-banner info" role="status">
+              {t('scanner.camera_unavailable')}
+            </div>
+          )}
+
+          {banner && (
+            <div className={`studio-scanner-banner ${banner.type}`} role="status">
+              {banner.text}
+            </div>
+          )}
+
+          <form className="studio-manual-form" onSubmit={handleManualSubmit}>
+            <input
+              type="text"
+              className="studio-manual-input"
+              placeholder={t('scanner.manual_placeholder')}
+              value={manualInput}
+              onChange={(e) => setManualInput(e.target.value)}
+            />
+            <button type="submit" className="studio-manual-submit">
+              {t('scanner.manual_submit')}
+            </button>
+          </form>
+        </div>
+
+        {/* Right: Live Attendance Counter & Recent Check-Ins */}
+        <div className="studio-attendance-card">
+          <h2 style={{ margin: '0 0 12px 0', fontSize: '16px', fontWeight: 700 }}>
+            {t('scanner.live_attendance')}
+          </h2>
+
+          <div className="studio-attendance-top">
+            <div className="studio-attendance-count" data-testid="attendance-ratio">
+              {checkedInCount} / {totalCount}
+            </div>
+            <span className="studio-attendance-pct">
+              {t('scanner.percent_checked_in', { percent: attendancePct })}
+            </span>
+          </div>
+
+          <div className="studio-progress-track" aria-hidden="true">
+            <div
+              className="studio-progress-fill"
+              style={{ width: `${attendancePct}%` }}
+            />
+          </div>
+
+          <h3 style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 700 }}>
+            {t('scanner.recent_checkins')}
+          </h3>
+
+          {recentCheckIns.length === 0 ? (
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--ps-text-muted)' }}>
+              {t('scanner.no_checkins')}
+            </p>
+          ) : (
+            <div className="studio-recent-list">
+              {recentCheckIns.map((entry) => (
+                <div key={entry.id} className="studio-recent-row">
+                  <strong>✓ {entry.name}</strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span className="studio-source-badge">
+                      {entry.source === 'manual'
+                        ? t('scanner.source_manual')
+                        : t('scanner.source_qr')}
+                    </span>
+                    {entry.time && (
+                      <span style={{ fontSize: '11px', color: 'var(--ps-text-muted)' }}>
+                        {entry.time}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default StudioQrScanner;

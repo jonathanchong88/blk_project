@@ -9,7 +9,7 @@ import StudioShell from './components/StudioShell';
 import {
   StudioOverview,
   StudioWorship,
-  StudioScannerPlaceholder,
+  StudioScanner,
   StudioCms,
   StudioCrm,
 } from './components/StudioPages';
@@ -157,7 +157,10 @@ function App() {
           path="worship"
           element={<StudioWorship token={token} BASE_URL={BASE_URL} />}
         />
-        <Route path="scanner" element={<StudioScannerPlaceholder />} />
+        <Route
+          path="scanner"
+          element={<StudioScanner token={token} BASE_URL={BASE_URL} />}
+        />
         <Route
           path="cms"
           element={<StudioCms token={token} BASE_URL={BASE_URL} />}
