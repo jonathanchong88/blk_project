@@ -3405,3 +3405,217 @@ button:hover {
   }
 }
 
+/* ==========================================================================
+   PS-102: Client PWA Home (/) Refresh (390px mobile-first)
+   ========================================================================== */
+
+.home-pwa {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-pwa-hero {
+  background: linear-gradient(90deg, #18181B 0%, #3B1808 100%);
+  border-radius: 16px;
+  padding: 16px;
+  color: var(--ps-white);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-pwa-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-pwa-countdown {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--ps-orange);
+  color: var(--ps-white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.home-pwa-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ps-gold-glow);
+  white-space: nowrap;
+}
+
+.home-pwa-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--ps-white);
+}
+
+.home-pwa-hero-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #D4D4D8;
+}
+
+.home-pwa-hero-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.home-pwa-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--ps-orange);
+  color: var(--ps-white);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-pwa-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--ps-white);
+  color: var(--ps-text);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-pwa-schedule {
+  background-color: var(--ps-white);
+  border: 1.5px solid var(--ps-blue);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-pwa-schedule-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-pwa-schedule-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ps-text);
+}
+
+.home-pwa-schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background-color: var(--ps-surface);
+}
+
+.home-pwa-role-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #E3F2FD;
+  color: #1565C0;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.home-pwa-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.home-pwa-section-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ps-text);
+}
+
+.home-pwa-view-all {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ps-orange);
+  text-decoration: none;
+}
+
+.home-pwa-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-pwa-news-card {
+  display: block;
+  background-color: var(--ps-white);
+  border: 1px solid var(--ps-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: var(--ps-text);
+  transition: border-color 0.15s ease;
+}
+
+.home-pwa-news-card:hover {
+  border-color: var(--ps-orange);
+}
+
+.home-pwa-news-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.home-pwa-news-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ps-text);
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.home-pwa-news-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: #F4F4F5;
+  color: #3F3F46;
+  font-size: 9.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.home-pwa-news-meta {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ps-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
