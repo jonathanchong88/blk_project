@@ -48,12 +48,14 @@ const resources = {
       "events.empty_rsvps": "You haven't RSVP'd to any upcoming events yet.",
       "events.empty_past": "No past events found.",
       "events.open_scanner": "Open QR Scanner",
+      "events.view_qr_pass": "QR Pass",
 
       "qr.pass_eyebrow": "PWA CHECK-IN PASS",
       "qr.ready_to_scan": "READY TO SCAN",
       "qr.checked_in": "CHECKED IN ✓",
       "qr.instructions": "Show this QR pass to the usher at the entrance.",
       "qr.member_default_role": "Member",
+      "qr.close_modal": "Close QR Pass",
 
       "scanner.subtitle": "Runs directly in Chrome/Safari (no native app)",
       "scanner.camera_active": "CAMERA ACTIVE",
@@ -417,12 +419,14 @@ const resources = {
       "events.empty_rsvps": "您尚未报名任何即将到来的活动。",
       "events.empty_past": "暂无过往活动。",
       "events.open_scanner": "打开扫码签到",
+      "events.view_qr_pass": "签到二维码",
 
       "qr.pass_eyebrow": "PWA 电子签到码",
       "qr.ready_to_scan": "等待扫码",
       "qr.checked_in": "已签到 ✓",
       "qr.instructions": "入场时请向招待同工出示此二维码。",
       "qr.member_default_role": "会友",
+      "qr.close_modal": "关闭签到码",
 
       "scanner.subtitle": "直接在 Chrome/Safari 浏览器运行（无需原生应用）",
       "scanner.camera_active": "摄像头已开启",

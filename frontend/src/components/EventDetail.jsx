@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import QrCheckInPass from './QrCheckInPass';
+import QrCheckInPassModal from './QrCheckInPassModal';
 
 function EventDetail({ token, BASE_URL }) {
     const [event, setEvent] = useState(null);
@@ -23,6 +24,7 @@ function EventDetail({ token, BASE_URL }) {
     const [showCheckInModal, setShowCheckInModal] = useState(false);
     const [selectedUserIds, setSelectedUserIds] = useState(new Set());
     const [checkingIn, setCheckingIn] = useState(false);
+    const [showQrModal, setShowQrModal] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -464,19 +466,37 @@ function EventDetail({ token, BASE_URL }) {
                     <p><strong>Location:</strong> {event.location || 'Online'}</p>
                     <p className="event-description">{event.description}</p>
                 </div>
-                <div style={{ marginTop: '20px' }}>
+                <div style={{ marginTop: '20px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <button onClick={handleAttend} className={`attend-btn ${isAttending ? 'attending' : ''}`} disabled={isPastEvent} style={isPastEvent ? { opacity: 0.6, cursor: 'not-allowed' } : {}}>{isAttending ? 'RSVP\'d ✓' : 'RSVP'}</button>
+                    {token && isAttending && !isPastEvent && currentUserId && (
+                        <button type="button" className="ps-qr-trigger-btn" onClick={() => setShowQrModal(true)}>
+                            QR Pass
+                        </button>
+                    )}
                 </div>
                 {token && isAttending && !isPastEvent && currentUserId && (
-                    <QrCheckInPass
-                        eventId={event.id}
-                        eventTitle={event.title}
-                        eventDate={event.date}
-                        userId={currentUserId}
-                        memberName={currentUserName}
-                        memberRole={userRole}
-                        checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
-                    />
+                    <>
+                        <QrCheckInPass
+                            eventId={event.id}
+                            eventTitle={event.title}
+                            eventDate={event.date}
+                            userId={currentUserId}
+                            memberName={currentUserName}
+                            memberRole={userRole}
+                            checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
+                        />
+                        <QrCheckInPassModal
+                            isOpen={showQrModal}
+                            onClose={() => setShowQrModal(false)}
+                            eventId={event.id}
+                            eventTitle={event.title}
+                            eventDate={event.date}
+                            userId={currentUserId}
+                            memberName={currentUserName}
+                            memberRole={userRole}
+                            checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
+                        />
+                    </>
                 )}
             </div>
 

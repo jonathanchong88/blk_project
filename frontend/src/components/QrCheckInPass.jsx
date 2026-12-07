@@ -75,6 +75,21 @@ function QrCheckInPass({
       </div>
 
       {eventTitle && <div className="qr-pass-event-title">{eventTitle}</div>}
+      {eventDate && !Number.isNaN(new Date(eventDate).getTime()) && (
+        <div className="qr-pass-event-date" data-testid="qr-pass-event-date">
+          {new Date(eventDate).toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          })}
+          {' • '}
+          {new Date(eventDate).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </div>
+      )}
       <div className="qr-pass-member">
         {memberName || t('qr.member_default_role')} • {roleLabel}
       </div>
