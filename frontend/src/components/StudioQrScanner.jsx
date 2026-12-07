@@ -76,6 +76,7 @@ function StudioQrScanner({ token, BASE_URL }) {
           .filter((a) => a.checked_in)
           .map((a) => ({
             id: a.id,
+            userId: a.id,
             name: a.name || a.username || `Member #${a.id}`,
             source: 'qr',
             time: '',
@@ -159,8 +160,14 @@ function StudioQrScanner({ token, BASE_URL }) {
         });
 
         setRecentCheckIns((prev) => [
-          { id: `${userId}-${Date.now()}`, name: finalName, source, time: timeStr },
-          ...prev.filter((item) => String(item.id) !== String(userId)),
+          {
+            id: `${userId}-${Date.now()}`,
+            userId,
+            name: finalName,
+            source,
+            time: timeStr,
+          },
+          ...prev.filter((item) => String(item.userId ?? item.id) !== String(userId)),
         ]);
 
         setBanner({
@@ -290,6 +297,37 @@ function StudioQrScanner({ token, BASE_URL }) {
   const totalCount = attendees.length;
   const attendancePct = totalCount > 0 ? Math.round((checkedInCount / totalCount) * 100) : 0;
 
+  const trimmedQuery = manualInput.trim();
+  const showSuggestions =
+    trimmedQuery.length >= 2 &&
+    !/^PS:/i.test(trimmedQuery) &&
+    !(trimmedQuery.startsWith('{') && trimmedQuery.endsWith('}'));
+
+  const manualSuggestions = showSuggestions
+    ? Array.from(
+        [...attendees, ...allUsers]
+          .reduce((map, u) => {
+            const key = String(u.id);
+            const prev = map.get(key);
+            map.set(key, {
+              ...prev,
+              ...u,
+              checked_in: Boolean(prev?.checked_in || u.checked_in),
+            });
+            return map;
+          }, new Map())
+          .values()
+      )
+        .filter((u) => {
+          const q = trimmedQuery.toLowerCase();
+          const name = (u.name || '').toLowerCase();
+          const username = (u.username || '').toLowerCase();
+          const passCode = formatPassCode(u.id, selectedEvent?.date).toLowerCase();
+          return name.includes(q) || username.includes(q) || passCode.includes(q);
+        })
+        .slice(0, 5)
+    : [];
+
   return (
     <section>
       <div className="studio-scanner-header">
@@ -330,7 +368,7 @@ function StudioQrScanner({ token, BASE_URL }) {
           <span className="studio-scanner-pill">{t('scanner.scanning_badge')}</span>
 
           <div className="studio-viewfinder">
-            <video ref={videoRef} playsInline muted style={{ display: cameraActive ? 'block' : 'none' }} />
+            <video ref={videoRef} autoPlay playsInline muted style={{ display: cameraActive ? 'block' : 'none' }} />
             <canvas ref={canvasRef} style={{ display: 'none' }} />
             {cameraActive ? (
               <div className="studio-scan-line" aria-hidden="true" />
@@ -382,6 +420,36 @@ function StudioQrScanner({ token, BASE_URL }) {
               {t('scanner.manual_submit')}
             </button>
           </form>
+
+          {manualSuggestions.length > 0 && (
+            <div className="studio-manual-suggestions" role="listbox" aria-label="Member suggestions">
+              {manualSuggestions.map((member) => {
+                const displayName = member.name || member.username || `Member #${member.id}`;
+                const code = formatPassCode(member.id, selectedEvent?.date);
+                return (
+                  <button
+                    key={member.id}
+                    type="button"
+                    role="option"
+                    aria-selected={false}
+                    className="studio-suggestion-item"
+                    onClick={async () => {
+                      await performCheckIn(member.id, 'manual', displayName);
+                      setManualInput('');
+                    }}
+                  >
+                    <span>
+                      <strong>{displayName}</strong>{' '}
+                      <span className="studio-suggestion-code">({code})</span>
+                    </span>
+                    <span className="studio-suggestion-status">
+                      {member.checked_in ? t('qr.checked_in') : t('scanner.manual_submit')}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Right: Live Attendance Counter & Recent Check-Ins */}
