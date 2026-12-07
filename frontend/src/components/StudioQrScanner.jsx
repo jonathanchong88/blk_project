@@ -252,8 +252,8 @@ function StudioQrScanner({ token, BASE_URL }) {
     const query = manualInput.trim();
     if (!query) return;
 
-    // Allow pasting/scanning raw PS:<eventId>:<userId> payload directly
-    if (/^PS:/i.test(query)) {
+    // Allow pasting/scanning raw PS:<eventId>:<userId> or JSON { event_id, user_id } payload directly
+    if (/^PS:/i.test(query) || (query.startsWith('{') && query.endsWith('}'))) {
       await handleQrPayload(query);
       setManualInput('');
       return;
