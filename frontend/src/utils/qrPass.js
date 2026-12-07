@@ -23,11 +23,32 @@ export function parseQrPayload(rawValue) {
   const trimmed = rawValue.trim();
   if (!trimmed) return null;
 
+  // Support canonical PS:<eventId>:<userId> format
   const match = /^PS:([^:\s]+):([^:\s]+)$/i.exec(trimmed);
-  if (!match) return null;
+  if (match) {
+    return {
+      eventId: match[1],
+      userId: match[2],
+    };
+  }
 
-  return {
-    eventId: match[1],
-    userId: match[2],
-  };
+  // Also support JSON { event_id, user_id } payloads for full scanner compatibility
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      const eventId = parsed?.event_id ?? parsed?.eventId;
+      const userId = parsed?.user_id ?? parsed?.userId;
+      if (eventId !== undefined && eventId !== null && userId !== undefined && userId !== null) {
+        const eStr = String(eventId).trim();
+        const uStr = String(userId).trim();
+        if (eStr && uStr) {
+          return { eventId: eStr, userId: uStr };
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
 }

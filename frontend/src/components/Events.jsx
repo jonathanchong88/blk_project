@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { QrCode } from 'lucide-react';
 import QrCheckInPass from './QrCheckInPass';
+import QrCheckInPassModal from './QrCheckInPassModal';
 
 function Events({ token, BASE_URL }) {
   const { t } = useTranslation();
@@ -11,6 +13,7 @@ function Events({ token, BASE_URL }) {
   const [userLikes, setUserLikes] = useState(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [rsvpBusyId, setRsvpBusyId] = useState(null);
+  const [modalEvent, setModalEvent] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -101,6 +104,12 @@ function Events({ token, BASE_URL }) {
 
       if (!res.ok) {
         throw new Error('Failed to update RSVP');
+      }
+
+      if (!wasAttending) {
+        setModalEvent({ ...event, is_attending: true });
+      } else if (modalEvent && modalEvent.id === event.id) {
+        setModalEvent(null);
       }
     } catch (error) {
       console.error('Error toggling RSVP:', error);
@@ -321,11 +330,36 @@ function Events({ token, BASE_URL }) {
                     <span style={{ marginLeft: '4px', fontSize: '0.85rem' }}>{event.likes_count}</span>
                   )}
                 </button>
+                {!isPast && token && profile?.id && event.is_attending && (
+                  <button
+                    type="button"
+                    className="ps-qr-trigger-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setModalEvent(event);
+                    }}
+                  >
+                    <QrCode size={13} aria-hidden="true" />
+                    <span>{t('events.view_qr_pass')}</span>
+                  </button>
+                )}
               </div>
             </article>
           );
         })
       )}
+
+      <QrCheckInPassModal
+        isOpen={Boolean(modalEvent && token && profile?.id)}
+        onClose={() => setModalEvent(null)}
+        eventId={modalEvent?.id}
+        eventTitle={modalEvent?.title}
+        eventDate={modalEvent?.date}
+        userId={profile?.id}
+        memberName={profile?.full_name || profile?.name || profile?.username}
+        memberRole={profile?.role}
+        checkedIn={Boolean(modalEvent?.checked_in)}
+      />
     </div>
   );
 }

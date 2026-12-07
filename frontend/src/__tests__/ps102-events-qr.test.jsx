@@ -160,8 +160,10 @@ describe('PS-102: Events 1-Tap RSVP, PWA QR Pass & Studio QR Scanner', () => {
 
       expect(screen.getByRole('button', { name: 'Going ✓' })).toBeInTheDocument();
       expect(screen.getByText(/13 attending/)).toBeInTheDocument();
-      expect(screen.getByTestId('qr-checkin-pass')).toBeInTheDocument();
+      expect(screen.getAllByTestId('qr-checkin-pass').length).toBeGreaterThanOrEqual(1);
 
+      // Dismiss auto-opened QR modal before switching to Past tab
+      await user.keyboard('{Escape}');
       // Switch to Past tab
       await user.click(screen.getByRole('tab', { name: 'Past' }));
       expect(screen.getByText('Past Harvest Celebration')).toBeInTheDocument();
