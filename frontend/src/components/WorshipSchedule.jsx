@@ -1,6 +1,6 @@
 // frontend/src/components/WorshipSchedule.jsx
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 function WorshipSchedule({ token, BASE_URL }) {
   const [events, setEvents] = useState([]);
@@ -14,6 +14,8 @@ function WorshipSchedule({ token, BASE_URL }) {
   const [newAssignment, setNewAssignment] = useState({ role_id: '', member_id: '' });
   const [showAllMembers, setShowAllMembers] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isStudio = location.pathname.startsWith('/studio');
 
   useEffect(() => {
     fetchData();
@@ -194,7 +196,13 @@ function WorshipSchedule({ token, BASE_URL }) {
                       </div>
                       {token && (
                         <button 
-                          onClick={() => navigate(`/worship/planner/${event.id}`)}
+                          onClick={() =>
+                            navigate(
+                              isStudio
+                                ? `/studio/worship/planner/${event.id}`
+                                : `/worship/planner/${event.id}`
+                            )
+                          }
                           style={{ 
                             padding: '6px 12px', 
                             fontSize: '0.85rem', 

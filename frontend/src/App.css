@@ -4619,3 +4619,571 @@ button:hover {
 }
 
 
+
+/* =========================================================
+   PS-203: Studio Worship Planner (02b) & Home Serving RSVP (01a)
+   ========================================================= */
+.studio-planner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.studio-planner-loading {
+  padding: 24px;
+  color: var(--ps-text-muted);
+  font-weight: 600;
+}
+
+.studio-planner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.studio-planner-back {
+  background: transparent;
+  border: none;
+  color: var(--ps-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 0 6px;
+}
+
+.studio-planner-back:hover {
+  color: var(--ps-orange);
+}
+
+.studio-planner-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ps-charcoal);
+}
+
+.studio-planner-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ps-text-muted);
+}
+
+.studio-planner-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.studio-planner-btn-primary {
+  background: var(--ps-orange);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-planner-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.studio-planner-btn-secondary {
+  background: var(--ps-surface);
+  color: var(--ps-charcoal);
+  border: 1px solid var(--ps-border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-planner-btn-secondary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.studio-planner-banner {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.studio-planner-banner.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.studio-planner-banner.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.studio-planner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .studio-planner-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.studio-planner-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.studio-planner-card {
+  background: #ffffff;
+  border: 1px solid var(--ps-border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.studio-planner-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.studio-planner-card-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ps-charcoal);
+}
+
+.studio-planner-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.studio-planner-confirmed-badge {
+  background: #dcfce7;
+  color: var(--ps-success);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.studio-planner-add-btn {
+  background: #fff3ed;
+  color: var(--ps-orange);
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-planner-meta-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+  background: var(--ps-surface);
+  border-radius: 10px;
+}
+
+.studio-planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ps-text-muted);
+}
+
+.studio-planner-field input,
+.studio-planner-field select {
+  padding: 8px 10px;
+  border: 1px solid var(--ps-border);
+  border-radius: 8px;
+  font-size: 13px;
+  background: #ffffff;
+  color: var(--ps-charcoal);
+}
+
+.studio-planner-empty {
+  color: var(--ps-text-muted);
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.studio-planner-roster-list,
+.studio-planner-setlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio-planner-roster-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ps-border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.studio-planner-roster-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.studio-planner-role-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ps-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.studio-planner-member-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ps-charcoal);
+}
+
+.studio-planner-roster-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-rsvp-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.studio-rsvp-pill.confirmed {
+  background: #dcfce7;
+  color: var(--ps-success);
+}
+
+.studio-rsvp-pill.pending {
+  background: #fef3c7;
+  color: var(--ps-gold);
+}
+
+.studio-rsvp-pill.declined {
+  background: #fee2e2;
+  color: var(--ps-danger);
+}
+
+.studio-planner-remove-btn {
+  border: none;
+  background: transparent;
+  color: var(--ps-text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.studio-planner-remove-btn:hover {
+  color: var(--ps-danger);
+}
+
+.studio-planner-song-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ps-border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.studio-planner-song-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ps-surface);
+  color: var(--ps-charcoal);
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studio-planner-song-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-planner-song-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ps-charcoal);
+}
+
+.studio-planner-song-meta {
+  font-size: 12px;
+  color: var(--ps-text-muted);
+}
+
+.studio-planner-song-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.studio-planner-key-badge {
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-planner-key-input {
+  width: 58px;
+  padding: 4px 6px;
+  font-size: 12px;
+  border: 1px solid var(--ps-orange);
+  border-radius: 6px;
+}
+
+.studio-planner-pdf-link {
+  background: #f0f9ff;
+  color: var(--ps-blue);
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.studio-planner-order-btn {
+  border: 1px solid var(--ps-border);
+  background: var(--ps-surface);
+  color: var(--ps-charcoal);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.studio-planner-order-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.studio-planner-notes-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ps-border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ps-charcoal);
+  background: var(--ps-surface);
+  resize: vertical;
+}
+
+.studio-planner-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.studio-planner-modal {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+  width: 100%;
+  max-width: 460px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studio-planner-modal h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.studio-planner-modal-input {
+  padding: 9px 12px;
+  border: 1px solid var(--ps-border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.studio-planner-modal-list {
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-planner-modal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--ps-border);
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Client Home Serving RSVP Card (01a) */
+.home-pwa-rsvp-error {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--ps-danger);
+  font-weight: 600;
+}
+
+.home-pwa-rsvp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--ps-border);
+}
+
+.home-pwa-rsvp-card + .home-pwa-rsvp-card {
+  margin-top: 10px;
+}
+
+.home-pwa-rsvp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.home-pwa-rsvp-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ps-text);
+}
+
+.home-pwa-rsvp-meta {
+  font-size: 12px;
+  color: var(--ps-text-muted);
+  margin-top: 2px;
+}
+
+.home-pwa-rsvp-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.home-pwa-rsvp-pill.pending {
+  background: #fef3c7;
+  color: var(--ps-gold);
+}
+
+.home-pwa-rsvp-pill.confirmed {
+  background: #dcfce7;
+  color: var(--ps-success);
+}
+
+.home-pwa-rsvp-pill.declined {
+  background: #fee2e2;
+  color: var(--ps-danger);
+}
+
+.home-pwa-rehearsal-notes {
+  font-size: 12px;
+  color: var(--ps-charcoal);
+  background: var(--ps-surface);
+  border-left: 3px solid var(--ps-orange);
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.home-pwa-rsvp-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.home-pwa-rsvp-accept,
+.home-pwa-rsvp-decline {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.home-pwa-rsvp-accept {
+  background: var(--ps-success);
+  color: #ffffff;
+}
+
+.home-pwa-rsvp-accept.active {
+  box-shadow: 0 0 0 2px #bbf7d0;
+}
+
+.home-pwa-rsvp-decline {
+  background: var(--ps-surface);
+  color: var(--ps-charcoal);
+  border-color: var(--ps-border);
+}
+
+.home-pwa-rsvp-decline.active {
+  background: #fee2e2;
+  color: var(--ps-danger);
+  border-color: #fecaca;
+}
