@@ -10,6 +10,13 @@ import StudioPushComposer from './StudioPushComposer';
 
 export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
   const { t } = useTranslation();
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [usersList, setUsersList] = useState([]);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteUserId, setInviteUserId] = useState('');
+  const [inviteRole, setInviteRole] = useState('editor');
+  const [inviteSaving, setInviteSaving] = useState(false);
+  const [inviteMessage, setInviteMessage] = useState('');
   const [kpis, setKpis] = useState({
     pendingApprovals: 0,
     upcomingEvents: 0,
@@ -45,6 +52,7 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
       const team = Array.isArray(teamData) ? teamData : [];
       const commitments = Array.isArray(salvationData) ? salvationData : [];
 
+      setUsersList(users);
       setKpis({
         pendingApprovals: users.filter((u) => u.is_active === false).length,
         upcomingEvents: events.filter((ev) => new Date(ev.date) >= todayStart).length,
@@ -56,13 +64,61 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
     return () => {
       active = false;
     };
-  }, [token, BASE_URL]);
+  }, [token, BASE_URL, refreshTick]);
+
+  const handleInviteLeader = async (e) => {
+    e.preventDefault();
+    if (!inviteUserId) return;
+    setInviteSaving(true);
+    setInviteMessage('');
+    try {
+      const res = await fetch(`${BASE_URL}/api/users/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_id: inviteUserId,
+          is_active: true,
+          role: inviteRole,
+        }),
+      });
+      if (res.ok) {
+        setInviteMessage(t('overview.invite_success'));
+        setRefreshTick((n) => n + 1);
+        setTimeout(() => {
+          setShowInviteModal(false);
+          setInviteMessage('');
+          setInviteUserId('');
+        }, 600);
+      } else {
+        setInviteMessage(t('overview.invite_error'));
+      }
+    } catch {
+      setInviteMessage(t('overview.invite_error'));
+    } finally {
+      setInviteSaving(false);
+    }
+  };
 
   return (
     <section>
-      <div className="studio-page-header">
-        <h1>{t('studio.overview_title')}</h1>
-        <p>{t('studio.overview_desc')}</p>
+      <div className="studio-scanner-header">
+        <div className="studio-page-header" style={{ marginBottom: 0 }}>
+          <h1>{t('studio.overview_title')}</h1>
+          <p>{t('studio.overview_desc')}</p>
+        </div>
+        <button
+          type="button"
+          className="ps-rsvp-btn"
+          onClick={() => {
+            setInviteMessage('');
+            setShowInviteModal(true);
+          }}
+        >
+          + {t('overview.invite_leader')}
+        </button>
       </div>
 
       <div className="studio-kpi-grid" aria-label="Studio KPIs">
@@ -105,8 +161,71 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
           BASE_URL={BASE_URL}
           userRole={userRole}
           currentUserId={currentUserId}
+          onUsersChanged={() => setRefreshTick((n) => n + 1)}
         />
       </div>
+
+      {showInviteModal && (
+        <div
+          className="studio-planner-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('overview.invite_leader')}
+          onClick={() => setShowInviteModal(false)}
+        >
+          <div className="studio-planner-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>{t('overview.invite_leader')}</h3>
+            <form onSubmit={handleInviteLeader}>
+              <div className="studio-planner-field" style={{ marginBottom: '12px' }}>
+                <span>{t('overview.select_member')}</span>
+                <select
+                  aria-label={t('overview.select_member')}
+                  value={inviteUserId}
+                  onChange={(e) => setInviteUserId(e.target.value)}
+                  required
+                >
+                  <option value="">-- {t('overview.select_member')} --</option>
+                  {usersList.map((u) => (
+                    <option key={u.id} value={String(u.id)}>
+                      {u.name || u.username || u.email} ({u.role || 'member'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="studio-planner-field" style={{ marginBottom: '14px' }}>
+                <span>{t('overview.assign_role')}</span>
+                <select
+                  aria-label={t('overview.assign_role')}
+                  value={inviteRole}
+                  onChange={(e) => setInviteRole(e.target.value)}
+                >
+                  <option value="worship_team">{t('overview.role_worship')}</option>
+                  <option value="media_pa">{t('overview.role_media')}</option>
+                  <option value="editor">{t('overview.role_editor')}</option>
+                  <option value="admin">{t('overview.role_admin')}</option>
+                </select>
+              </div>
+              {inviteMessage && (
+                <p style={{ margin: '0 0 10px', fontSize: '12px', fontWeight: 600 }}>
+                  {inviteMessage}
+                </p>
+              )}
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="studio-btn-secondary"
+                  onClick={() => setShowInviteModal(false)}
+                >
+                  {t('planner.cancel')}
+                </button>
+                <button type="submit" className="ps-rsvp-btn" disabled={inviteSaving}>
+                  {inviteSaving ? t('planner.saving') : t('overview.confirm_leader')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

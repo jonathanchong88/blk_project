@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-function UserList({ token, BASE_URL, userRole, currentUserId }) {
+function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) {
   const { t } = useTranslation();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const [pendingSearch, setPendingSearch] = useState('');
+  const [pendingRoles, setPendingRoles] = useState({});
+  const [approvalSavingId, setApprovalSavingId] = useState(null);
+  const [approvalError, setApprovalError] = useState('');
   const [minAge, setMinAge] = useState('');
   const [maxAge, setMaxAge] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -112,8 +116,152 @@ function UserList({ token, BASE_URL, userRole, currentUserId }) {
   const isAdmin = ['admin', 'developer'].includes(userRole);
   const canEditUser = (userId) => isAdmin || userId === currentUserId;
 
+  const pendingUsers = users.filter((u) => u.is_active === false);
+  const filteredPending = pendingUsers.filter((u) => {
+    const q = pendingSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (u.name && u.name.toLowerCase().includes(q)) ||
+      (u.email && u.email.toLowerCase().includes(q)) ||
+      (u.username && u.username.toLowerCase().includes(q))
+    );
+  });
+
+  const handlePendingDecision = async (pendingUser, approve) => {
+    setApprovalSavingId(pendingUser.id);
+    setApprovalError('');
+    const chosenRole = pendingRoles[pendingUser.id] || pendingUser.role || 'member';
+
+    try {
+      const response = await fetch(`${BASE_URL}/api/users/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_id: pendingUser.id,
+          is_active: approve,
+          ...(approve ? { role: chosenRole } : {}),
+        }),
+      });
+      if (!response.ok) {
+        setApprovalError(t('users.alert.status_fail'));
+        return;
+      }
+
+      if (approve) {
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.id === pendingUser.id ? { ...u, is_active: true, role: chosenRole } : u
+          )
+        );
+      } else {
+        setUsers((prev) => prev.filter((u) => u.id !== pendingUser.id));
+      }
+      if (onUsersChanged) onUsersChanged();
+    } catch (error) {
+      console.error('Error updating approval:', error);
+      setApprovalError(t('users.alert.status_fail'));
+    } finally {
+      setApprovalSavingId(null);
+    }
+  };
+
   return (
     <div className="user-list-container">
+      {/* Pending Member Approvals Queue (02a) */}
+      <section className="studio-approvals-queue" aria-label={t('overview.pending_queue_title')}>
+        <div className="studio-approvals-head">
+          <h3>
+            {t('overview.pending_queue_title')} ({pendingUsers.length})
+          </h3>
+          <input
+            type="text"
+            className="studio-approvals-search"
+            placeholder={t('overview.filter_placeholder')}
+            aria-label={t('overview.filter_placeholder')}
+            value={pendingSearch}
+            onChange={(e) => setPendingSearch(e.target.value)}
+          />
+        </div>
+
+        {approvalError && (
+          <p className="home-pwa-rsvp-error" role="alert">
+            {approvalError}
+          </p>
+        )}
+
+        {filteredPending.length === 0 ? (
+          <p className="studio-approvals-empty">{t('overview.pending_empty')}</p>
+        ) : (
+          <ul className="studio-approvals-list">
+            {filteredPending.map((u) => {
+              const displayName = u.name || u.username || u.email || 'Member';
+              const displayEmail = u.email || u.username || '';
+              const appliedDate = u.created_at
+                ? new Date(u.created_at).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })
+                : '';
+              const selectedRole = pendingRoles[u.id] || u.role || 'member';
+
+              return (
+                <li key={u.id} className="studio-approvals-row">
+                  <div className="studio-approvals-user">
+                    <div className="studio-approvals-avatar">
+                      {displayName.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="studio-approvals-meta">
+                      <div className="studio-approvals-name">{displayName}</div>
+                      <div className="studio-approvals-email">
+                        {displayEmail}
+                        {appliedDate ? ` • ${t('overview.applied_prefix')} ${appliedDate}` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="studio-approvals-actions">
+                    <select
+                      aria-label={`${t('overview.role_for')} ${displayName}`}
+                      className="studio-approvals-role-select"
+                      value={selectedRole}
+                      onChange={(e) =>
+                        setPendingRoles((prev) => ({ ...prev, [u.id]: e.target.value }))
+                      }
+                    >
+                      <option value="member">{t('overview.role_member')}</option>
+                      <option value="worship_team">{t('overview.role_worship')}</option>
+                      <option value="media_pa">{t('overview.role_media')}</option>
+                      <option value="editor">{t('overview.role_editor')}</option>
+                      <option value="admin">{t('overview.role_admin')}</option>
+                    </select>
+                    <button
+                      type="button"
+                      className="studio-approvals-approve-btn"
+                      disabled={approvalSavingId === u.id}
+                      onClick={() => handlePendingDecision(u, true)}
+                    >
+                      {t('overview.approve')}
+                    </button>
+                    <button
+                      type="button"
+                      className="studio-approvals-reject-btn"
+                      disabled={approvalSavingId === u.id}
+                      onClick={() => handlePendingDecision(u, false)}
+                    >
+                      {t('overview.reject')}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h2>{t('users.title')}</h2>
         <button 
