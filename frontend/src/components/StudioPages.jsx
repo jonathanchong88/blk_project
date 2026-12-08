@@ -6,6 +6,7 @@ import WorshipSchedule from './WorshipSchedule';
 import SalvationList from './SalvationList';
 import StudioQrScanner from './StudioQrScanner';
 import StudioCmsManager from './StudioCmsManager';
+import StudioPushComposer from './StudioPushComposer';
 
 export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
   const { t } = useTranslation();
@@ -151,8 +152,13 @@ export function StudioCrm({ token, BASE_URL }) {
         <h1>{t('studio.crm_title')}</h1>
         <p>{t('studio.crm_desc')}</p>
       </div>
-      <div className="studio-card">
-        <SalvationList token={token} BASE_URL={BASE_URL} />
+      <div className="studio-crm-grid">
+        <div className="studio-card">
+          <SalvationList token={token} BASE_URL={BASE_URL} />
+        </div>
+        <div className="studio-card">
+          <StudioPushComposer token={token} BASE_URL={BASE_URL} />
+        </div>
       </div>
     </section>
   );

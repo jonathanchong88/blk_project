@@ -31,6 +31,11 @@ Always fetch the target Trello card with `trelloReadCard` (`action: "get"`) befo
 | `PS-105` | [Mount Existing Admin Tools in `/studio/*`](https://trello.com/c/EgJSUnq1) | `figma-export/svg/02a-studio-overview-approvals.svg`, `02b`, `02d`, `02e` |
 | `PS-106` | [Wire Remaining Client Tabs + Mobile QA & Deploy](https://trello.com/c/6NuiyXo2) | `figma-export/svg/01c-pwa-teaching.svg`, `01d-pwa-gallery.svg`, `01e-pwa-connect-salvation.svg` |
 | `PS-107` | [Teaching Hub (`/teaching`) & Studio Content CMS (`/studio/cms`)](https://trello.com/c/44NbNDJw) | `figma-export/svg/01c-pwa-teaching.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
+| `PS-201` | [Next-Step Connect Hub (`/connect`) & Studio CRM Pipeline (`/studio/crm`)](https://trello.com/c/QvoaBKvm) | `figma-export/svg/01e-pwa-connect-salvation.svg`, `figma-export/svg/02e-studio-crm-push.svg` |
+| `PS-202` | [Studio PWA Web Push Composer & Broadcast API (`/studio/crm`)](https://trello.com/c/iXopIG5C) | `figma-export/svg/02e-studio-crm-push.svg` |
+| `PS-203` | [Worship & Rehearsal Planner Polish + Serving RSVP & Push Notify (`/studio/worship` + `/`)](https://trello.com/c/gBDYtEnG) | `figma-export/svg/02b-studio-worship-planner.svg`, `figma-export/svg/01a-pwa-home.svg` |
+| `PS-204` | [Google Drive Photo Albums (`/gallery`) & Studio CMS News/Albums Tabs (`/studio/cms`)](https://trello.com/c/a4JoKj18) | `figma-export/svg/01d-pwa-gallery.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
+| `PS-205` | [Studio Overview Approvals Polish, PWA Installability & Phase 2 E2E QA](https://trello.com/c/ZPvGr0TL) | `figma-export/svg/02a-studio-overview-approvals.svg` |
 
 ## 3. Plan-First Procedure (Before Writing Code)
 
@@ -50,15 +55,29 @@ Unless the user explicitly asks to skip planning and code immediately:
 - Preserve all existing routes, legacy redirects (`/salvation` → `/connect`, `/activities` → `/gallery`, `/worship/songs` → `/teaching`, `/users` → `/studio/overview`, `/salvation/admin` → `/studio/crm`), and existing tests.
 - Add unit tests for the ticket under `frontend/src/__tests__/psXXX-<slug>.test.jsx` using Vitest and `@testing-library/react` (see `frontend/src/__tests__/ps101-shell-split.test.jsx` as the reference pattern).
 
-## 5. Verification Commands
+## 5. Verification & Post-Implementation Testing Steps
 
-Run from `frontend/` before finishing any ticket implementation:
+Before finishing any ticket implementation, run the automated suite and always include a concise, ticket-specific **"How to Test"** guide in your summary:
 
-```bash
-cd frontend && npm test && npx vite build
-```
+1. **Automated Unit Tests & Production Build:**
+   ```bash
+   cd frontend && npm test && npx vite build
+   ```
+   Both the full Vitest suite and the production Vite build must pass with zero errors.
 
-Both the full Vitest suite and the production Vite build must pass with zero errors.
+2. **Local Full-Stack Startup (for Manual E2E):**
+   - Start backend: `cd backend && npm run dev` (ensure required `.env` keys such as Supabase and `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` are configured).
+   - Start frontend: `cd frontend && npm run dev` (with `VITE_API_URL=http://localhost:5001` and `VITE_VAPID_PUBLIC_KEY` if testing Web Push).
+
+3. **Client PWA Flow (`390×844` Mobile Viewport):**
+   - Walk through the ticket's user-facing route(s) on `/*`, test primary interactive flows (forms, RSVPs, QR pass, modals, or push bell), and verify zero horizontal overflow or console errors.
+
+4. **Admin Studio Flow (`1440×900` Desktop Viewport):**
+   - Log in as an approved `admin` / `editor` / `developer`, test the ticket's `/studio/*` view(s), confirm live API persistence across page refresh, and verify legacy deep-link redirects.
+
+5. **Role-Gating & Bilingual (EN / 中文) Checks:**
+   - Verify logged-out users or regular `member` accounts are redirected to `/` on `/studio/*` routes and receive `401` / `403` on protected backend endpoints.
+   - Toggle **中文 / EN** in TopBar and Studio Header to confirm all new UI strings switch cleanly.
 
 ## 6. Generating a Reusable Ticket Prompt
 
