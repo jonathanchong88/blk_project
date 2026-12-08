@@ -37,24 +37,36 @@ export default async function handler(req, res) {
             return res.status(403).json({ message: 'Forbidden: Insufficient permissions' });
         }
 
-        const { title, description, image_url, date_from, date_to, documents } = req.body;
+        const { title, description, image_url, date_from, date_to, documents, status } = req.body;
         if (!title || !date_from) {
             return res.status(400).json({ message: 'Title and Date From are required' });
         }
 
         try {
-            const { data, error } = await supabase
+            const baseUpdate = {
+                title,
+                description,
+                image_url: image_url || null,
+                date_from,
+                date_to: date_to || null,
+                documents: documents || [],
+            };
+
+            let { data, error } = await supabase
                 .from('news')
-                .update({
-                    title,
-                    description,
-                    image_url: image_url || null,
-                    date_from,
-                    date_to: date_to || null,
-                    documents: documents || [],
-                })
+                .update(status ? { ...baseUpdate, status } : baseUpdate)
                 .eq('id', id)
                 .select();
+
+            if (error && (error.code === '42703' || error.code === 'PGRST204' || /status/i.test(error.message || ''))) {
+                const fallback = await supabase
+                    .from('news')
+                    .update(baseUpdate)
+                    .eq('id', id)
+                    .select();
+                data = fallback.data;
+                error = fallback.error;
+            }
 
             if (error) throw error;
             return res.json(data[0]);
