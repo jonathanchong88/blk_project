@@ -1,65 +1,284 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const STATUS_FILTERS = ['all', 'new', 'contacted', 'connected'];
+const STUDIO_ASSIGNEE_ROLES = new Set(['admin', 'editor', 'developer']);
 
 function SalvationList({ token, BASE_URL }) {
+  const { t } = useTranslation();
   const [commitments, setCommitments] = useState([]);
+  const [leaders, setLeaders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [savingId, setSavingId] = useState(null);
+  const [noteDrafts, setNoteDrafts] = useState({});
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(`${BASE_URL}/api/salvation/commitments`, {
-          headers: { 'Authorization': `Bearer ${token}` }
+    let active = true;
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+    Promise.all([
+      fetch(`${BASE_URL}/api/salvation/commitments`, { headers })
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+      fetch(`${BASE_URL}/api/users`, { headers })
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+    ])
+      .then(([cardsData, usersData]) => {
+        if (!active) return;
+        const cards = Array.isArray(cardsData) ? cardsData : [];
+        setCommitments(cards);
+
+        const drafts = {};
+        cards.forEach((c) => {
+          drafts[String(c.id)] = c.pastoral_notes || '';
         });
-        if (response.ok) {
-          setCommitments(await response.json());
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
+        setNoteDrafts(drafts);
+
+        const users = Array.isArray(usersData) ? usersData : [];
+        const studioLeaders = users.filter(
+          (u) => u.is_active !== false && STUDIO_ASSIGNEE_ROLES.has(u.role)
+        );
+        setLeaders(studioLeaders);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
     };
-    fetchData();
   }, [BASE_URL, token]);
 
-  if (loading) return <div>Loading...</div>;
+  const newCount = useMemo(
+    () => commitments.filter((c) => (c.status || 'new') === 'new').length,
+    [commitments]
+  );
+
+  const filteredCards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return commitments.filter((c) => {
+      const cardStatus = c.status || 'new';
+      if (statusFilter !== 'all' && cardStatus !== statusFilter) return false;
+      if (!q) return true;
+      const fullName = `${c.first_name || ''} ${c.last_name || ''}`.toLowerCase();
+      const email = (c.email || '').toLowerCase();
+      const typeLabel = t(`crm.type.${c.card_type || 'salvation'}`).toLowerCase();
+      const decision = (c.decision_type || '').toLowerCase();
+      return (
+        fullName.includes(q) ||
+        email.includes(q) ||
+        typeLabel.includes(q) ||
+        decision.includes(q)
+      );
+    });
+  }, [commitments, statusFilter, searchQuery, t]);
+
+  const patchCard = async (cardId, patchPayload) => {
+    setSavingId(String(cardId));
+    setErrorMsg('');
+    try {
+      const res = await fetch(`${BASE_URL}/api/salvation/commitments`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ id: cardId, ...patchPayload }),
+      });
+      if (!res.ok) throw new Error('Update failed');
+      const updated = await res.json();
+      setCommitments((prev) =>
+        prev.map((c) => (String(c.id) === String(cardId) ? { ...c, ...updated } : c))
+      );
+    } catch (err) {
+      console.error('Failed to update CRM card:', err);
+      setErrorMsg(t('crm.error'));
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleAssigneeChange = (cardId, leaderId) => {
+    const matched = leaders.find((l) => String(l.id) === String(leaderId));
+    const assignedName = matched
+      ? matched.full_name || matched.username || matched.email || ''
+      : '';
+    patchCard(cardId, {
+      assigned_to: leaderId || '',
+      assigned_name: assignedName,
+    });
+  };
+
+  if (loading) {
+    return <div className="studio-crm-loading">{t('studio.loading')}</div>;
+  }
 
   return (
-    <div className="user-list-container">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.5rem' }}>
-        <button onClick={() => navigate(-1)} className="back-btn" style={{ margin: 0 }}>
-          ← Back
-        </button>
-        <h2 style={{ margin: 0 }}>Salvation Commitments</h2>
+    <div className="studio-crm-container">
+      {/* Header row with title & New count badge */}
+      <div className="studio-crm-header">
+        <div className="studio-crm-title-group">
+          <h2>{t('crm.title')}</h2>
+          <span className="studio-crm-new-badge" data-testid="crm-new-badge">
+            {t('crm.new_badge', { count: newCount })}
+          </span>
+        </div>
+
+        <input
+          type="search"
+          className="studio-crm-search"
+          placeholder={t('crm.search_placeholder')}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          aria-label={t('crm.search_placeholder')}
+        />
       </div>
-      <div className="table-responsive">
-        <table className="user-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Decision</th>
-            </tr>
-          </thead>
-          <tbody>
-            {commitments.length === 0
-              ? <tr><td colSpan="5" style={{ textAlign: 'center' }}>No commitments yet.</td></tr>
-              : commitments.map(c => (
-                <tr key={c.id}>
-                  <td>{new Date(c.created_at).toLocaleDateString()} {new Date(c.created_at).toLocaleTimeString()}</td>
-                  <td>{c.first_name} {c.last_name}</td>
-                  <td>{c.email}</td>
-                  <td>{c.phone || '-'}</td>
-                  <td>{c.decision_type}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+
+      {/* Status Filter Pills */}
+      <div className="studio-crm-filters" role="tablist" aria-label="CRM status filters">
+        {STATUS_FILTERS.map((filterKey) => (
+          <button
+            key={filterKey}
+            type="button"
+            role="tab"
+            aria-selected={statusFilter === filterKey}
+            className={`studio-crm-filter-pill${statusFilter === filterKey ? ' active' : ''}`}
+            onClick={() => setStatusFilter(filterKey)}
+          >
+            {t(`crm.filter.${filterKey}`)}
+          </button>
+        ))}
       </div>
+
+      {errorMsg && (
+        <div className="studio-crm-error" role="alert">
+          {errorMsg}
+        </div>
+      )}
+
+      {/* Card List */}
+      {filteredCards.length === 0 ? (
+        <div className="studio-crm-empty">
+          {commitments.length === 0 ? t('crm.empty') : t('crm.empty_filtered')}
+        </div>
+      ) : (
+        <div className="studio-crm-list">
+          {filteredCards.map((c) => {
+            const cardStatus = c.status || 'new';
+            const cardType = c.card_type || 'salvation';
+            const isSaving = savingId === String(c.id);
+            const dateLabel = c.created_at
+              ? new Date(c.created_at).toLocaleDateString()
+              : '';
+
+            return (
+              <article
+                key={c.id}
+                className="studio-crm-card"
+                data-testid={`crm-card-${c.id}`}
+              >
+                <div className="studio-crm-card-top">
+                  <div>
+                    <div className="studio-crm-card-name-row">
+                      <strong>
+                        {c.first_name} {c.last_name}
+                      </strong>
+                      <span className={`studio-crm-status-pill ${cardStatus}`}>
+                        {t(`crm.filter.${cardStatus}`)}
+                      </span>
+                    </div>
+                    <div className="studio-crm-card-meta">
+                      <span>{t(`crm.type.${cardType}`)}</span>
+                      {dateLabel && <span>• {dateLabel}</span>}
+                      {c.assigned_name && (
+                        <span>
+                          • {t('crm.assigned_label')}: {c.assigned_name}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="studio-crm-card-contact">
+                  <span>{c.email}</span>
+                  {c.phone && <span>• {c.phone}</span>}
+                  {c.decision_type && <span>• {c.decision_type}</span>}
+                </div>
+
+                {c.notes && <p className="studio-crm-card-notes">“{c.notes}”</p>}
+
+                <div className="studio-crm-card-controls">
+                  <label className="studio-crm-control">
+                    <span>{t('crm.status_label')}</span>
+                    <select
+                      aria-label={`${t('crm.status_label')} ${c.first_name}`}
+                      value={cardStatus}
+                      disabled={isSaving}
+                      onChange={(e) => patchCard(c.id, { status: e.target.value })}
+                    >
+                      <option value="new">{t('crm.filter.new')}</option>
+                      <option value="contacted">{t('crm.filter.contacted')}</option>
+                      <option value="connected">{t('crm.filter.connected')}</option>
+                    </select>
+                  </label>
+
+                  <label className="studio-crm-control">
+                    <span>{t('crm.assigned_label')}</span>
+                    <select
+                      aria-label={`${t('crm.assigned_label')} ${c.first_name}`}
+                      value={c.assigned_to || ''}
+                      disabled={isSaving}
+                      onChange={(e) => handleAssigneeChange(c.id, e.target.value)}
+                    >
+                      <option value="">{t('crm.unassigned')}</option>
+                      {leaders.map((leader) => {
+                        const label =
+                          leader.full_name || leader.username || leader.email;
+                        return (
+                          <option key={leader.id} value={leader.id}>
+                            {label}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </label>
+                </div>
+
+                <div className="studio-crm-pastoral-row">
+                  <input
+                    type="text"
+                    placeholder={t('crm.notes_placeholder')}
+                    value={noteDrafts[String(c.id)] ?? ''}
+                    onChange={(e) =>
+                      setNoteDrafts((prev) => ({
+                        ...prev,
+                        [String(c.id)]: e.target.value,
+                      }))
+                    }
+                    aria-label={`${t('crm.notes_label')} ${c.first_name}`}
+                  />
+                  <button
+                    type="button"
+                    className="studio-crm-save-btn"
+                    disabled={isSaving}
+                    onClick={() =>
+                      patchCard(c.id, {
+                        pastoral_notes: noteDrafts[String(c.id)] ?? '',
+                      })
+                    }
+                  >
+                    {isSaving ? t('crm.saving') : t('crm.save_notes')}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
