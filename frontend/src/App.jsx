@@ -158,6 +158,86 @@ function App() {
           element={<StudioWorship token={token} BASE_URL={BASE_URL} />}
         />
         <Route
+          path="worship/band"
+          element={
+            <div className="studio-card">
+              <WorshipBand token={token} BASE_URL={BASE_URL} userRole={userRole} />
+            </div>
+          }
+        />
+        <Route
+          path="worship/planner/:id"
+          element={
+            <div className="studio-card">
+              <WorshipServicePlanner token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="events/create"
+          element={
+            <div className="studio-card">
+              <CreateEvent token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="events/:id/edit"
+          element={
+            <div className="studio-card">
+              <EditEvent token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="news/create"
+          element={
+            <div className="studio-card">
+              <CreateEditNews token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="news/:id/edit"
+          element={
+            <div className="studio-card">
+              <CreateEditNews token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="songs/create"
+          element={
+            <div className="studio-card">
+              <CreateEditSong token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="songs/:id/edit"
+          element={
+            <div className="studio-card">
+              <CreateEditSong token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
+          path="users/:id/edit"
+          element={
+            <div className="studio-card">
+              <EditProfile token={token} BASE_URL={BASE_URL} currentUserRole={userRole} />
+            </div>
+          }
+        />
+        <Route
+          path="welcome"
+          element={
+            <div className="studio-card">
+              <WelcomeManager token={token} BASE_URL={BASE_URL} />
+            </div>
+          }
+        />
+        <Route
           path="scanner"
           element={<StudioScanner token={token} BASE_URL={BASE_URL} />}
         />
