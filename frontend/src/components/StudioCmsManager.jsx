@@ -326,7 +326,7 @@ function StudioCmsManager({ token, BASE_URL }) {
               <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
                 {t('cms.tab_news')} ({newsList.length})
               </h2>
-              <Link to="/news/create" className="ps-rsvp-btn" style={{ textDecoration: 'none' }}>
+              <Link to="/studio/news/create" className="ps-rsvp-btn" style={{ textDecoration: 'none' }}>
                 + {t('sidebar.news')}
               </Link>
             </div>
@@ -339,7 +339,7 @@ function StudioCmsManager({ token, BASE_URL }) {
                 {newsList.map((item) => (
                   <div key={item.id} className="studio-recent-row">
                     <strong>{item.title}</strong>
-                    <Link to={`/news/${item.id}/edit`} className="teaching-chords-link">
+                    <Link to={`/studio/news/${item.id}/edit`} className="teaching-chords-link">
                       {t('news.edit')} →
                     </Link>
                   </div>
