@@ -49,7 +49,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: err.message });
   }
 
-  const { title, body, url = '/', audience = 'all' } = req.body || {};
+  const { title, body, url = '/', audience = 'all', event_id } = req.body || {};
   if (!title || !String(title).trim() || !body || !String(body).trim()) {
     return res.status(400).json({ message: 'Title and message body are required' });
   }
@@ -87,13 +87,32 @@ export default async function handler(req, res) {
       const leaderIds = new Set((leaders || []).map((u) => String(u.id)));
       targets = targets.filter((s) => leaderIds.has(String(s.user_id)));
     } else if (targetAudience === 'worship') {
-      const { data: worshipTeam } = await supabase
-        .from('worship_team')
-        .select('user_id');
+      let memberEmails = [];
+      if (event_id) {
+        const { data: assigned } = await supabase
+          .from('worship_schedule_entries')
+          .select('member:worship_team_members(email)')
+          .eq('event_id', event_id);
+        memberEmails = (assigned || [])
+          .map((row) => row.member?.email?.toLowerCase())
+          .filter(Boolean);
+      } else {
+        const { data: worshipTeam } = await supabase
+          .from('worship_team_members')
+          .select('email');
+        memberEmails = (worshipTeam || [])
+          .map((w) => w.email?.toLowerCase())
+          .filter(Boolean);
+      }
+
+      const emailSet = new Set(memberEmails);
+      const { data: usersList } = await supabase
+        .from('users')
+        .select('id, email');
       const worshipIds = new Set(
-        (worshipTeam || [])
-          .filter((w) => w.user_id != null)
-          .map((w) => String(w.user_id))
+        (usersList || [])
+          .filter((u) => u.email && emailSet.has(u.email.toLowerCase()))
+          .map((u) => String(u.id))
       );
       targets = targets.filter((s) => worshipIds.has(String(s.user_id)));
     }

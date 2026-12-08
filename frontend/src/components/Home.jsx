@@ -20,6 +20,8 @@ function Home({ BASE_URL, token }) {
   const [nextService, setNextService] = useState(null);
   const [news, setNews] = useState([]);
   const [mySchedule, setMySchedule] = useState([]);
+  const [rsvpSavingId, setRsvpSavingId] = useState(null);
+  const [rsvpError, setRsvpError] = useState('');
   const { permission, subscribeToPush } = usePushNotifications();
 
   useEffect(() => {
@@ -99,9 +101,15 @@ function Home({ BASE_URL, token }) {
         todayStart.setHours(0, 0, 0, 0);
 
         const assignments = (Array.isArray(scheduleData) ? scheduleData : [])
-          .filter((entry) => entry.member?.email && entry.member.email === profile.email)
+          .filter(
+            (entry) =>
+              entry.member?.email &&
+              profile.email &&
+              entry.member.email.toLowerCase() === profile.email.toLowerCase()
+          )
           .map((entry) => ({
             ...entry,
+            rsvp_status: entry.rsvp_status || 'pending',
             event: (Array.isArray(eventsData) ? eventsData : []).find(
               (ev) => String(ev.id) === String(entry.event_id)
             ),
@@ -109,7 +117,29 @@ function Home({ BASE_URL, token }) {
           .filter((item) => item.event && new Date(item.event.date) >= todayStart)
           .sort((a, b) => new Date(a.event.date) - new Date(b.event.date));
 
-        if (active) setMySchedule(assignments);
+        const uniqueEventIds = [...new Set(assignments.slice(0, 3).map((a) => a.event_id))];
+        const detailsMap = {};
+        await Promise.all(
+          uniqueEventIds.map(async (eventId) => {
+            try {
+              const dRes = await fetch(`${BASE_URL}/api/worship/events/${eventId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (dRes.ok) {
+                detailsMap[eventId] = await dRes.json();
+              }
+            } catch {
+              // Ignore optional rehearsal details fetch errors
+            }
+          })
+        );
+
+        const enriched = assignments.map((item) => ({
+          ...item,
+          worshipDetails: detailsMap[item.event_id] || null,
+        }));
+
+        if (active) setMySchedule(enriched);
       } catch (err) {
         console.error('Error fetching personal schedule:', err);
       }
@@ -173,7 +203,7 @@ function Home({ BASE_URL, token }) {
         )}
       </section>
 
-      {/* 2. My Worship Schedule Card (when logged in with assignments) */}
+      {/* 2. My Worship Schedule & Serving RSVP Card (when logged in with assignments) */}
       {token && mySchedule.length > 0 && (
         <section className="home-pwa-schedule" aria-label={t('home.your_worship_schedule')}>
           <div className="home-pwa-schedule-header">
@@ -183,25 +213,111 @@ function Home({ BASE_URL, token }) {
             </Link>
           </div>
 
-          {mySchedule.slice(0, 3).map((item) => (
-            <div key={item.id} className="home-pwa-schedule-item">
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ps-text)' }}>
-                  {item.event.title}
+          {rsvpError && (
+            <p className="home-pwa-rsvp-error" role="alert">
+              {rsvpError}
+            </p>
+          )}
+
+          {mySchedule.slice(0, 3).map((item) => {
+            const status = item.rsvp_status || 'pending';
+            const statusLabel =
+              status === 'confirmed'
+                ? t('planner.rsvp_confirmed')
+                : status === 'declined'
+                  ? t('planner.rsvp_declined')
+                  : t('home.awaiting_rsvp');
+            const rehearsalDate = item.worshipDetails?.rehearsal_date;
+            const rehearsalNotes = item.worshipDetails?.rehearsal_notes;
+
+            const handleServingRsvp = async (nextStatus) => {
+              setRsvpSavingId(item.id);
+              setRsvpError('');
+              try {
+                const res = await fetch(`${BASE_URL}/api/worship/schedule`, {
+                  method: 'PUT',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({ id: item.id, rsvp_status: nextStatus }),
+                });
+                if (!res.ok) {
+                  setRsvpError(t('home.rsvp_error'));
+                  return;
+                }
+                const updated = await res.json();
+                setMySchedule((prev) =>
+                  prev.map((row) =>
+                    row.id === item.id
+                      ? { ...row, rsvp_status: updated.rsvp_status || nextStatus }
+                      : row
+                  )
+                );
+              } catch {
+                setRsvpError(t('home.rsvp_error'));
+              } finally {
+                setRsvpSavingId(null);
+              }
+            };
+
+            return (
+              <div key={item.id} className="home-pwa-rsvp-card">
+                <div className="home-pwa-rsvp-top">
+                  <div style={{ minWidth: 0 }}>
+                    <div className="home-pwa-rsvp-title">{item.event.title}</div>
+                    <div className="home-pwa-rsvp-meta">
+                      <span className="home-pwa-role-badge">{item.role?.name || 'Worship'}</span>{' '}
+                      •{' '}
+                      {new Date(item.event.date).toLocaleDateString('en-US', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                      {rehearsalDate && (
+                        <>
+                          {' '}
+                          ({t('planner.rehearsal_label')}{' '}
+                          {new Date(rehearsalDate).toLocaleString('en-US', {
+                            weekday: 'short',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })}
+                          )
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <span className={`home-pwa-rsvp-pill ${status}`}>{statusLabel}</span>
                 </div>
-                <div style={{ fontSize: '11px', color: 'var(--ps-text-muted)' }}>
-                  {new Date(item.event.date).toLocaleDateString('en-US', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
+
+                {rehearsalNotes && (
+                  <div className="home-pwa-rehearsal-notes">
+                    <strong>{t('home.rehearsal_notes_label')}:</strong> {rehearsalNotes}
+                  </div>
+                )}
+
+                <div className="home-pwa-rsvp-actions">
+                  <button
+                    type="button"
+                    className={`home-pwa-rsvp-accept ${status === 'confirmed' ? 'active' : ''}`}
+                    disabled={rsvpSavingId === item.id}
+                    onClick={() => handleServingRsvp('confirmed')}
+                  >
+                    ✓ {t('home.confirm_serving')}
+                  </button>
+                  <button
+                    type="button"
+                    className={`home-pwa-rsvp-decline ${status === 'declined' ? 'active' : ''}`}
+                    disabled={rsvpSavingId === item.id}
+                    onClick={() => handleServingRsvp('declined')}
+                  >
+                    ✕ {t('home.decline_serving')}
+                  </button>
                 </div>
               </div>
-              <span className="home-pwa-role-badge">
-                {item.role?.name || 'Worship'}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </section>
       )}
 
