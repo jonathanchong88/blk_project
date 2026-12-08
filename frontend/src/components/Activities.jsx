@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { STUDIO_ROLES } from './ProtectedRoute';
 
 const PAGE_SIZE = 12;
 
-function Activities({ token, BASE_URL }) {
+function Activities({ token, BASE_URL, userRole = null }) {
+  const canManageGallery = Boolean(token && STUDIO_ROLES.includes(userRole));
   const [images, setImages] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -238,8 +240,8 @@ function Activities({ token, BASE_URL }) {
               Oldest
             </button>
           </div>
-          {/* Upload – only for logged-in users */}
-          {token && (
+          {/* Upload – only for admin/editor/developer */}
+          {canManageGallery && (
             <button className="upload-gallery-btn" onClick={() => setShowUpload(true)}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" />
@@ -266,7 +268,7 @@ function Activities({ token, BASE_URL }) {
             <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" />
             <polyline points="21 15 16 10 5 21" />
           </svg>
-          <p>No photos yet. {token ? 'Upload the first one!' : 'Check back later.'}</p>
+          <p>No photos yet. {canManageGallery ? 'Upload the first one!' : 'Check back later.'}</p>
         </div>
       ) : (
         <div className="gallery-grid">
@@ -284,7 +286,7 @@ function Activities({ token, BASE_URL }) {
                     loading="lazy"
                   />
                   <div className="gallery-card-overlay">
-                    {token && (
+                    {canManageGallery && (
                       <button
                         className="gallery-delete-btn"
                         title="Delete"
