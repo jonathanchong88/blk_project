@@ -1,0 +1,137 @@
+const webpush = require('web-push');
+const supabase = require('../../../db');
+const { authenticateToken } = require('../../../middleware/auth');
+
+const STUDIO_ROLES = ['admin', 'editor', 'developer'];
+const VALID_AUDIENCES = new Set(['all', 'worship', 'leaders', 'self']);
+
+async function getUserRole(user) {
+  if (!user) return null;
+  const { data, error } = await supabase
+    .from('users')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+  if (error || !data) return null;
+  return data.role;
+}
+
+function normalizeTargetUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '/';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '/';
+  if (trimmed.startsWith('/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    return '/';
+  }
+  return '/';
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ message: 'Method not allowed' });
+  }
+
+  const user = await authenticateToken(req);
+  if (!user) return res.status(401).json({ message: 'Unauthorized' });
+
+  try {
+    const role = await getUserRole(user);
+    if (!role || !STUDIO_ROLES.includes(role)) {
+      return res.status(403).json({ message: 'Forbidden: Insufficient permissions' });
+    }
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+
+  const { title, body, url = '/', audience = 'all' } = req.body || {};
+  if (!title || !String(title).trim() || !body || !String(body).trim()) {
+    return res.status(400).json({ message: 'Title and message body are required' });
+  }
+
+  const targetAudience = VALID_AUDIENCES.has(audience) ? audience : 'all';
+
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+    return res.status(500).json({
+      message: 'VAPID keys are not configured on the server',
+    });
+  }
+
+  webpush.setVapidDetails(
+    'mailto:admin@powerstation.my',
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+
+  try {
+    const { data: allSubs, error: subsErr } = await supabase
+      .from('push_subscriptions')
+      .select('*');
+
+    if (subsErr) throw subsErr;
+
+    let targets = Array.isArray(allSubs) ? allSubs : [];
+
+    if (targetAudience === 'self') {
+      targets = targets.filter((s) => String(s.user_id) === String(user.id));
+    } else if (targetAudience === 'leaders') {
+      const { data: leaders } = await supabase
+        .from('users')
+        .select('id, role')
+        .in('role', STUDIO_ROLES);
+      const leaderIds = new Set((leaders || []).map((u) => String(u.id)));
+      targets = targets.filter((s) => leaderIds.has(String(s.user_id)));
+    } else if (targetAudience === 'worship') {
+      const { data: worshipTeam } = await supabase
+        .from('worship_team')
+        .select('user_id');
+      const worshipIds = new Set(
+        (worshipTeam || [])
+          .filter((w) => w.user_id != null)
+          .map((w) => String(w.user_id))
+      );
+      targets = targets.filter((s) => worshipIds.has(String(s.user_id)));
+    }
+
+    const payload = JSON.stringify({
+      title: String(title).trim(),
+      body: String(body).trim(),
+      url: normalizeTargetUrl(url),
+    });
+
+    let sent = 0;
+    let failed = 0;
+    let pruned = 0;
+
+    await Promise.all(
+      targets.map(async (sub) => {
+        try {
+          await webpush.sendNotification(sub.subscription, payload);
+          sent += 1;
+        } catch (err) {
+          if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+            pruned += 1;
+            await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+          } else {
+            failed += 1;
+          }
+        }
+      })
+    );
+
+    return res.status(200).json({
+      sent,
+      failed,
+      pruned,
+      total_targeted: targets.length,
+    });
+  } catch (err) {
+    console.error('Push broadcast error:', err);
+    return res.status(500).json({ error: err.message });
+  }
+}
