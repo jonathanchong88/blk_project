@@ -1505,6 +1505,123 @@ function buildStudioForgotPassword() {
   );
 }
 
+// PWA 08 — Client Sign Up (390 x 844)
+function buildPwaSignUp() {
+  return buildPwaAuthShell('PWA 08 — Client Sign Up (390×844)', '← Home', (c) => {
+    const hero = vFrame('Brand Hero', {
+      fills: linearGrad('#18181B', '#3B1808', false),
+      radius: 18,
+      pad: 18,
+      gap: 6,
+    });
+    const br = hFrame('Logo Row', { gap: 10, align: 'CENTER' });
+    const logo = hFrame('Logo', { w: 32, h: 32, fills: linearGrad(COLORS.orange, COLORS.goldLight), radius: 10, align: 'CENTER', justify: 'CENTER', primarySizing: 'FIXED', counterSizing: 'FIXED' });
+    place(logo, txt('活', { size: 15, weight: 'black', color: COLORS.black }));
+    place(br, logo);
+    const bt = vFrame('Title', { gap: 1 });
+    place(bt, txt('Power Station 活力站', { size: 14, weight: 'black', color: COLORS.white }));
+    place(bt, txt('LCMS Balakong • Join Community', { size: 10, color: COLORS.slate400 }));
+    place(br, bt);
+    place(hero, br);
+    place(hero, txt('Create Account 加入我们', { size: 20, weight: 'black', color: COLORS.white }));
+    place(hero, txt('Register once for 1-tap Sunday RSVPs, QR Check-In Pass, and worship rosters.', {
+      size: 11,
+      color: COLORS.slate300,
+      width: 314,
+      lineHeight: 16,
+    }));
+    place(c, hero, { fillW: true });
+
+    const form = card({ name: 'Sign Up Card', pad: 18, gap: 12 });
+    const tabs = hFrame('Mode Switch', { fills: solid(COLORS.slate100), radius: 10, pad: 4, gap: 4 });
+    const loginTab = hFrame('Login Tab', { padX: 12, padY: 7, align: 'CENTER', justify: 'CENTER' });
+    place(loginTab, txt('Log In 登录', { size: 11, weight: 'semibold', color: COLORS.slate500 }));
+    place(tabs, loginTab, { fillW: true });
+    place(tabs, btn('Sign Up 注册', 'primary', true), { fillW: true });
+    place(form, tabs, { fillW: true });
+
+    const fUser = vFrame('Username', { gap: 4 });
+    place(fUser, txt('Full Name / Username 用户名', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fUser, inputBox('e.g. Emily Tan'), { fillW: true });
+    place(form, fUser, { fillW: true });
+
+    const fEmail = vFrame('Email', { gap: 4 });
+    const eTop = hFrame('Label Row', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+    place(eTop, txt('Email Address 邮箱', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(eTop, txt('✓ Available', { size: 10, weight: 'bold', color: COLORS.success }));
+    place(fEmail, eTop, { fillW: true });
+    place(fEmail, inputBox('emily.tan@gmail.com'), { fillW: true });
+    place(form, fEmail, { fillW: true });
+
+    const fPass = vFrame('Password', { gap: 4 });
+    place(fPass, txt('Password 密码', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fPass, inputBox('Min. 8 characters', { trailing: 'Show' }), { fillW: true });
+    place(form, fPass, { fillW: true });
+
+    place(form, btn('Create Account 创建账号', 'orange'), { fillW: true });
+
+    const note = hFrame('Approval Note', { fills: solid(COLORS.warningSoft), radius: 8, padX: 10, padY: 8 });
+    place(note, txt('Accounts require quick leader approval before first sign-in.', { size: 10, color: COLORS.gold, width: 292, lineHeight: 14 }));
+    place(form, note, { fillW: true });
+    place(c, form, { fillW: true });
+
+    const loginRow = hFrame('Login Link', { justify: 'CENTER' });
+    place(loginRow, txt('Already have an account? Log in →', { size: 12, weight: 'semibold', color: COLORS.orange }));
+    place(c, loginRow, { fillW: true });
+  });
+}
+
+// Studio 08 — Admin / Leader Sign Up (1440 x 900)
+function buildStudioSignUp() {
+  return buildStudioAuthShell(
+    'Studio 08 — Leader Sign Up (1440×900)',
+    'Request Leader Access 申请同工账号',
+    'Create a Power Station account and request ministry permissions for Worship Planning, QR Check-In, or Content CMS.',
+    (r) => {
+      const topBar = hFrame('Top Bar', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+      place(topBar, txt('← Back to Studio Sign In', { size: 12, weight: 'bold', color: COLORS.orange }));
+      place(topBar, badge('EN / 简体中文', COLORS.slate100, COLORS.slate700));
+      place(r, topBar, { fillW: true });
+
+      const hdr = vFrame('Header', { gap: 4 });
+      place(hdr, txt('Leader Sign Up 同工注册', { size: 24, weight: 'black', color: COLORS.slate900 }));
+      place(hdr, txt('New accounts start pending until a Senior Admin approves your role.', { size: 12, color: COLORS.slate500 }));
+      place(r, hdr, { fillW: true });
+
+      const fUser = vFrame('Username', { gap: 5 });
+      place(fUser, txt('Full Name / Username', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fUser, inputBox('e.g. Joshua Lim'), { fillW: true });
+      place(r, fUser, { fillW: true });
+
+      const fEmail = vFrame('Email', { gap: 5 });
+      const eTop = hFrame('Label Row', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+      place(eTop, txt('Leader Email Address', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(eTop, txt('✓ Email available', { size: 11, weight: 'bold', color: COLORS.success }));
+      place(fEmail, eTop, { fillW: true });
+      place(fEmail, inputBox('joshua.lim@powerstation.my'), { fillW: true });
+      place(r, fEmail, { fillW: true });
+
+      const twoCol = hFrame('Pass & Role Row', { gap: 12 });
+      const fPass = vFrame('Password', { gap: 5 });
+      place(fPass, txt('Password', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fPass, inputBox('••••••••••••', { trailing: 'Show' }), { fillW: true });
+      place(twoCol, fPass, { fillW: true });
+
+      const fRole = vFrame('Ministry Role', { gap: 5 });
+      place(fRole, txt('Requested Role', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fRole, inputBox('Worship Leader', { trailing: '▾' }), { fillW: true });
+      place(twoCol, fRole, { fillW: true });
+      place(r, twoCol, { fillW: true });
+
+      place(r, btn('Request Studio Account 申请账号', 'orange'), { fillW: true });
+
+      const note = hFrame('Pending Banner', { fills: solid(COLORS.warningSoft), stroke: COLORS.gold, radius: 8, padX: 12, padY: 10 });
+      place(note, txt('Pending Approval: An Admin will review your request under /studio/overview and email you once activated.', { size: 11, color: COLORS.gold, width: 416, lineHeight: 16 }));
+      place(r, note, { fillW: true });
+    }
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Main Message Handler
 // ---------------------------------------------------------------------------
@@ -1544,6 +1661,10 @@ figma.ui.onmessage = async (msg) => {
         page: '02F — Studio Auth (1440×900)',
         build: () => [buildStudioLogin(), buildStudioForgotPassword()],
       },
+      signUp: {
+        page: '03 — Sign Up (Client + Studio)',
+        build: () => [buildPwaSignUp(), buildStudioSignUp()],
+      },
     };
 
     const created = [];
@@ -1572,13 +1693,13 @@ figma.ui.onmessage = async (msg) => {
         figma.viewport.scrollAndZoomIntoView(firstPage.children);
       }
     } else {
-      // Single-page layout (Figma Free friendly): 4 clean labeled rows
+      // Single-page layout (Figma Free friendly): clean labeled rows
       const targetPage = figma.currentPage;
       const rows = [
         { title: '00 — DESIGN SYSTEM & ARCHITECTURE', keys: ['designSystem'] },
         { title: '01 — CLIENT MODE PWA (/* • 390×844)', keys: ['clientPwa', 'clientAuth'] },
         { title: '02 — CHURCH ADMIN STUDIO (/studio/* • 1440×900)', keys: ['studioOverview', 'studioWorship', 'studioScanner', 'studioCms', 'studioCrm'] },
-        { title: '03 — STUDIO AUTH (/studio/login & /forgot-password • 1440×900)', keys: ['studioAuth'] },
+        { title: '03 — AUTH & SIGN UP (CLIENT PWA & STUDIO)', keys: ['studioAuth', 'signUp'] },
       ];
 
       let cursorY = 0;

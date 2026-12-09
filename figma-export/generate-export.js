@@ -833,6 +833,74 @@ const st07 = studioAuthSvg(
   }
 );
 
+const pwa08 = pwaAuthShell('← Home', ({ r, t, btn, input, grad, push }) => {
+  // Compact hero
+  push(r(20, 102, 350, 134, grad('#18181B', '#3B1808'), 18));
+  push(r(40, 118, 32, 32, grad(C.orange, C.goldLight), 10));
+  push(t(56, 139, '活', 15, 900, C.black, 'middle'));
+  push(t(82, 132, 'Power Station 活力站', 14, 900, C.white));
+  push(t(82, 147, 'LCMS Balakong • Join Community', 10, 400, C.slate400));
+  push(t(40, 184, 'Create Account 加入我们', 20, 900, C.white));
+  push(t(40, 206, 'Register once for 1-tap Sunday RSVPs, QR Pass,', 11, 400, C.slate300));
+  push(t(40, 222, 'and worship rosters.', 11, 400, C.slate300));
+
+  // Sign Up card
+  push(r(20, 250, 350, 502, C.white, 16, C.slate200));
+  push(r(40, 268, 310, 36, C.slate100, 10));
+  push(t(118, 290, 'Log In 登录', 11, 600, C.slate500, 'middle'));
+  push(btn(196, 271, 150, 30, 'Sign Up 注册', C.charcoal, C.white));
+
+  push(t(40, 330, 'Full Name / Username 用户名', 11, 600, C.slate700));
+  push(input(40, 340, 310, 40, 'e.g. Emily Tan'));
+
+  push(t(40, 404, 'Email Address 邮箱', 11, 600, C.slate700));
+  push(t(350, 404, '✓ Available', 10, 700, C.success, 'end'));
+  push(input(40, 414, 310, 40, 'emily.tan@gmail.com'));
+
+  push(t(40, 478, 'Password 密码', 11, 600, C.slate700));
+  push(input(40, 488, 310, 40, 'Min. 8 characters', false, 'Show'));
+
+  push(btn(40, 548, 310, 44, 'Create Account 创建账号', C.orange, C.white));
+
+  push(r(40, 610, 310, 46, C.warningSoft, 10));
+  push(t(54, 629, 'Accounts require quick leader approval before', 10, 600, C.gold));
+  push(t(54, 645, 'first sign-in.', 10, 400, C.gold));
+
+  push(t(195, 718, 'Already have an account? Log in →', 12, 600, C.orange, 'middle'));
+});
+
+const st08 = studioAuthSvg(
+  'Request Leader Access',
+  'Create a Power Station account and request ministry',
+  'permissions for Worship, QR Check-In, or Content CMS.',
+  ({ r, t, badge, btn, input, push }, x, y, w) => {
+    push(t(x, y + 16, '← Back to Studio Sign In', 12, 700, C.orange));
+    push(badge(x + w - 96, y, 'EN / 简体中文', C.slate100, C.slate700, 96));
+
+    push(t(x, y + 62, 'Leader Sign Up 同工注册', 24, 900, C.slate900));
+    push(t(x, y + 86, 'New accounts start pending until a Senior Admin approves your role.', 12, 400, C.slate500));
+
+    push(t(x, y + 126, 'Full Name / Username', 12, 600, C.slate700));
+    push(input(x, y + 136, w, 42, 'e.g. Joshua Lim'));
+
+    push(t(x, y + 202, 'Leader Email Address', 12, 600, C.slate700));
+    push(t(x + w, y + 202, '✓ Email available', 11, 700, C.success, 'end'));
+    push(input(x, y + 212, w, 42, 'joshua.lim@powerstation.my'));
+
+    push(t(x, y + 278, 'Password', 12, 600, C.slate700));
+    push(input(x, y + 288, 214, 42, '••••••••••••', false, 'Show'));
+
+    push(t(x + 230, y + 278, 'Requested Role', 12, 600, C.slate700));
+    push(input(x + 230, y + 288, 214, 42, 'Worship Leader', false, '▾'));
+
+    push(btn(x, y + 354, w, 46, 'Request Studio Account 申请账号', C.orange, C.white));
+
+    push(r(x, y + 418, w, 66, C.warningSoft, 10, C.gold));
+    push(t(x + 14, y + 442, 'Pending Approval: An Admin will review your request', 11, 700, C.gold));
+    push(t(x + 14, y + 462, 'under /studio/overview and email you once activated.', 11, 400, C.gold));
+  }
+);
+
 const screens = [
   ['00-design-system.svg', '00 — Design System & Two-Mode Architecture', s00, 'desktop'],
   ['01a-pwa-home.svg', 'Client PWA 01 — Home (390×844)', pwa01, 'mobile'],
@@ -842,6 +910,7 @@ const screens = [
   ['01e-pwa-connect-salvation.svg', 'Client PWA 05 — Connect & Salvation (390×844)', pwa05, 'mobile'],
   ['01f-pwa-login.svg', 'Client PWA 06 — Login (390×844)', pwa06, 'mobile'],
   ['01g-pwa-forgot-password.svg', 'Client PWA 07 — Forgot Password (390×844)', pwa07, 'mobile'],
+  ['01h-pwa-signup.svg', 'Client PWA 08 — Sign Up (390×844)', pwa08, 'mobile'],
   ['02a-studio-overview-approvals.svg', 'Admin Studio 01 — Overview & Approvals (1440×900)', st01, 'desktop'],
   ['02b-studio-worship-planner.svg', 'Admin Studio 02 — Worship & Rehearsal Planner (1440×900)', st02, 'desktop'],
   ['02c-studio-qr-scanner.svg', 'Admin Studio 03 — Browser QR Check-In Scanner (1440×900)', st03, 'desktop'],
@@ -849,6 +918,7 @@ const screens = [
   ['02e-studio-crm-push.svg', 'Admin Studio 05 — Next-Step CRM & Web Push (1440×900)', st05, 'desktop'],
   ['02f-studio-login.svg', 'Admin Studio 06 — Login (1440×900)', st06, 'desktop'],
   ['02g-studio-forgot-password.svg', 'Admin Studio 07 — Forgot Password (1440×900)', st07, 'desktop'],
+  ['02h-studio-signup.svg', 'Admin Studio 08 — Leader Sign Up (1440×900)', st08, 'desktop'],
 ];
 
 for (const [filename, _title, svg] of screens) {
