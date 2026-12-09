@@ -1,6 +1,13 @@
 {
+  "id": "/",
   "short_name": "Power Station",
   "name": "Power Station (活力站)",
+  "description": "Power Station (活力站) — LCMS Balakong Community, Worship, Events & Teaching PWA",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#FE5708",
+  "background_color": "#1A1A1A",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -14,9 +21,5 @@
       "sizes": "512x512",
       "purpose": "any maskable"
     }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "theme_color": "#FE5708",
-  "background_color": "#1A1A1A"
+  ]
 }

@@ -133,11 +133,49 @@ export function usePushNotifications() {
     }
   }, []);
 
+  const unsubscribeFromPush = useCallback(async (token, BASE_URL = '') => {
+    setPushError('');
+    setPushStatus('loading');
+    try {
+      let endpoint = null;
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        if (sub) {
+          endpoint = sub.endpoint;
+          await sub.unsubscribe();
+        }
+      }
+
+      if (token) {
+        const apiUrl = BASE_URL || import.meta.env.VITE_API_URL || '';
+        await fetch(`${apiUrl}/api/notifications/subscribe`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ endpoint }),
+        });
+      }
+
+      setIsSubscribed(false);
+      setPushStatus('idle');
+      return true;
+    } catch (err) {
+      console.error('Failed to unsubscribe from push notifications:', err);
+      setPushStatus('error');
+      setPushError(err.message || 'Unsubscribe failed');
+      return false;
+    }
+  }, []);
+
   return {
     permission,
     isSubscribed,
     pushStatus,
     pushError,
     subscribeToPush,
+    unsubscribeFromPush,
   };
 }

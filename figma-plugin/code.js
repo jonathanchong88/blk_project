@@ -1196,6 +1196,433 @@ function buildStudioCrm() {
 }
 
 // ---------------------------------------------------------------------------
+// Auth Flows — Client Mode PWA (390 x 844) & Admin Studio (1440 x 900)
+// ---------------------------------------------------------------------------
+function buildPwaAuthShell(frameName, backLabel, buildBody) {
+  const phone = vFrame(frameName, {
+    w: 390,
+    h: 844,
+    fills: solid(COLORS.bgLight),
+    primarySizing: 'FIXED',
+    counterSizing: 'FIXED',
+    radius: 36,
+    stroke: COLORS.slate300,
+    strokeWeight: 2,
+    effects: dropShadow(16, 40, 0.16),
+    clips: true,
+    justify: 'SPACE_BETWEEN',
+  });
+
+  const top = vFrame('PWA Auth Header', {
+    fills: solid(COLORS.white),
+    stroke: COLORS.slate200,
+    padX: 18,
+    padTop: 14,
+    padBottom: 12,
+    gap: 10,
+  });
+  const sb = hFrame('Status Bar', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+  place(sb, txt('9:41', { size: 11, weight: 'bold', color: COLORS.slate900 }));
+  place(sb, txt('PWA • powerstation.my', { size: 10, weight: 'medium', color: COLORS.slate400 }));
+  place(top, sb, { fillW: true });
+
+  const row = hFrame('Top Nav', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+  place(row, txt(backLabel, { size: 12, weight: 'semibold', color: COLORS.slate600 }));
+  place(row, badge('EN / 中文', COLORS.slate100, COLORS.slate700));
+  place(top, row, { fillW: true });
+  place(phone, top, { fillW: true });
+
+  const body = vFrame('Auth Content', { pad: 20, gap: 16 });
+  buildBody(body);
+  place(phone, body, { fillW: true, fillH: true });
+
+  const foot = hFrame('Footer', { padX: 20, padY: 16, justify: 'CENTER', align: 'CENTER' });
+  place(foot, txt('Power Station 活力站 • LCMS Balakong', { size: 11, color: COLORS.slate400 }));
+  place(phone, foot, { fillW: true });
+
+  return phone;
+}
+
+// PWA 06 — Client Login
+function buildPwaLogin() {
+  return buildPwaAuthShell('PWA 06 — Client Login (390×844)', '← Home', (c) => {
+    const hero = vFrame('Brand Hero', {
+      fills: linearGrad('#18181B', '#3B1808', false),
+      radius: 18,
+      pad: 20,
+      gap: 8,
+    });
+    const br = hFrame('Logo Row', { gap: 10, align: 'CENTER' });
+    const logo = hFrame('Logo', { w: 34, h: 34, fills: linearGrad(COLORS.orange, COLORS.goldLight), radius: 10, align: 'CENTER', justify: 'CENTER', primarySizing: 'FIXED', counterSizing: 'FIXED' });
+    place(logo, txt('活', { size: 16, weight: 'black', color: COLORS.black }));
+    place(br, logo);
+    const bt = vFrame('Title', { gap: 1 });
+    place(bt, txt('Power Station 活力站', { size: 15, weight: 'black', color: COLORS.white }));
+    place(bt, txt('LCMS Balakong • Member Portal', { size: 11, color: COLORS.slate400 }));
+    place(br, bt);
+    place(hero, br);
+    place(hero, txt('Welcome Back 欢迎回来', { size: 22, weight: 'black', color: COLORS.white }));
+    place(hero, txt('Sign in to RSVP for Sunday services, access your QR Check-In Pass, and view worship schedules.', {
+      size: 12,
+      color: COLORS.slate300,
+      width: 310,
+      lineHeight: 18,
+    }));
+    place(c, hero, { fillW: true });
+
+    const form = card({ name: 'Login Card', pad: 20, gap: 14 });
+    const tabs = hFrame('Mode Switch', { fills: solid(COLORS.slate100), radius: 10, pad: 4, gap: 4 });
+    place(tabs, btn('Log In 登录', 'primary', true), { fillW: true });
+    const signUpTab = hFrame('Sign Up Tab', { padX: 12, padY: 7, align: 'CENTER', justify: 'CENTER' });
+    place(signUpTab, txt('Sign Up 注册', { size: 11, weight: 'semibold', color: COLORS.slate500 }));
+    place(tabs, signUpTab, { fillW: true });
+    place(form, tabs, { fillW: true });
+
+    const fEmail = vFrame('Email', { gap: 5 });
+    place(fEmail, txt('Email Address 邮箱', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fEmail, inputBox('member@powerstation.my'), { fillW: true });
+    place(form, fEmail, { fillW: true });
+
+    const fPass = vFrame('Password', { gap: 5 });
+    place(fPass, txt('Password 密码', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fPass, inputBox('••••••••••••', { trailing: 'Show' }), { fillW: true });
+    place(form, fPass, { fillW: true });
+
+    const forgotRow = hFrame('Forgot Link', { justify: 'MAX' });
+    place(forgotRow, txt('Forgot password? 忘记密码？', { size: 11, weight: 'semibold', color: COLORS.orange }));
+    place(form, forgotRow, { fillW: true });
+
+    place(form, btn('Sign In 登录', 'orange'), { fillW: true });
+
+    const note = hFrame('Approval Note', { fills: solid(COLORS.orangeSoft), radius: 8, padX: 12, padY: 8 });
+    place(note, txt('New sign-ups are reviewed by church leaders before activation.', { size: 10, color: COLORS.orange, width: 286, lineHeight: 15 }));
+    place(form, note, { fillW: true });
+    place(c, form, { fillW: true });
+
+    const guest = hFrame('Guest Row', { justify: 'CENTER' });
+    place(guest, txt('Continue as Guest to view events →', { size: 12, weight: 'semibold', color: COLORS.slate600 }));
+    place(c, guest, { fillW: true });
+  });
+}
+
+// PWA 07 — Client Forgot Password
+function buildPwaForgotPassword() {
+  return buildPwaAuthShell('PWA 07 — Client Forgot Password (390×844)', '← Back to Login', (c) => {
+    const iconWrap = hFrame('Icon Badge', { w: 52, h: 52, fills: solid(COLORS.orangeSoft), radius: 16, align: 'CENTER', justify: 'CENTER', primarySizing: 'FIXED', counterSizing: 'FIXED' });
+    place(iconWrap, txt('🔑', { size: 22 }));
+    place(c, iconWrap);
+
+    const hdr = vFrame('Header', { gap: 6 });
+    place(hdr, txt('Reset Password 重置密码', { size: 24, weight: 'black', color: COLORS.slate900 }));
+    place(hdr, txt('Enter the email linked to your Power Station account and we will send you a secure reset link.', {
+      size: 13,
+      color: COLORS.slate500,
+      width: 346,
+      lineHeight: 20,
+    }));
+    place(c, hdr, { fillW: true });
+
+    const form = card({ name: 'Reset Form Card', pad: 20, gap: 14 });
+    const fEmail = vFrame('Email', { gap: 5 });
+    place(fEmail, txt('Email Address 邮箱', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fEmail, inputBox('member@powerstation.my'), { fillW: true });
+    place(form, fEmail, { fillW: true });
+
+    place(form, btn('Send Reset Link 发送重置链接', 'orange'), { fillW: true });
+
+    const ok = vFrame('Success State Preview', { fills: solid(COLORS.successSoft), stroke: COLORS.success, radius: 10, pad: 12, gap: 4 });
+    place(ok, txt('✓ Reset link sent!', { size: 12, weight: 'bold', color: COLORS.success }));
+    place(ok, txt('Check your inbox (and spam folder) for a password recovery link from Power Station.', {
+      size: 11,
+      color: COLORS.slate700,
+      width: 286,
+      lineHeight: 16,
+    }));
+    place(form, ok, { fillW: true });
+    place(c, form, { fillW: true });
+
+    const back = hFrame('Back Row', { justify: 'CENTER', padTop: 6 });
+    place(back, txt('← Back to Sign In 返回登录', { size: 12, weight: 'bold', color: COLORS.orange }));
+    place(c, back, { fillW: true });
+  });
+}
+
+// Studio Auth Shell (1440 x 900)
+function buildStudioAuthShell(frameName, leftHeadline, leftBody, buildRight) {
+  const root = vFrame(frameName, {
+    w: 1440,
+    h: 900,
+    fills: linearGrad('#111114', '#1F1814', false),
+    primarySizing: 'FIXED',
+    counterSizing: 'FIXED',
+    align: 'CENTER',
+    justify: 'CENTER',
+  });
+
+  const split = hFrame('Studio Auth Card', {
+    w: 1000,
+    h: 620,
+    fills: solid(COLORS.white),
+    radius: 20,
+    clips: true,
+    effects: dropShadow(24, 56, 0.4),
+    primarySizing: 'FIXED',
+    counterSizing: 'FIXED',
+  });
+
+  // Left Panel (460px)
+  const left = vFrame('Studio Presentation', {
+    w: 460,
+    fills: linearGrad('#1A1A1A', '#2E160B', true),
+    primarySizing: 'FIXED',
+    counterSizing: 'FIXED',
+    h: 620,
+    pad: 44,
+    justify: 'SPACE_BETWEEN',
+  });
+
+  const lTop = vFrame('Top Brand', { gap: 18 });
+  const brRow = hFrame('Brand Row', { gap: 10, align: 'CENTER' });
+  const logo = hFrame('Logo', { w: 36, h: 36, fills: linearGrad(COLORS.orange, COLORS.goldLight), radius: 10, align: 'CENTER', justify: 'CENTER', primarySizing: 'FIXED', counterSizing: 'FIXED' });
+  place(logo, txt('活', { size: 17, weight: 'black', color: COLORS.black }));
+  place(brRow, logo);
+  const bt = vFrame('Text', { gap: 1 });
+  place(bt, txt('POWER STATION 活力站', { size: 15, weight: 'black', color: COLORS.white }));
+  place(bt, txt('LCMS Balakong', { size: 11, color: COLORS.slate400 }));
+  place(brRow, bt);
+  place(lTop, brRow);
+
+  place(lTop, badge('ADMIN STUDIO (/studio)', COLORS.orange, COLORS.white));
+  place(lTop, txt(leftHeadline, { size: 32, weight: 'black', color: COLORS.white, width: 372, lineHeight: 38 }));
+  place(lTop, txt(leftBody, { size: 13, color: COLORS.slate300, width: 372, lineHeight: 21 }));
+
+  const bullets = vFrame('Capabilities', { gap: 8, padTop: 8 });
+  for (const item of [
+    '• Role-gated Approvals & Member Directory',
+    '• Worship Band Roster & Rehearsal Planner',
+    '• Browser QR Check-In Scanner & Live Counter',
+    '• Teaching/News/Album CMS & Web Push',
+  ]) {
+    place(bullets, txt(item, { size: 12, color: COLORS.slate400 }));
+  }
+  place(lTop, bullets);
+  place(left, lTop, { fillW: true });
+
+  const backPwa = hFrame('Client Switch', { fills: solid('#26262A'), radius: 8, padX: 14, padY: 10, justify: 'SPACE_BETWEEN', align: 'CENTER' });
+  place(backPwa, txt('↗ Open Client PWA (/*)', { size: 12, weight: 'semibold', color: COLORS.white }));
+  place(left, backPwa, { fillW: true });
+  place(split, left);
+
+  // Right Panel (540px)
+  const right = vFrame('Studio Form Panel', {
+    w: 540,
+    h: 620,
+    fills: solid(COLORS.white),
+    primarySizing: 'FIXED',
+    counterSizing: 'FIXED',
+    pad: 48,
+    gap: 18,
+    justify: 'CENTER',
+  });
+  buildRight(right);
+  place(split, right);
+
+  place(root, split);
+  return root;
+}
+
+// Studio 06 — Admin Login
+function buildStudioLogin() {
+  return buildStudioAuthShell(
+    'Studio 06 — Admin Login (1440×900)',
+    'Church Admin Studio',
+    'Sign in with your authorized leader account to manage Sunday operations, worship rosters, and community outreach.',
+    (r) => {
+      const topBar = hFrame('Top Bar', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+      place(topBar, badge('ROLE-GATED ACCESS', COLORS.orangeSoft, COLORS.orange));
+      place(topBar, badge('EN / 简体中文', COLORS.slate100, COLORS.slate700));
+      place(r, topBar, { fillW: true });
+
+      const hdr = vFrame('Header', { gap: 4 });
+      place(hdr, txt('Studio Sign In 后台登录', { size: 26, weight: 'black', color: COLORS.slate900 }));
+      place(hdr, txt('Authorized admins, editors, worship leaders & ushers only.', { size: 13, color: COLORS.slate500 }));
+      place(r, hdr, { fillW: true });
+
+      const fEmail = vFrame('Email', { gap: 6 });
+      place(fEmail, txt('Leader Email Address', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fEmail, inputBox('pastor@powerstation.my'), { fillW: true });
+      place(r, fEmail, { fillW: true });
+
+      const fPass = vFrame('Password', { gap: 6 });
+      place(fPass, txt('Password', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fPass, inputBox('••••••••••••', { trailing: 'Show' }), { fillW: true });
+      place(r, fPass, { fillW: true });
+
+      const forgot = hFrame('Forgot Row', { justify: 'MAX' });
+      place(forgot, txt('Forgot password? 忘记密码？', { size: 12, weight: 'semibold', color: COLORS.orange }));
+      place(r, forgot, { fillW: true });
+
+      place(r, btn('Sign In to Studio', 'orange'), { fillW: true });
+
+      const sec = hFrame('Security Note', { fills: solid(COLORS.bgLight), stroke: COLORS.slate200, radius: 8, padX: 14, padY: 10 });
+      place(sec, txt('Need Studio access? Ask a Senior Admin to assign your role under /studio/overview.', { size: 11, color: COLORS.slate500, width: 416, lineHeight: 16 }));
+      place(r, sec, { fillW: true });
+    }
+  );
+}
+
+// Studio 07 — Admin Forgot Password
+function buildStudioForgotPassword() {
+  return buildStudioAuthShell(
+    'Studio 07 — Admin Forgot Password (1440×900)',
+    'Account Recovery 找回密码',
+    'Enter your registered leader email and we will send a secure one-time recovery link powered by Supabase Auth.',
+    (r) => {
+      const topBar = hFrame('Top Bar', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+      place(topBar, txt('← Back to Studio Sign In', { size: 12, weight: 'bold', color: COLORS.orange }));
+      place(topBar, badge('EN / 简体中文', COLORS.slate100, COLORS.slate700));
+      place(r, topBar, { fillW: true });
+
+      const hdr = vFrame('Header', { gap: 6 });
+      place(hdr, txt('Reset Studio Password', { size: 26, weight: 'black', color: COLORS.slate900 }));
+      place(hdr, txt('We will email a password reset link that redirects you back to /reset-password.', { size: 13, color: COLORS.slate500, width: 440, lineHeight: 20 }));
+      place(r, hdr, { fillW: true });
+
+      const fEmail = vFrame('Email', { gap: 6 });
+      place(fEmail, txt('Registered Leader Email', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fEmail, inputBox('pastor@powerstation.my'), { fillW: true });
+      place(r, fEmail, { fillW: true });
+
+      place(r, btn('Send Recovery Link 发送重置链接', 'orange'), { fillW: true });
+
+      const ok = vFrame('Success Preview', { fills: solid(COLORS.successSoft), stroke: COLORS.success, radius: 10, pad: 14, gap: 4 });
+      place(ok, txt('✓ Recovery email dispatched', { size: 12, weight: 'bold', color: COLORS.success }));
+      place(ok, txt('Check pastor@powerstation.my for your reset link. Link expires in 60 minutes.', { size: 11, color: COLORS.slate700, width: 416, lineHeight: 16 }));
+      place(r, ok, { fillW: true });
+
+      place(r, txt('Still locked out? Contact an Admin to verify your account status.', { size: 11, color: COLORS.slate400 }));
+    }
+  );
+}
+
+// PWA 08 — Client Sign Up (390 x 844)
+function buildPwaSignUp() {
+  return buildPwaAuthShell('PWA 08 — Client Sign Up (390×844)', '← Home', (c) => {
+    const hero = vFrame('Brand Hero', {
+      fills: linearGrad('#18181B', '#3B1808', false),
+      radius: 18,
+      pad: 18,
+      gap: 6,
+    });
+    const br = hFrame('Logo Row', { gap: 10, align: 'CENTER' });
+    const logo = hFrame('Logo', { w: 32, h: 32, fills: linearGrad(COLORS.orange, COLORS.goldLight), radius: 10, align: 'CENTER', justify: 'CENTER', primarySizing: 'FIXED', counterSizing: 'FIXED' });
+    place(logo, txt('活', { size: 15, weight: 'black', color: COLORS.black }));
+    place(br, logo);
+    const bt = vFrame('Title', { gap: 1 });
+    place(bt, txt('Power Station 活力站', { size: 14, weight: 'black', color: COLORS.white }));
+    place(bt, txt('LCMS Balakong • Join Community', { size: 10, color: COLORS.slate400 }));
+    place(br, bt);
+    place(hero, br);
+    place(hero, txt('Create Account 加入我们', { size: 20, weight: 'black', color: COLORS.white }));
+    place(hero, txt('Register once for 1-tap Sunday RSVPs, QR Check-In Pass, and worship rosters.', {
+      size: 11,
+      color: COLORS.slate300,
+      width: 314,
+      lineHeight: 16,
+    }));
+    place(c, hero, { fillW: true });
+
+    const form = card({ name: 'Sign Up Card', pad: 18, gap: 12 });
+    const tabs = hFrame('Mode Switch', { fills: solid(COLORS.slate100), radius: 10, pad: 4, gap: 4 });
+    const loginTab = hFrame('Login Tab', { padX: 12, padY: 7, align: 'CENTER', justify: 'CENTER' });
+    place(loginTab, txt('Log In 登录', { size: 11, weight: 'semibold', color: COLORS.slate500 }));
+    place(tabs, loginTab, { fillW: true });
+    place(tabs, btn('Sign Up 注册', 'primary', true), { fillW: true });
+    place(form, tabs, { fillW: true });
+
+    const fUser = vFrame('Username', { gap: 4 });
+    place(fUser, txt('Full Name / Username 用户名', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fUser, inputBox('e.g. Emily Tan'), { fillW: true });
+    place(form, fUser, { fillW: true });
+
+    const fEmail = vFrame('Email', { gap: 4 });
+    const eTop = hFrame('Label Row', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+    place(eTop, txt('Email Address 邮箱', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(eTop, txt('✓ Available', { size: 10, weight: 'bold', color: COLORS.success }));
+    place(fEmail, eTop, { fillW: true });
+    place(fEmail, inputBox('emily.tan@gmail.com'), { fillW: true });
+    place(form, fEmail, { fillW: true });
+
+    const fPass = vFrame('Password', { gap: 4 });
+    place(fPass, txt('Password 密码', { size: 11, weight: 'semibold', color: COLORS.slate700 }));
+    place(fPass, inputBox('Min. 8 characters', { trailing: 'Show' }), { fillW: true });
+    place(form, fPass, { fillW: true });
+
+    place(form, btn('Create Account 创建账号', 'orange'), { fillW: true });
+
+    const note = hFrame('Approval Note', { fills: solid(COLORS.warningSoft), radius: 8, padX: 10, padY: 8 });
+    place(note, txt('Accounts require quick leader approval before first sign-in.', { size: 10, color: COLORS.gold, width: 292, lineHeight: 14 }));
+    place(form, note, { fillW: true });
+    place(c, form, { fillW: true });
+
+    const loginRow = hFrame('Login Link', { justify: 'CENTER' });
+    place(loginRow, txt('Already have an account? Log in →', { size: 12, weight: 'semibold', color: COLORS.orange }));
+    place(c, loginRow, { fillW: true });
+  });
+}
+
+// Studio 08 — Admin / Leader Sign Up (1440 x 900)
+function buildStudioSignUp() {
+  return buildStudioAuthShell(
+    'Studio 08 — Leader Sign Up (1440×900)',
+    'Request Leader Access 申请同工账号',
+    'Create a Power Station account and request ministry permissions for Worship Planning, QR Check-In, or Content CMS.',
+    (r) => {
+      const topBar = hFrame('Top Bar', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+      place(topBar, txt('← Back to Studio Sign In', { size: 12, weight: 'bold', color: COLORS.orange }));
+      place(topBar, badge('EN / 简体中文', COLORS.slate100, COLORS.slate700));
+      place(r, topBar, { fillW: true });
+
+      const hdr = vFrame('Header', { gap: 4 });
+      place(hdr, txt('Leader Sign Up 同工注册', { size: 24, weight: 'black', color: COLORS.slate900 }));
+      place(hdr, txt('New accounts start pending until a Senior Admin approves your role.', { size: 12, color: COLORS.slate500 }));
+      place(r, hdr, { fillW: true });
+
+      const fUser = vFrame('Username', { gap: 5 });
+      place(fUser, txt('Full Name / Username', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fUser, inputBox('e.g. Joshua Lim'), { fillW: true });
+      place(r, fUser, { fillW: true });
+
+      const fEmail = vFrame('Email', { gap: 5 });
+      const eTop = hFrame('Label Row', { justify: 'SPACE_BETWEEN', align: 'CENTER' });
+      place(eTop, txt('Leader Email Address', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(eTop, txt('✓ Email available', { size: 11, weight: 'bold', color: COLORS.success }));
+      place(fEmail, eTop, { fillW: true });
+      place(fEmail, inputBox('joshua.lim@powerstation.my'), { fillW: true });
+      place(r, fEmail, { fillW: true });
+
+      const twoCol = hFrame('Pass & Role Row', { gap: 12 });
+      const fPass = vFrame('Password', { gap: 5 });
+      place(fPass, txt('Password', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fPass, inputBox('••••••••••••', { trailing: 'Show' }), { fillW: true });
+      place(twoCol, fPass, { fillW: true });
+
+      const fRole = vFrame('Ministry Role', { gap: 5 });
+      place(fRole, txt('Requested Role', { size: 12, weight: 'semibold', color: COLORS.slate700 }));
+      place(fRole, inputBox('Worship Leader', { trailing: '▾' }), { fillW: true });
+      place(twoCol, fRole, { fillW: true });
+      place(r, twoCol, { fillW: true });
+
+      place(r, btn('Request Studio Account 申请账号', 'orange'), { fillW: true });
+
+      const note = hFrame('Pending Banner', { fills: solid(COLORS.warningSoft), stroke: COLORS.gold, radius: 8, padX: 12, padY: 10 });
+      place(note, txt('Pending Approval: An Admin will review your request under /studio/overview and email you once activated.', { size: 11, color: COLORS.gold, width: 416, lineHeight: 16 }));
+      place(r, note, { fillW: true });
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main Message Handler
 // ---------------------------------------------------------------------------
 figma.ui.onmessage = async (msg) => {
@@ -1221,11 +1648,23 @@ figma.ui.onmessage = async (msg) => {
           buildPwaConnect(),
         ],
       },
+      clientAuth: {
+        page: '01B — Client Auth (390×844)',
+        build: () => [buildPwaLogin(), buildPwaForgotPassword()],
+      },
       studioOverview: { page: '02A — Studio: Overview', build: () => [buildStudioOverview()] },
       studioWorship: { page: '02B — Studio: Worship', build: () => [buildStudioWorship()] },
       studioScanner: { page: '02C — Studio: QR Scanner', build: () => [buildStudioScanner()] },
       studioCms: { page: '02D — Studio: Content CMS', build: () => [buildStudioCms()] },
       studioCrm: { page: '02E — Studio: CRM & Push', build: () => [buildStudioCrm()] },
+      studioAuth: {
+        page: '02F — Studio Auth (1440×900)',
+        build: () => [buildStudioLogin(), buildStudioForgotPassword()],
+      },
+      signUp: {
+        page: '03 — Sign Up (Client + Studio)',
+        build: () => [buildPwaSignUp(), buildStudioSignUp()],
+      },
     };
 
     const created = [];
@@ -1254,12 +1693,13 @@ figma.ui.onmessage = async (msg) => {
         figma.viewport.scrollAndZoomIntoView(firstPage.children);
       }
     } else {
-      // Single-page layout (Figma Free friendly): 3 clean labeled rows
+      // Single-page layout (Figma Free friendly): clean labeled rows
       const targetPage = figma.currentPage;
       const rows = [
         { title: '00 — DESIGN SYSTEM & ARCHITECTURE', keys: ['designSystem'] },
-        { title: '01 — CLIENT MODE PWA (/* • 390×844)', keys: ['clientPwa'] },
+        { title: '01 — CLIENT MODE PWA (/* • 390×844)', keys: ['clientPwa', 'clientAuth'] },
         { title: '02 — CHURCH ADMIN STUDIO (/studio/* • 1440×900)', keys: ['studioOverview', 'studioWorship', 'studioScanner', 'studioCms', 'studioCrm'] },
+        { title: '03 — AUTH & SIGN UP (CLIENT PWA & STUDIO)', keys: ['studioAuth', 'signUp'] },
       ];
 
       let cursorY = 0;

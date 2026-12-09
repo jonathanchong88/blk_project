@@ -48,7 +48,7 @@ Unless the user explicitly asks to skip planning and code immediately:
    3. **Role-Gating, Auth & Edge Cases** (logged out, `profileLoading`, pending approval, regular member, `admin`/`editor`/`developer`, empty/error states).
    4. **Unit Test Plan** (Vitest + React Testing Library cases under `frontend/src/__tests__/psXXX-*.test.jsx`).
    5. **Verification Checklist** (`npm test`, `npx vite build`, `390×844` Client check, `1440×900` Studio check, EN/中文 check).
-3. **Stop and wait** for user approval ("proceed") before editing files.
+3. **Stop and wait** for user approval ("proceed") button before editing files.
 
 ## 4. Implementation & Unit Testing Rules
 - Keep changes tightly scoped to the requested `PS-XXX` ticket.
