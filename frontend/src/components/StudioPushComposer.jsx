@@ -1,8 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bell, Send, Smartphone } from 'lucide-react';
+import { Bell, Clock, Send, Smartphone, Sparkles } from 'lucide-react';
 
 const DEEP_LINK_PRESETS = ['/events', '/teaching', '/connect', '/gallery'];
+
+const QUICK_TEMPLATES = [
+  {
+    key: 'sunday',
+    labelKey: 'push.templates.sunday_label',
+    titleKey: 'push.templates.sunday_title',
+    bodyKey: 'push.templates.sunday_body',
+    audience: 'all',
+    url: '/events',
+  },
+  {
+    key: 'worship',
+    labelKey: 'push.templates.worship_label',
+    titleKey: 'push.templates.worship_title',
+    bodyKey: 'push.templates.worship_body',
+    audience: 'worship',
+    url: '/',
+  },
+  {
+    key: 'teaching',
+    labelKey: 'push.templates.teaching_label',
+    titleKey: 'push.templates.teaching_title',
+    bodyKey: 'push.templates.teaching_body',
+    audience: 'all',
+    url: '/teaching',
+  },
+];
 
 function StudioPushComposer({ token, BASE_URL }) {
   const { t } = useTranslation();
@@ -17,6 +44,19 @@ function StudioPushComposer({ token, BASE_URL }) {
   const [sendingMode, setSendingMode] = useState(null); // 'self' | 'broadcast' | null
   const [deliveryResult, setDeliveryResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [history, setHistory] = useState([]);
+
+  const fetchHistory = useCallback(() => {
+    if (!token) return;
+    fetch(`${BASE_URL}/api/notifications/history`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setHistory(data);
+      })
+      .catch(() => {});
+  }, [token, BASE_URL]);
 
   useEffect(() => {
     let active = true;
@@ -39,10 +79,20 @@ function StudioPushComposer({ token, BASE_URL }) {
       })
       .catch(() => {});
 
+    fetchHistory();
+
     return () => {
       active = false;
     };
-  }, [token, BASE_URL]);
+  }, [token, BASE_URL, fetchHistory]);
+
+  const applyTemplate = (tpl) => {
+    setTitle(t(tpl.titleKey));
+    setBody(t(tpl.bodyKey));
+    setAudience(tpl.audience);
+    setUrl(tpl.url);
+    setErrorMsg('');
+  };
 
   const sendPush = async (targetAudience) => {
     setErrorMsg('');
@@ -80,6 +130,7 @@ function StudioPushComposer({ token, BASE_URL }) {
         failed: data.failed ?? 0,
         pruned: data.pruned ?? 0,
       });
+      fetchHistory();
     } catch (err) {
       setErrorMsg(err.message || t('push.composer.send_error'));
     } finally {
@@ -100,6 +151,25 @@ function StudioPushComposer({ token, BASE_URL }) {
         <span className="studio-push-sub-badge" data-testid="push-subscriber-count">
           {t('push.composer.subscribers_badge', { count: stats.total_subscribers })}
         </span>
+      </div>
+
+      <div className="studio-push-templates">
+        <span className="studio-push-templates-label">
+          <Sparkles size={13} aria-hidden="true" />
+          <span>{t('push.templates.label')}</span>
+        </span>
+        <div className="studio-push-presets">
+          {QUICK_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.key}
+              type="button"
+              className="studio-push-preset-pill"
+              onClick={() => applyTemplate(tpl)}
+            >
+              {t(tpl.labelKey)}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="studio-push-field">
@@ -226,6 +296,40 @@ function StudioPushComposer({ token, BASE_URL }) {
               : t('push.composer.send_now')}
           </span>
         </button>
+      </div>
+
+      {/* Recent Broadcast History */}
+      <div className="studio-push-history" aria-label={t('push.history.title')}>
+        <h3 className="studio-push-history-title">
+          <Clock size={14} aria-hidden="true" />
+          <span>{t('push.history.title')}</span>
+        </h3>
+        {history.length === 0 ? (
+          <p className="studio-push-history-empty">{t('push.history.empty')}</p>
+        ) : (
+          <div className="studio-push-history-list">
+            {history.slice(0, 8).map((item, idx) => (
+              <div key={item.id || idx} className="studio-push-history-row">
+                <div className="studio-push-history-main">
+                  <strong>{item.title}</strong>
+                  <span className="studio-push-history-meta">
+                    {item.sent_by_name ? `${item.sent_by_name} • ` : ''}
+                    {item.created_at ? new Date(item.created_at).toLocaleString() : ''}
+                  </span>
+                </div>
+                <div className="studio-push-history-badges">
+                  <span className="studio-push-audience-badge">{item.audience || 'all'}</span>
+                  <span className="studio-push-counts">
+                    {item.delivered_count ?? 0} {t('push.history.delivered')}
+                    {(item.failed_count ?? 0) > 0
+                      ? ` / ${item.failed_count} ${t('push.history.failed')}`
+                      : ''}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

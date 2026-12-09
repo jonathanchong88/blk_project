@@ -4,6 +4,38 @@ const { authenticateToken } = require('../../../middleware/auth');
 
 const STUDIO_ROLES = ['admin', 'editor', 'developer'];
 const VALID_AUDIENCES = new Set(['all', 'worship', 'leaders', 'self']);
+const LOGS_SETTINGS_KEY = 'ps_push_broadcast_logs';
+
+async function persistBroadcastLog(entry) {
+  try {
+    const { error } = await supabase.from('push_broadcast_logs').insert([entry]);
+    if (!error) return;
+  } catch {
+    // fall through to site_settings fallback
+  }
+
+  try {
+    const { data: existing } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key_name', LOGS_SETTINGS_KEY)
+      .single();
+
+    const prev = Array.isArray(existing?.value) ? existing.value : [];
+    const next = [{ id: `log-${Date.now()}`, ...entry }, ...prev].slice(0, 50);
+
+    await supabase.from('site_settings').upsert(
+      {
+        key_name: LOGS_SETTINGS_KEY,
+        value: next,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'key_name' }
+    );
+  } catch (fallbackErr) {
+    console.warn('Could not persist push broadcast log:', fallbackErr?.message);
+  }
+}
 
 async function getUserRole(user) {
   if (!user) return null;
@@ -142,6 +174,19 @@ export default async function handler(req, res) {
         }
       })
     );
+
+    await persistBroadcastLog({
+      title: String(title).trim(),
+      body: String(body).trim(),
+      url: normalizeTargetUrl(url),
+      audience: targetAudience,
+      sent_by: user.id,
+      sent_by_name: user.username || `Admin #${user.id}`,
+      delivered_count: sent,
+      failed_count: failed,
+      pruned_count: pruned,
+      created_at: new Date().toISOString(),
+    });
 
     return res.status(200).json({
       sent,

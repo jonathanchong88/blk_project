@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Mail } from 'lucide-react';
 
 const STATUS_FILTERS = ['all', 'new', 'contacted', 'connected'];
 const STUDIO_ASSIGNEE_ROLES = new Set(['admin', 'editor', 'developer']);
@@ -12,6 +13,8 @@ function SalvationList({ token, BASE_URL }) {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [savingId, setSavingId] = useState(null);
+  const [emailingId, setEmailingId] = useState(null);
+  const [emailStatusById, setEmailStatusById] = useState({});
   const [noteDrafts, setNoteDrafts] = useState({});
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -111,6 +114,43 @@ function SalvationList({ token, BASE_URL }) {
       assigned_to: leaderId || '',
       assigned_name: assignedName,
     });
+  };
+
+  const handleSendFollowUpEmail = async (card) => {
+    if (!card?.email) return;
+    const key = String(card.id);
+    setEmailingId(key);
+    setEmailStatusById((prev) => ({ ...prev, [key]: null }));
+    try {
+      const res = await fetch(`${BASE_URL}/api/salvation/follow-up-email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          commitment_id: card.id,
+          email: card.email,
+          name: `${card.first_name || ''} ${card.last_name || ''}`.trim() || 'Friend',
+          card_type: card.card_type || 'salvation',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || data.error || t('crm.email_error'));
+      }
+      setEmailStatusById((prev) => ({
+        ...prev,
+        [key]: { type: 'success', text: t('crm.email_sent', { email: card.email }) },
+      }));
+    } catch (err) {
+      setEmailStatusById((prev) => ({
+        ...prev,
+        [key]: { type: 'error', text: err.message || t('crm.email_error') },
+      }));
+    } finally {
+      setEmailingId(null);
+    }
   };
 
   if (loading) {
@@ -273,7 +313,29 @@ function SalvationList({ token, BASE_URL }) {
                   >
                     {isSaving ? t('crm.saving') : t('crm.save_notes')}
                   </button>
+                  {c.email && (
+                    <button
+                      type="button"
+                      className="studio-crm-email-btn"
+                      disabled={emailingId === String(c.id)}
+                      onClick={() => handleSendFollowUpEmail(c)}
+                    >
+                      <Mail size={13} aria-hidden="true" />
+                      <span>
+                        {emailingId === String(c.id) ? t('crm.sending_email') : t('crm.send_email')}
+                      </span>
+                    </button>
+                  )}
                 </div>
+
+                {emailStatusById[String(c.id)] && (
+                  <div
+                    className={`studio-crm-email-status ${emailStatusById[String(c.id)].type}`}
+                    role="status"
+                  >
+                    {emailStatusById[String(c.id)].text}
+                  </div>
+                )}
               </article>
             );
           })}
