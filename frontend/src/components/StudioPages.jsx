@@ -17,6 +17,12 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
   const [inviteRole, setInviteRole] = useState('editor');
   const [inviteSaving, setInviteSaving] = useState(false);
   const [inviteMessage, setInviteMessage] = useState('');
+  const [analyticsRange, setAnalyticsRange] = useState('30d');
+  const [analytics, setAnalytics] = useState({
+    events_trend: [],
+    crm_pipeline: { new: 0, contacted: 0, connected: 0, total: 0 },
+    push_subscribers: 0,
+  });
   const [kpis, setKpis] = useState({
     pendingApprovals: 0,
     upcomingEvents: 0,
@@ -65,6 +71,29 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
       active = false;
     };
   }, [token, BASE_URL, refreshTick]);
+
+  useEffect(() => {
+    let active = true;
+    if (!token) return;
+
+    fetch(`${BASE_URL}/api/studio/analytics?range=${analyticsRange}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setAnalytics({
+          events_trend: Array.isArray(data.events_trend) ? data.events_trend : [],
+          crm_pipeline: data.crm_pipeline || { new: 0, contacted: 0, connected: 0, total: 0 },
+          push_subscribers: Number(data.push_subscribers) || 0,
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [token, BASE_URL, analyticsRange, refreshTick]);
 
   const handleInviteLeader = async (e) => {
     e.preventDefault();
@@ -152,6 +181,113 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
             {kpis.salvationDecisions}
           </span>
           <span className="studio-kpi-sub">{t('studio.kpi_salvation_sub')}</span>
+        </div>
+      </div>
+
+      <div className="studio-card" style={{ marginBottom: '20px' }} aria-label={t('analytics.title')}>
+        <div className="studio-analytics-header">
+          <div>
+            <h2 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 700 }}>
+              {t('analytics.title')}
+            </h2>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--ps-text-muted)' }}>
+              {t('analytics.subtitle')}
+            </p>
+          </div>
+          <div className="studio-analytics-ranges" role="group" aria-label={t('analytics.title')}>
+            {[
+              { key: '30d', label: t('analytics.range_30d') },
+              { key: '90d', label: t('analytics.range_90d') },
+              { key: 'all', label: t('analytics.range_all') },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`studio-analytics-range-pill ${analyticsRange === item.key ? 'active' : ''}`}
+                onClick={() => setAnalyticsRange(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="studio-analytics-body">
+          <div className="studio-analytics-chart-panel">
+            <div className="studio-analytics-legend">
+              <span>
+                <i className="studio-legend-dot rsvp" /> {t('analytics.rsvp_legend')}
+              </span>
+              <span>
+                <i className="studio-legend-dot checkin" /> {t('analytics.checkin_legend')}
+              </span>
+            </div>
+
+            {analytics.events_trend.length === 0 ? (
+              <p className="studio-analytics-empty">{t('analytics.empty_events')}</p>
+            ) : (
+              <div className="studio-analytics-bars">
+                {(() => {
+                  const maxVal = Math.max(
+                    1,
+                    ...analytics.events_trend.map((e) => Math.max(e.rsvp_count, e.checked_in_count))
+                  );
+                  return analytics.events_trend.map((ev) => {
+                    const rsvpPct = Math.round((ev.rsvp_count / maxVal) * 100);
+                    const checkinPct = Math.round((ev.checked_in_count / maxVal) * 100);
+                    return (
+                      <div key={ev.id} className="studio-analytics-bar-row">
+                        <div className="studio-analytics-bar-meta">
+                          <span className="studio-analytics-bar-title">{ev.title}</span>
+                          <span className="studio-analytics-bar-nums">
+                            {ev.checked_in_count}/{ev.rsvp_count} ({ev.conversion_pct}%{' '}
+                            {t('analytics.conversion_label')})
+                          </span>
+                        </div>
+                        <div className="studio-analytics-bar-tracks">
+                          <div
+                            className="studio-analytics-bar rsvp"
+                            style={{ width: `${rsvpPct}%` }}
+                            title={`${t('analytics.rsvp_legend')}: ${ev.rsvp_count}`}
+                          />
+                          <div
+                            className="studio-analytics-bar checkin"
+                            style={{ width: `${checkinPct}%` }}
+                            title={`${t('analytics.checkin_legend')}: ${ev.checked_in_count}`}
+                          />
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            )}
+          </div>
+
+          <div className="studio-analytics-summary-panel">
+            <h3 className="studio-analytics-subhead">{t('analytics.crm_pipeline')}</h3>
+            <div className="studio-analytics-crm-grid">
+              <div className="studio-analytics-crm-chip new">
+                <span className="studio-analytics-crm-num">{analytics.crm_pipeline.new}</span>
+                <span className="studio-analytics-crm-lbl">{t('analytics.crm_new')}</span>
+              </div>
+              <div className="studio-analytics-crm-chip contacted">
+                <span className="studio-analytics-crm-num">{analytics.crm_pipeline.contacted}</span>
+                <span className="studio-analytics-crm-lbl">{t('analytics.crm_contacted')}</span>
+              </div>
+              <div className="studio-analytics-crm-chip connected">
+                <span className="studio-analytics-crm-num">{analytics.crm_pipeline.connected}</span>
+                <span className="studio-analytics-crm-lbl">{t('analytics.crm_connected')}</span>
+              </div>
+            </div>
+
+            <div className="studio-analytics-push-box">
+              <span className="studio-analytics-push-label">{t('analytics.push_subscribers')}</span>
+              <strong className="studio-analytics-push-count" data-testid="analytics-push-count">
+                {analytics.push_subscribers}
+              </strong>
+            </div>
+          </div>
         </div>
       </div>
 

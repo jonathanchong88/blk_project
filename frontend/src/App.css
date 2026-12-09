@@ -6219,3 +6219,309 @@ button:hover {
   font-size: 11px;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   PS-302: Studio Attendance & Ministry Analytics + Event Roster CSV Export
+   ========================================================================== */
+
+.studio-analytics-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.studio-analytics-ranges {
+  display: inline-flex;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.studio-analytics-range-pill {
+  padding: 6px 12px;
+  border: none;
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-analytics-range-pill.active {
+  background: var(--ps-charcoal);
+  color: #ffffff;
+}
+
+.studio-analytics-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .studio-analytics-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.studio-analytics-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 10px;
+}
+
+.studio-legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-right: 4px;
+}
+
+.studio-legend-dot.rsvp {
+  background: var(--ps-blue);
+}
+
+.studio-legend-dot.checkin {
+  background: var(--ps-orange);
+}
+
+.studio-analytics-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio-analytics-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.studio-analytics-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.studio-analytics-bar-title {
+  font-weight: 700;
+  color: var(--ps-charcoal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-analytics-bar-nums {
+  color: #6b7280;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.studio-analytics-bar-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #f3f4f6;
+  padding: 5px;
+  border-radius: 8px;
+}
+
+.studio-analytics-bar {
+  height: 7px;
+  border-radius: 999px;
+  min-width: 4px;
+  transition: width 0.25s ease;
+}
+
+.studio-analytics-bar.rsvp {
+  background: var(--ps-blue);
+}
+
+.studio-analytics-bar.checkin {
+  background: var(--ps-orange);
+}
+
+.studio-analytics-summary-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--ps-surface);
+  border: 1px solid #eceef2;
+}
+
+.studio-analytics-subhead {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ps-charcoal);
+}
+
+.studio-analytics-crm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.studio-analytics-crm-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.studio-analytics-crm-num {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ps-charcoal);
+}
+
+.studio-analytics-crm-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.studio-analytics-push-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.studio-analytics-push-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.studio-analytics-push-count {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ps-orange);
+}
+
+.studio-analytics-empty {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.studio-roster-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.studio-roster-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.studio-export-csv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: none;
+  background: var(--ps-orange);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-export-csv-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.studio-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ps-surface);
+  border: 1px solid #eceef2;
+}
+
+.studio-roster-member {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.studio-roster-sub {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.studio-roster-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.studio-roster-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.studio-roster-badge.checked {
+  background: #dcfce7;
+  color: var(--ps-success);
+}
+
+.studio-roster-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.studio-roster-toggle-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: var(--ps-charcoal);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.studio-roster-toggle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
