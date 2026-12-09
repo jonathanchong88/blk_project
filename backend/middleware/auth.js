@@ -1,5 +1,17 @@
 const supabase = require('../db');
 
+const ALL_ROLES = [
+    'member',
+    'editor',
+    'worship_leader',
+    'usher',
+    'pastor',
+    'admin',
+    'developer',
+];
+
+const STUDIO_ROLES = ['admin', 'editor', 'developer'];
+
 const authenticateToken = async (req) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
@@ -34,4 +46,44 @@ const authenticateToken = async (req) => {
     }
 };
 
-module.exports = { authenticateToken };
+function requireRole(allowedRoles = STUDIO_ROLES) {
+    const allowedSet = new Set(Array.isArray(allowedRoles) ? allowedRoles : []);
+
+    return async (req, res) => {
+        const user = await authenticateToken(req);
+        if (!user) {
+            res.status(401).json({ message: 'Unauthorized' });
+            return null;
+        }
+
+        if (user.is_active === false) {
+            res.status(403).json({ message: 'Forbidden: Account pending approval' });
+            return null;
+        }
+
+        try {
+            const { data, error } = await supabase
+                .from('users')
+                .select('role, is_active')
+                .eq('id', user.id)
+                .single();
+
+            if (error || !data || data.is_active === false || !allowedSet.has(data.role)) {
+                res.status(403).json({ message: 'Forbidden: Insufficient permissions' });
+                return null;
+            }
+
+            return { user, role: data.role };
+        } catch {
+            res.status(500).json({ message: 'Internal server error' });
+            return null;
+        }
+    };
+}
+
+module.exports = {
+    ALL_ROLES,
+    STUDIO_ROLES,
+    authenticateToken,
+    requireRole,
+};
