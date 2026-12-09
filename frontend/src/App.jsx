@@ -288,7 +288,14 @@ function App() {
         <Route
           path="/events/create"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <CreateEvent token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }
@@ -296,7 +303,14 @@ function App() {
         <Route
           path="/events/:id/edit"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <EditEvent token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }
@@ -320,7 +334,14 @@ function App() {
         <Route
           path="/users/:id/edit"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <EditProfile token={token} BASE_URL={BASE_URL} currentUserRole={userRole} />
             </ProtectedRoute>
           }
@@ -328,7 +349,14 @@ function App() {
         <Route
           path="/admin/welcome-section"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <WelcomeManager token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }
@@ -340,7 +368,14 @@ function App() {
         <Route
           path="/news/create"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <CreateEditNews token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }
@@ -348,7 +383,14 @@ function App() {
         <Route
           path="/news/:id/edit"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <CreateEditNews token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }
@@ -359,7 +401,14 @@ function App() {
         <Route
           path="/worship/songs/create"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <CreateEditSong token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }
@@ -368,7 +417,14 @@ function App() {
         <Route
           path="/worship/songs/:id/edit"
           element={
-            <ProtectedRoute token={token}>
+            <ProtectedRoute
+              token={token}
+              allowedRoles={STUDIO_ROLES}
+              userRole={userRole}
+              isApproved={isApproved}
+              profileLoading={profileLoading}
+              unauthorizedRedirect="/"
+            >
               <CreateEditSong token={token} BASE_URL={BASE_URL} />
             </ProtectedRoute>
           }

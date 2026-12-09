@@ -1,5 +1,5 @@
 import db from '../../../db';
-import { authenticateToken } from '../../../middleware/auth';
+import { requireStudioRole } from '../../../lib/studioAuth';
 export default async function handler(req, res) {
     const { id } = req.query;
 
@@ -18,8 +18,8 @@ export default async function handler(req, res) {
             res.status(500).json({ error: err.message });
         }
     } else if (req.method === 'PUT') {
-        const user = await authenticateToken(req);
-        if (!user) return res.status(401).json({ message: 'Unauthorized' });
+        const auth = await requireStudioRole(req, res);
+        if (!auth) return;
 
         const { title, author, locale, lyrics, image_url, video_url, music_sheet_url, music_sheet_files } = req.body;
         try {
@@ -35,8 +35,8 @@ export default async function handler(req, res) {
             res.status(500).json({ error: err.message });
         }
     } else if (req.method === 'DELETE') {
-        const user = await authenticateToken(req);
-        if (!user) return res.status(401).json({ message: 'Unauthorized' });
+        const auth = await requireStudioRole(req, res);
+        if (!auth) return;
 
         try {
             const { error } = await db.from('songs').delete().eq('id', id);
