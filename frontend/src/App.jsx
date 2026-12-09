@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import { apiFetch, configureApiClient } from './utils/apiClient';
 import './App.css';
 import Auth from './components/Auth';
+import AuthLayout from './components/AuthLayout';
 import Home from './components/Home';
 import ClientShell from './components/ClientShell';
 import StudioShell from './components/StudioShell';
@@ -247,6 +248,21 @@ function App() {
         <Route path="*" element={<Navigate to="/studio/overview" replace />} />
       </Route>
 
+      {/* Dedicated Full-Bleed Client Auth Layout */}
+      <Route element={<AuthLayout />}>
+        <Route
+          path="/login"
+          element={<Auth setToken={setToken} BASE_URL={BASE_URL} initialMode="login" />}
+        />
+        <Route
+          path="/signup"
+          element={<Auth setToken={setToken} BASE_URL={BASE_URL} initialMode="signup" />}
+        />
+        <Route path="/forgot-password" element={<ForgotPassword BASE_URL={BASE_URL} />} />
+        <Route path="/reset-password" element={<ResetPassword BASE_URL={BASE_URL} />} />
+        <Route path="/verify-email" element={<VerifyEmail BASE_URL={BASE_URL} />} />
+      </Route>
+
       {/* Client PWA Mode (/*) */}
       <Route
         element={
@@ -259,10 +275,6 @@ function App() {
         }
       >
         <Route path="/" element={<Home BASE_URL={BASE_URL} token={token} userRole={userRole} />} />
-        <Route path="/login" element={<Auth setToken={setToken} BASE_URL={BASE_URL} />} />
-        <Route path="/forgot-password" element={<ForgotPassword BASE_URL={BASE_URL} />} />
-        <Route path="/reset-password" element={<ResetPassword BASE_URL={BASE_URL} />} />
-        <Route path="/verify-email" element={<VerifyEmail BASE_URL={BASE_URL} />} />
 
         {/* Canonical 5-Tab Client Routes */}
         <Route path="/events" element={<Events token={token} BASE_URL={BASE_URL} />} />

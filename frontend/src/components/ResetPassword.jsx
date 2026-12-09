@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 import { supabase } from '../supabase';
+import './Auth.css';
 
 function ResetPassword() {
+  const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPasswords, setShowPasswords] = useState({ next: false, confirm: false });
@@ -12,40 +16,38 @@ function ResetPassword() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Handle PKCE flow (if the URL contains "?code=...")
     const checkSession = async () => {
       const searchParams = new URLSearchParams(window.location.search);
       const code = searchParams.get('code');
 
       if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
-        if (error) {
-          console.error("Error exchanging code for session:", error);
-          setError("Invalid or expired recovery link. Please request a new one.");
+        const { error: exchangeErr } = await supabase.auth.exchangeCodeForSession(code);
+        if (exchangeErr) {
+          console.error('Error exchanging code for session:', exchangeErr);
+          setError(t('auth.reset_no_session'));
         }
       }
     };
 
     checkSession();
 
-    // Optionally set up an auth listener to track when recovery is ready
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === 'PASSWORD_RECOVERY') {
-          console.log('Password recovery mode enabled.');
-        }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setError('');
       }
-    );
+    });
 
     return () => {
       subscription?.unsubscribe();
     };
-  }, []);
+  }, [t]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError(t('profile.password_mismatch'));
       return;
     }
 
@@ -54,87 +56,103 @@ function ResetPassword() {
     setMessage('');
 
     try {
-      // Check if a session was successfully established
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
 
       if (!session) {
-        setError("No recovery session found. The link may be expired, already used, or invalid. Please request a new password reset email.");
+        setError(t('auth.reset_no_session'));
         setLoading(false);
         return;
       }
 
-      // Update the user's password using the active session
-      const { error } = await supabase.auth.updateUser({ password });
+      const { error: updateErr } = await supabase.auth.updateUser({ password });
+      if (updateErr) throw updateErr;
 
-      if (error) throw error;
-
-      setMessage('Password reset successfully. Redirecting to login...');
-      setTimeout(() => navigate('/login'), 3000);
+      setMessage(t('auth.reset_success'));
+      setTimeout(() => navigate('/login'), 2500);
     } catch (err) {
-      setError(err.message || 'An error occurred. Please try again.');
+      setError(err?.message || t('profile.password_error'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-container" style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: 'white' }}>
-      <h2>Reset Password</h2>
-      {message && <div style={{ padding: '10px', backgroundColor: '#d4edda', color: '#155724', borderRadius: '4px', marginBottom: '15px' }}>{message}</div>}
-      {error && <div style={{ padding: '10px', backgroundColor: '#f8d7da', color: '#721c24', borderRadius: '4px', marginBottom: '15px' }}>{error}</div>}
+    <section className="ps-auth-card">
+      <div className="ps-auth-card-center">
+        <div className="ps-auth-icon-badge" aria-hidden="true">
+          <Lock size={24} />
+        </div>
+        <h1 className="ps-auth-card-title">{t('auth.reset_title')}</h1>
+        <p className="ps-auth-card-sub" style={{ marginTop: '6px' }}>
+          {t('auth.reset_subtitle')}
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px' }}>New Password</label>
-          <div className="password-input-wrapper">
+      {message && (
+        <div className="ps-auth-banner success" role="status">
+          {message}
+        </div>
+      )}
+      {error && (
+        <div className="ps-auth-banner error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="ps-auth-form">
+        <div className="ps-auth-field">
+          <label htmlFor="reset-password">{t('profile.new_password')}</label>
+          <div className="ps-auth-password-wrap">
             <input
-              type={showPasswords.next ? "text" : "password"}
+              id="reset-password"
+              type={showPasswords.next ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
             <button
               type="button"
-              className="password-toggle-btn"
+              className="ps-auth-show-btn"
               onClick={() => setShowPasswords({ ...showPasswords, next: !showPasswords.next })}
-              tabIndex="-1"
             >
-              {showPasswords.next ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              )}
+              {showPasswords.next ? t('auth.hide_password') : t('auth.show_password')}
             </button>
           </div>
         </div>
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px' }}>Confirm Password</label>
-          <div className="password-input-wrapper">
+
+        <div className="ps-auth-field">
+          <label htmlFor="reset-confirm">{t('profile.confirm_password')}</label>
+          <div className="ps-auth-password-wrap">
             <input
-              type={showPasswords.confirm ? "text" : "password"}
+              id="reset-confirm"
+              type={showPasswords.confirm ? 'text' : 'password'}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
             <button
               type="button"
-              className="password-toggle-btn"
-              onClick={() => setShowPasswords({ ...showPasswords, confirm: !showPasswords.confirm })}
-              tabIndex="-1"
+              className="ps-auth-show-btn"
+              onClick={() =>
+                setShowPasswords({ ...showPasswords, confirm: !showPasswords.confirm })
+              }
             >
-              {showPasswords.confirm ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              )}
+              {showPasswords.confirm ? t('auth.hide_password') : t('auth.show_password')}
             </button>
           </div>
         </div>
-        <button type="submit" disabled={loading} style={{ width: '100%', padding: '10px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-          {loading ? 'Resetting...' : 'Reset Password'}
+
+        <button type="submit" className="ps-auth-submit-btn" disabled={loading}>
+          {loading ? t('profile.updating_password') : t('auth.reset_btn')}
         </button>
       </form>
-    </div>
+
+      <Link to="/login" className="ps-auth-secondary-btn">
+        {t('auth.back_to_login')}
+      </Link>
+    </section>
   );
 }
 
