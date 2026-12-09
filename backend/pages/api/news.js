@@ -13,7 +13,12 @@ export default async function handler(req, res) {
                 console.error('Database query error in news.js:', error);
                 return res.status(500).json({ error: error.message });
             }
-            return res.json(data || []);
+            const includeDrafts = req.query.include_drafts === '1';
+            const rows = Array.isArray(data) ? data : [];
+            const filtered = includeDrafts
+                ? rows
+                : rows.filter((item) => item.status !== 'draft');
+            return res.json(filtered);
         } catch (err) {
             console.error('Unhandled error in news GET:', err);
             return res.status(500).json({ error: err.message });
@@ -34,24 +39,32 @@ export default async function handler(req, res) {
             return res.status(403).json({ message: 'Forbidden: Insufficient permissions' });
         }
 
-        const { title, description, image_url, date_from, date_to, documents } = req.body;
+        const { title, description, image_url, date_from, date_to, documents, status } = req.body;
         if (!title || !date_from) {
             return res.status(400).json({ message: 'Title and Date From are required' });
         }
 
         try {
-            const { data, error } = await supabase
+            const basePayload = {
+                title,
+                description,
+                image_url: image_url || null,
+                date_from,
+                date_to: date_to || null,
+                documents: documents || [],
+                user_id: user.id,
+            };
+
+            let { data, error } = await supabase
                 .from('news')
-                .insert([{
-                    title,
-                    description,
-                    image_url: image_url || null,
-                    date_from,
-                    date_to: date_to || null,
-                    documents: documents || [],
-                    user_id: user.id,
-                }])
+                .insert([{ ...basePayload, status: status || 'published' }])
                 .select();
+
+            if (error && (error.code === '42703' || error.code === 'PGRST204' || /status/i.test(error.message || ''))) {
+                const fallback = await supabase.from('news').insert([basePayload]).select();
+                data = fallback.data;
+                error = fallback.error;
+            }
 
             if (error) throw error;
             return res.status(201).json(data[0]);

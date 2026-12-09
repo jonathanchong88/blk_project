@@ -274,7 +274,7 @@ function App() {
         <Route path="/events/past" element={<PastEvents token={token} BASE_URL={BASE_URL} />} />
         <Route path="/events/:id" element={<EventDetail token={token} BASE_URL={BASE_URL} />} />
         <Route path="/teaching" element={<TeachingHub token={token} BASE_URL={BASE_URL} />} />
-        <Route path="/gallery" element={<Activities token={token} BASE_URL={BASE_URL} userRole={userRole} />} />
+        <Route path="/gallery" element={<Activities token={token} BASE_URL={BASE_URL} userRole={userRole} clientMode={true} />} />
         <Route path="/connect" element={<Salvation BASE_URL={BASE_URL} />} />
 
         {/* Legacy Deep-Link Redirects */}
