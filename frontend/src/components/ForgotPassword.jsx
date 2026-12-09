@@ -1,66 +1,85 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { supabase } from '../supabase';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { KeyRound } from 'lucide-react';
+import { supabase } from '../supabase';
+import './Auth.css';
 
 function ForgotPassword() {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setMessage('');
+    setSent(false);
 
     try {
       const frontendUrl = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
       const redirectToUrl = `${frontendUrl}/reset-password`;
 
-      console.log('Sending reset link with redirectTo:', redirectToUrl);
-
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectToUrl,
       });
 
-      if (error) throw error;
-
-      setMessage(t('auth.forgot_password_success'));
+      if (resetError) throw resetError;
+      setSent(true);
     } catch (err) {
-      setError(err.message || t('auth.forgot_password_error'));
+      setError(err?.message || t('auth.forgot_password_error'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-container" style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ddd', borderRadius: '8px', backgroundColor: 'white' }}>
-      <h2>{t('auth.forgot_password_title')}</h2>
-      <p style={{ fontSize: '0.9rem', color: '#666' }}>{t('auth.forgot_password_instructions')}</p>
-      {message && <div style={{ padding: '10px', backgroundColor: '#d4edda', color: '#155724', borderRadius: '4px', marginBottom: '15px' }}>{message}</div>}
-      {error && <div style={{ padding: '10px', backgroundColor: '#f8d7da', color: '#721c24', borderRadius: '4px', marginBottom: '15px' }}>{error}</div>}
+    <section className="ps-auth-card">
+      <div className="ps-auth-card-center">
+        <div className="ps-auth-icon-badge" aria-hidden="true">
+          <KeyRound size={24} />
+        </div>
+        <h1 className="ps-auth-card-title">{t('auth.forgot_badge_title')}</h1>
+        <p className="ps-auth-card-sub" style={{ marginTop: '6px' }}>
+          {t('auth.forgot_password_instructions')}
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '5px' }}>{t('auth.email_label')}</label>
+      {sent && (
+        <div className="ps-auth-banner success" role="status" data-testid="forgot-sent-banner">
+          {t('auth.forgot_sent_banner')}
+        </div>
+      )}
+      {error && (
+        <div className="ps-auth-banner error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="ps-auth-form">
+        <div className="ps-auth-field">
+          <label htmlFor="forgot-email">{t('auth.email_label', 'Email')}</label>
           <input
+            id="forgot-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@example.com"
             required
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ddd' }}
           />
         </div>
-        <button type="submit" disabled={loading} style={{ width: '100%', padding: '10px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+
+        <button type="submit" className="ps-auth-submit-btn" disabled={loading}>
           {loading ? t('auth.sending') : t('auth.send_reset_link')}
         </button>
       </form>
-      <button onClick={() => navigate('/login')} style={{ marginTop: '15px', background: 'none', border: 'none', color: '#007bff', cursor: 'pointer', width: '100%' }}>{t('auth.back_to_login')}</button>
-    </div>
+
+      <Link to="/login" className="ps-auth-secondary-btn">
+        {t('auth.back_to_login')}
+      </Link>
+    </section>
   );
 }
 

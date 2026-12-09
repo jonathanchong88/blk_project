@@ -1,86 +1,104 @@
-import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { supabase } from '../supabase';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ShieldCheck, Flame } from 'lucide-react';
+import { supabase } from '../supabase';
 import './Auth.css';
 
-function Auth({ setToken, BASE_URL }) {
+function Auth({ setToken, BASE_URL, initialMode = 'login' }) {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoginView, setIsLoginView] = useState(true);
-  const [emailExists, setEmailExists] = useState(false);
-  const [checkingEmail, setCheckingEmail] = useState(false);
+  const [isLoginView, setIsLoginView] = useState(initialMode !== 'signup');
+  const [emailStatus, setEmailStatus] = useState('idle'); // 'idle' | 'checking' | 'available' | 'taken'
+  const [banner, setBanner] = useState(null); // { type: 'error' | 'success' | 'warning', text: string }
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from?.pathname || '/';
+
+  useEffect(() => {
+    setIsLoginView(initialMode !== 'signup');
+    setBanner(null);
+    setEmailStatus('idle');
+  }, [initialMode]);
+
+  const switchMode = (nextIsLogin) => {
+    setIsLoginView(nextIsLogin);
+    setBanner(null);
+    setEmailStatus('idle');
+    navigate(nextIsLogin ? '/login' : '/signup', { replace: true });
+  };
 
   const checkEmailExists = async (emailToCheck) => {
     if (isLoginView || !emailToCheck) return;
-    
-    // Simple email regex for quick validation before API call
+    const trimmed = emailToCheck.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(emailToCheck)) return;
+    if (!emailRegex.test(trimmed)) {
+      setEmailStatus('idle');
+      return;
+    }
 
-    setCheckingEmail(true);
+    setEmailStatus('checking');
     try {
       const response = await fetch(`${BASE_URL}/api/auth/check-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailToCheck }),
+        body: JSON.stringify({ email: trimmed }),
       });
       if (response.ok) {
         const data = await response.json();
-        setEmailExists(data.exists);
+        setEmailStatus(data.exists ? 'taken' : 'available');
+      } else {
+        setEmailStatus('idle');
       }
     } catch (error) {
       console.error('Error checking email:', error);
-    } finally {
-      setCheckingEmail(false);
+      setEmailStatus('idle');
     }
   };
 
   const handleEmailChange = (e) => {
     const newEmail = e.target.value;
     setEmail(newEmail);
-    if (emailExists) setEmailExists(false); // Reset exists status when typing
+    if (emailStatus !== 'idle') setEmailStatus('idle');
+    if (banner?.type === 'error') setBanner(null);
   };
 
-  const auth = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isLoginView && emailExists) {
-        alert(t('auth.email_exists_alert'));
-        return;
+    setBanner(null);
+
+    if (!isLoginView && emailStatus === 'taken') {
+      setBanner({ type: 'error', text: t('auth.email_exists_alert') });
+      return;
     }
+
     setLoading(true);
-    
     try {
       if (isLoginView) {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim(),
           password,
         });
-        
+
         if (error) throw error;
-        
-        if (data.session) {
+
+        if (data?.session) {
           const tempToken = data.session.access_token;
-          
-          // Before proceeding, check if the account is approved
+
           try {
             const profileRes = await fetch(`${BASE_URL}/api/profile`, {
-              headers: { 'Authorization': `Bearer ${tempToken}` }
+              headers: { Authorization: `Bearer ${tempToken}` },
             });
-            
+
             if (profileRes.ok) {
               const profileData = await profileRes.json();
               if (profileData.is_active === false) {
-                // Not approved - sign out and block
                 await supabase.auth.signOut();
-                alert(t('auth.account_under_review'));
+                setBanner({ type: 'warning', text: t('auth.account_under_review') });
                 setLoading(false);
                 return;
               }
@@ -95,137 +113,175 @@ function Auth({ setToken, BASE_URL }) {
         }
       } else {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          alert(t('auth.invalid_email'));
+        if (!emailRegex.test(email.trim())) {
+          setBanner({ type: 'error', text: t('auth.invalid_email') });
           setLoading(false);
           return;
         }
 
-        const { data, error } = await supabase.auth.signUp({
-          email,
+        const { error } = await supabase.auth.signUp({
+          email: email.trim(),
           password,
           options: {
-            data: { username }
-          }
+            data: { username: username.trim() },
+          },
         });
-        
+
         if (error) throw error;
-        
-        alert(t('auth.signup_success'));
+
+        setBanner({ type: 'success', text: t('auth.signup_success') });
         setIsLoginView(true);
         setPassword('');
+        setEmailStatus('idle');
       }
     } catch (error) {
-      alert(error.message);
+      setBanner({ type: 'error', text: error?.message || t('auth.forgot_password_error') });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-split-card">
-        {/* Left presentation side */}
-        <div className="auth-presentation">
-          <div className="auth-presentation-content">
-            <h2>{isLoginView ? t('auth.welcome_back', 'Welcome Back') : t('auth.join_us', 'Join Us Today')}</h2>
-            <p>
-              {isLoginView 
-                ? t('auth.login_tagline', 'Sign in to discover incredible events and join our community.') 
-                : t('auth.signup_tagline', 'Create your account to unlock all features.')}
-            </p>
-          </div>
+    <div className="ps-auth-stack">
+      {/* Dark Charcoal-to-Orange Hero Card */}
+      <section className="ps-auth-hero">
+        <div className="ps-auth-brand-badge">
+          <Flame size={15} aria-hidden="true" />
+          <span>{t('auth.hero_brand')}</span>
         </div>
-        
-        {/* Right form side */}
-        <div className="auth-form-section">
-          <div className="auth-form-header">
-            <h1>{isLoginView ? t('auth.login') : t('auth.signup')}</h1>
-            <p className="auth-subtitle">
-              {isLoginView ? t('auth.login_subtitle', 'Please enter your details.') : t('auth.signup_subtitle', 'Create an account to continue.')}
-            </p>
+        <h1 className="ps-auth-hero-title">
+          {isLoginView ? t('auth.welcome_back', 'Welcome Back') : t('auth.join_us', 'Join Us Today')}
+        </h1>
+        <p className="ps-auth-hero-sub">
+          {isLoginView ? t('auth.hero_sub_login') : t('auth.hero_sub_signup')}
+        </p>
+      </section>
+
+      {/* Main Elevated Auth Card */}
+      <section className="ps-auth-card">
+        <div className="ps-auth-segmented" role="tablist" aria-label="Auth mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isLoginView}
+            className={`ps-auth-seg-btn ${isLoginView ? 'active' : ''}`}
+            onClick={() => switchMode(true)}
+          >
+            {t('auth.tab_login')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isLoginView}
+            className={`ps-auth-seg-btn ${!isLoginView ? 'active' : ''}`}
+            onClick={() => switchMode(false)}
+          >
+            {t('auth.tab_signup')}
+          </button>
+        </div>
+
+        {banner && (
+          <div
+            className={`ps-auth-banner ${banner.type}`}
+            role={banner.type === 'error' ? 'alert' : 'status'}
+          >
+            {banner.text}
           </div>
-          
-          <form onSubmit={auth} className="auth-form-modern">
-            {!isLoginView && (
-              <div className="input-group">
-                <label>{t('auth.username_label', 'Username')}</label>
-                <input 
-                  type="text" 
-                  placeholder={t('auth.username_placeholder', 'Enter your username')} 
-                  value={username} 
-                  onChange={e => setUsername(e.target.value)} 
-                  required={!isLoginView}
-                />
-              </div>
-            )}
-            
-            <div className="input-group">
-              <label>{t('auth.email_label', 'Email Address')}</label>
-              <input 
-                type="email" 
-                placeholder={t('auth.email_placeholder', 'Enter your email')} 
-                value={email} 
-                onChange={handleEmailChange} 
-                onBlur={e => checkEmailExists(e.target.value)}
+        )}
+
+        <form onSubmit={handleSubmit} className="ps-auth-form">
+          {!isLoginView && (
+            <div className="ps-auth-field">
+              <label htmlFor="auth-username">{t('auth.username_label', 'Full Name / Username')}</label>
+              <input
+                id="auth-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder={t('auth.username_placeholder', 'Your name')}
                 required
               />
-              {!isLoginView && emailExists && (
-                <span className="error-message">
-                  {t('auth.email_exists_alert')}
+            </div>
+          )}
+
+          <div className="ps-auth-field">
+            <div className="ps-auth-label-row">
+              <label htmlFor="auth-email">{t('auth.email_label', 'Email')}</label>
+              {!isLoginView && emailStatus === 'checking' && (
+                <span className="ps-auth-email-pill checking">{t('auth.email_checking')}</span>
+              )}
+              {!isLoginView && emailStatus === 'available' && (
+                <span className="ps-auth-email-pill available" data-testid="email-available-badge">
+                  {t('auth.email_available')}
+                </span>
+              )}
+              {!isLoginView && emailStatus === 'taken' && (
+                <span className="ps-auth-email-pill taken" role="alert">
+                  {t('auth.email_taken')}
                 </span>
               )}
             </div>
-            
-            <div className="input-group">
-              <label>{t('auth.password_label', 'Password')}</label>
-              <div className="password-input-modern">
-                <input 
-                  type={showPassword ? "text" : "password"} 
-                  placeholder={t('auth.password_placeholder', 'Enter your password')} 
-                  value={password} 
-                  onChange={e => setPassword(e.target.value)} 
-                  required
-                />
-                <button 
-                  type="button" 
-                  className="password-toggle-btn"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex="-1"
-                >
-                  {showPassword ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                  )}
-                </button>
-              </div>
-            </div>
-            
-            <button 
-              type="submit" 
-              className="auth-submit-btn" 
-              disabled={loading || checkingEmail || (!isLoginView && emailExists)}
-            >
-              {loading ? t('auth.processing', 'Processing...') : (isLoginView ? t('auth.login', 'Log in') : t('auth.signup', 'Sign up'))}
-            </button>
-          </form>
-          
-          <div className="auth-footer">
-            {isLoginView && (
-              <button type="button" className="forgot-btn" onClick={() => navigate('/forgot-password')}>
-                {t('auth.forgot_password', 'Forgot password?')}
-              </button>
-            )}
-            <p className="switch-text">
-              {isLoginView ? t('auth.no_account', "Don't have an account?") : t('auth.already_have_account', "Already have an account?")}
-              <button className="switch-btn" onClick={() => setIsLoginView(!isLoginView)}>
-                {isLoginView ? t('auth.need_account_signup', 'Sign up') : t('auth.have_account_login', 'Log in')}
-              </button>
-            </p>
+            <input
+              id="auth-email"
+              type="email"
+              value={email}
+              onChange={handleEmailChange}
+              onBlur={() => checkEmailExists(email)}
+              placeholder="name@example.com"
+              required
+            />
           </div>
+
+          <div className="ps-auth-field">
+            <div className="ps-auth-label-row">
+              <label htmlFor="auth-password">{t('auth.password_label', 'Password')}</label>
+              {isLoginView && (
+                <Link to="/forgot-password" className="ps-auth-forgot-link">
+                  {t('auth.forgot_password_link', 'Forgot Password?')}
+                </Link>
+              )}
+            </div>
+            <div className="ps-auth-password-wrap">
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                className="ps-auth-show-btn"
+                onClick={() => setShowPassword((v) => !v)}
+              >
+                {showPassword ? t('auth.hide_password') : t('auth.show_password')}
+              </button>
+            </div>
+          </div>
+
+          {!isLoginView && (
+            <div className="ps-auth-callout">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span>{t('auth.leader_approval_note')}</span>
+            </div>
+          )}
+
+          <button type="submit" className="ps-auth-submit-btn" disabled={loading}>
+            {loading
+              ? t('auth.loading', 'Please wait...')
+              : isLoginView
+                ? t('auth.login', 'Log In')
+                : t('auth.signup', 'Sign Up')}
+          </button>
+        </form>
+
+        <div className="ps-auth-guest-wrap">
+          <Link to="/events" className="ps-auth-guest-link">
+            {t('auth.continue_guest')}
+          </Link>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
