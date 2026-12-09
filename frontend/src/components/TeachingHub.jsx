@@ -1,9 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Play, FileText } from 'lucide-react';
+import { Play, FileText, Bookmark, ChevronDown, ChevronUp, Copy, Share2, Check } from 'lucide-react';
 import SongList from './SongList';
 import { getYouTubeEmbedUrl, isSafeExternalUrl } from '../utils/mediaUrls';
+
+const BOOKMARKS_STORAGE_KEY = 'ps_teaching_bookmarks';
+
+function readStoredBookmarks() {
+  try {
+    const raw = localStorage.getItem(BOOKMARKS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+function readStoredNote(teachingId) {
+  if (!teachingId) return '';
+  try {
+    return localStorage.getItem(`ps_sermon_notes_${teachingId}`) || '';
+  } catch {
+    return '';
+  }
+}
 
 function TeachingHub({ token, BASE_URL }) {
   const { t } = useTranslation();
@@ -14,6 +35,12 @@ function TeachingHub({ token, BASE_URL }) {
   const [setlistSongs, setSetlistSongs] = useState([]);
   const [fallbackSongs, setFallbackSongs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [bookmarkFilter, setBookmarkFilter] = useState('all'); // 'all' | 'saved'
+  const [bookmarkedIds, setBookmarkedIds] = useState(() => readStoredBookmarks());
+  const [notesOpen, setNotesOpen] = useState(true);
+  const [personalNote, setPersonalNote] = useState('');
+  const [noteSaved, setNoteSaved] = useState(false);
+  const [copiedNote, setCopiedNote] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -39,8 +66,72 @@ function TeachingHub({ token, BASE_URL }) {
     };
   }, [BASE_URL]);
 
+  const filteredTeachings =
+    bookmarkFilter === 'saved'
+      ? teachings.filter((item) => bookmarkedIds.includes(String(item.id)))
+      : teachings;
+
   const activeTeaching =
-    teachings.find((item) => String(item.id) === String(selectedId)) || teachings[0] || null;
+    filteredTeachings.find((item) => String(item.id) === String(selectedId)) ||
+    filteredTeachings[0] ||
+    null;
+
+  useEffect(() => {
+    setPersonalNote(readStoredNote(activeTeaching?.id));
+    setNoteSaved(false);
+    setCopiedNote(false);
+  }, [activeTeaching?.id]);
+
+  const toggleBookmark = (teachingId) => {
+    const idStr = String(teachingId);
+    setBookmarkedIds((prev) => {
+      const next = prev.includes(idStr) ? prev.filter((id) => id !== idStr) : [...prev, idStr];
+      try {
+        localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handlePersonalNoteChange = (value) => {
+    setPersonalNote(value);
+    if (!activeTeaching?.id) return;
+    try {
+      localStorage.setItem(`ps_sermon_notes_${activeTeaching.id}`, value);
+      setNoteSaved(true);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleCopyPersonalNote = async () => {
+    const textToCopy = personalNote.trim() || activeTeaching?.notes || '';
+    if (!textToCopy) return;
+    try {
+      await navigator.clipboard?.writeText(textToCopy);
+      setCopiedNote(true);
+      setTimeout(() => setCopiedNote(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleShareNote = async () => {
+    const shareText = `${activeTeaching?.title || 'Sermon Notes'}\n\n${personalNote.trim() || activeTeaching?.notes || ''}`.trim();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: activeTeaching?.title || 'Power Station', text: shareText });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+        setCopiedNote(true);
+        setTimeout(() => setCopiedNote(false), 1800);
+      }
+    } catch {
+      // ignore share cancel
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -113,7 +204,7 @@ function TeachingHub({ token, BASE_URL }) {
         <div className="teaching-card" style={{ textAlign: 'center', color: 'var(--ps-text-muted)' }}>
           Loading...
         </div>
-      ) : !activeTeaching ? (
+      ) : teachings.length === 0 ? (
         <div className="teaching-card" style={{ textAlign: 'center', color: 'var(--ps-text-muted)' }}>
           <p style={{ margin: '0 0 12px 0' }}>{t('teaching.no_teachings')}</p>
           <button
@@ -126,20 +217,73 @@ function TeachingHub({ token, BASE_URL }) {
         </div>
       ) : (
         <>
-          {teachings.length > 1 && (
-            <div className="teaching-selector-strip" aria-label="Select teaching">
-              {teachings.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`ps-pill-btn ${String(item.id) === String(activeTeaching.id) ? 'active' : ''}`}
-                  onClick={() => setSelectedId(item.id)}
-                >
-                  {item.title}
-                </button>
-              ))}
+          <div className="teaching-filter-bar">
+            <div className="teaching-filter-pills" role="group" aria-label={t('teaching.filter_all')}>
+              <button
+                type="button"
+                className={`ps-pill-btn ${bookmarkFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setBookmarkFilter('all')}
+              >
+                {t('teaching.filter_all')}
+              </button>
+              <button
+                type="button"
+                className={`ps-pill-btn ${bookmarkFilter === 'saved' ? 'active' : ''}`}
+                onClick={() => setBookmarkFilter('saved')}
+              >
+                {t('teaching.filter_saved')} ({bookmarkedIds.length})
+              </button>
             </div>
-          )}
+            {activeTeaching && (
+              <button
+                type="button"
+                className={`teaching-bookmark-btn ${
+                  bookmarkedIds.includes(String(activeTeaching.id)) ? 'saved' : ''
+                }`}
+                onClick={() => toggleBookmark(activeTeaching.id)}
+                aria-pressed={bookmarkedIds.includes(String(activeTeaching.id))}
+              >
+                <Bookmark
+                  size={14}
+                  fill={bookmarkedIds.includes(String(activeTeaching.id)) ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                />
+                <span>
+                  {bookmarkedIds.includes(String(activeTeaching.id))
+                    ? t('teaching.bookmarked')
+                    : t('teaching.bookmark')}
+                </span>
+              </button>
+            )}
+          </div>
+
+          {!activeTeaching ? (
+            <div className="teaching-card" style={{ textAlign: 'center', color: 'var(--ps-text-muted)' }}>
+              <p style={{ margin: '0 0 12px 0' }}>{t('teaching.no_saved')}</p>
+              <button
+                type="button"
+                className="ps-rsvp-btn"
+                onClick={() => setBookmarkFilter('all')}
+              >
+                {t('teaching.show_all')}
+              </button>
+            </div>
+          ) : (
+            <>
+              {filteredTeachings.length > 1 && (
+                <div className="teaching-selector-strip" aria-label="Select teaching">
+                  {filteredTeachings.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`ps-pill-btn ${String(item.id) === String(activeTeaching.id) ? 'active' : ''}`}
+                      onClick={() => setSelectedId(item.id)}
+                    >
+                      {item.title}
+                    </button>
+                  ))}
+                </div>
+              )}
 
           {/* Featured YouTube Sermon Card */}
           <section className="teaching-video-card" aria-label="Featured sermon">
@@ -209,6 +353,60 @@ function TeachingHub({ token, BASE_URL }) {
             </p>
           </section>
 
+          {/* Collapsible Personal Sermon Notes */}
+          <section className="teaching-card teaching-personal-notes-card">
+            <button
+              type="button"
+              className="teaching-personal-notes-toggle"
+              onClick={() => setNotesOpen((v) => !v)}
+              aria-expanded={notesOpen}
+            >
+              <span style={{ fontSize: '14px', fontWeight: 700 }}>
+                {t('teaching.my_notes_title')}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                {noteSaved && (
+                  <span className="teaching-saved-indicator">
+                    <Check size={12} aria-hidden="true" />
+                    {t('teaching.my_notes_saved')}
+                  </span>
+                )}
+                {notesOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </span>
+            </button>
+
+            {notesOpen && (
+              <div className="teaching-personal-notes-body">
+                <textarea
+                  className="teaching-personal-textarea"
+                  rows={4}
+                  value={personalNote}
+                  onChange={(e) => handlePersonalNoteChange(e.target.value)}
+                  placeholder={t('teaching.my_notes_placeholder')}
+                  aria-label={t('teaching.my_notes_title')}
+                />
+                <div className="teaching-personal-notes-actions">
+                  <button
+                    type="button"
+                    className="teaching-note-action-btn"
+                    onClick={handleCopyPersonalNote}
+                  >
+                    {copiedNote ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copiedNote ? t('teaching.copied_notes') : t('teaching.copy_notes')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="teaching-note-action-btn"
+                    onClick={handleShareNote}
+                  >
+                    <Share2 size={13} />
+                    <span>{t('teaching.share_notes')}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
           {/* Sunday Setlist & Chords */}
           <section className="teaching-card">
             <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>
@@ -236,6 +434,8 @@ function TeachingHub({ token, BASE_URL }) {
               </div>
             )}
           </section>
+            </>
+          )}
         </>
       )}
     </div>
