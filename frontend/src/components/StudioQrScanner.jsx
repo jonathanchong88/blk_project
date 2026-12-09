@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import jsQR from 'jsqr';
+import { Download } from 'lucide-react';
 import { formatPassCode, parseQrPayload } from '../utils/qrPass';
+import { buildAttendanceCsv, buildAttendanceFilename, downloadCsv } from '../utils/csvExport';
 
 function StudioQrScanner({ token, BASE_URL }) {
   const { t } = useTranslation();
@@ -18,6 +20,8 @@ function StudioQrScanner({ token, BASE_URL }) {
   const [banner, setBanner] = useState(null); // { type: 'success'|'info'|'error', text: string }
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState(false);
+  const [rosterFilter, setRosterFilter] = useState('all');
+  const [togglingUserId, setTogglingUserId] = useState(null);
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -55,7 +59,68 @@ function StudioQrScanner({ token, BASE_URL }) {
         .catch((err) => console.error('Error fetching users:', err));
     }
 
-    return () => {
+    const handleToggleRosterCheckIn = async (member) => {
+    if (!selectedEventId) return;
+    const nextCheckedIn = !member.checked_in;
+    setTogglingUserId(member.id);
+    try {
+      const res = await fetch(`${BASE_URL}/api/events/checkin`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          event_id: selectedEventId,
+          user_id: member.id,
+          checked_in: nextCheckedIn,
+        }),
+      });
+      if (res.ok) {
+        setAttendees((prev) =>
+          prev.map((a) =>
+            String(a.id) === String(member.id) ? { ...a, checked_in: nextCheckedIn } : a
+          )
+        );
+        const displayName = member.name || member.username || `Member #${member.id}`;
+        if (nextCheckedIn) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setRecentCheckIns((prev) => [
+            {
+              id: `${member.id}-${Date.now()}`,
+              userId: member.id,
+              name: displayName,
+              source: 'manual',
+              time: timeStr,
+            },
+            ...prev.filter((item) => String(item.userId ?? item.id) !== String(member.id)),
+          ]);
+        } else {
+          setRecentCheckIns((prev) =>
+            prev.filter((item) => String(item.userId ?? item.id) !== String(member.id))
+          );
+        }
+      }
+    } catch (err) {
+      console.error('Toggle check-in failed:', err);
+    } finally {
+      setTogglingUserId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const csv = buildAttendanceCsv(selectedEvent, attendees);
+    const filename = buildAttendanceFilename(selectedEvent);
+    downloadCsv(filename, csv);
+  };
+
+  const filteredRoster = attendees.filter((a) => {
+    if (rosterFilter === 'checked_in') return Boolean(a.checked_in);
+    if (rosterFilter === 'not_arrived') return !a.checked_in;
+    return true;
+  });
+
+  return () => {
       active = false;
     };
   }, [token, BASE_URL, initialEventId]);
@@ -85,7 +150,68 @@ function StudioQrScanner({ token, BASE_URL }) {
       })
       .catch((err) => console.error('Error fetching check-ins:', err));
 
-    return () => {
+    const handleToggleRosterCheckIn = async (member) => {
+    if (!selectedEventId) return;
+    const nextCheckedIn = !member.checked_in;
+    setTogglingUserId(member.id);
+    try {
+      const res = await fetch(`${BASE_URL}/api/events/checkin`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          event_id: selectedEventId,
+          user_id: member.id,
+          checked_in: nextCheckedIn,
+        }),
+      });
+      if (res.ok) {
+        setAttendees((prev) =>
+          prev.map((a) =>
+            String(a.id) === String(member.id) ? { ...a, checked_in: nextCheckedIn } : a
+          )
+        );
+        const displayName = member.name || member.username || `Member #${member.id}`;
+        if (nextCheckedIn) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setRecentCheckIns((prev) => [
+            {
+              id: `${member.id}-${Date.now()}`,
+              userId: member.id,
+              name: displayName,
+              source: 'manual',
+              time: timeStr,
+            },
+            ...prev.filter((item) => String(item.userId ?? item.id) !== String(member.id)),
+          ]);
+        } else {
+          setRecentCheckIns((prev) =>
+            prev.filter((item) => String(item.userId ?? item.id) !== String(member.id))
+          );
+        }
+      }
+    } catch (err) {
+      console.error('Toggle check-in failed:', err);
+    } finally {
+      setTogglingUserId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const csv = buildAttendanceCsv(selectedEvent, attendees);
+    const filename = buildAttendanceFilename(selectedEvent);
+    downloadCsv(filename, csv);
+  };
+
+  const filteredRoster = attendees.filter((a) => {
+    if (rosterFilter === 'checked_in') return Boolean(a.checked_in);
+    if (rosterFilter === 'not_arrived') return !a.checked_in;
+    return true;
+  });
+
+  return () => {
       active = false;
     };
   }, [selectedEventId, token, BASE_URL]);
@@ -273,7 +399,68 @@ function StudioQrScanner({ token, BASE_URL }) {
       const username = (u.username || '').toLowerCase();
       const idStr = String(u.id || '').toLowerCase();
       const passCode = formatPassCode(u.id, selectedEvent?.date).toLowerCase();
-      return (
+      const handleToggleRosterCheckIn = async (member) => {
+    if (!selectedEventId) return;
+    const nextCheckedIn = !member.checked_in;
+    setTogglingUserId(member.id);
+    try {
+      const res = await fetch(`${BASE_URL}/api/events/checkin`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          event_id: selectedEventId,
+          user_id: member.id,
+          checked_in: nextCheckedIn,
+        }),
+      });
+      if (res.ok) {
+        setAttendees((prev) =>
+          prev.map((a) =>
+            String(a.id) === String(member.id) ? { ...a, checked_in: nextCheckedIn } : a
+          )
+        );
+        const displayName = member.name || member.username || `Member #${member.id}`;
+        if (nextCheckedIn) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setRecentCheckIns((prev) => [
+            {
+              id: `${member.id}-${Date.now()}`,
+              userId: member.id,
+              name: displayName,
+              source: 'manual',
+              time: timeStr,
+            },
+            ...prev.filter((item) => String(item.userId ?? item.id) !== String(member.id)),
+          ]);
+        } else {
+          setRecentCheckIns((prev) =>
+            prev.filter((item) => String(item.userId ?? item.id) !== String(member.id))
+          );
+        }
+      }
+    } catch (err) {
+      console.error('Toggle check-in failed:', err);
+    } finally {
+      setTogglingUserId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const csv = buildAttendanceCsv(selectedEvent, attendees);
+    const filename = buildAttendanceFilename(selectedEvent);
+    downloadCsv(filename, csv);
+  };
+
+  const filteredRoster = attendees.filter((a) => {
+    if (rosterFilter === 'checked_in') return Boolean(a.checked_in);
+    if (rosterFilter === 'not_arrived') return !a.checked_in;
+    return true;
+  });
+
+  return (
         name.includes(qLower) ||
         username.includes(qLower) ||
         idStr === qLower ||
@@ -327,6 +514,67 @@ function StudioQrScanner({ token, BASE_URL }) {
         })
         .slice(0, 5)
     : [];
+
+  const handleToggleRosterCheckIn = async (member) => {
+    if (!selectedEventId) return;
+    const nextCheckedIn = !member.checked_in;
+    setTogglingUserId(member.id);
+    try {
+      const res = await fetch(`${BASE_URL}/api/events/checkin`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          event_id: selectedEventId,
+          user_id: member.id,
+          checked_in: nextCheckedIn,
+        }),
+      });
+      if (res.ok) {
+        setAttendees((prev) =>
+          prev.map((a) =>
+            String(a.id) === String(member.id) ? { ...a, checked_in: nextCheckedIn } : a
+          )
+        );
+        const displayName = member.name || member.username || `Member #${member.id}`;
+        if (nextCheckedIn) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setRecentCheckIns((prev) => [
+            {
+              id: `${member.id}-${Date.now()}`,
+              userId: member.id,
+              name: displayName,
+              source: 'manual',
+              time: timeStr,
+            },
+            ...prev.filter((item) => String(item.userId ?? item.id) !== String(member.id)),
+          ]);
+        } else {
+          setRecentCheckIns((prev) =>
+            prev.filter((item) => String(item.userId ?? item.id) !== String(member.id))
+          );
+        }
+      }
+    } catch (err) {
+      console.error('Toggle check-in failed:', err);
+    } finally {
+      setTogglingUserId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const csv = buildAttendanceCsv(selectedEvent, attendees);
+    const filename = buildAttendanceFilename(selectedEvent);
+    downloadCsv(filename, csv);
+  };
+
+  const filteredRoster = attendees.filter((a) => {
+    if (rosterFilter === 'checked_in') return Boolean(a.checked_in);
+    if (rosterFilter === 'not_arrived') return !a.checked_in;
+    return true;
+  });
 
   return (
     <section>
@@ -426,7 +674,68 @@ function StudioQrScanner({ token, BASE_URL }) {
               {manualSuggestions.map((member) => {
                 const displayName = member.name || member.username || `Member #${member.id}`;
                 const code = formatPassCode(member.id, selectedEvent?.date);
-                return (
+                const handleToggleRosterCheckIn = async (member) => {
+    if (!selectedEventId) return;
+    const nextCheckedIn = !member.checked_in;
+    setTogglingUserId(member.id);
+    try {
+      const res = await fetch(`${BASE_URL}/api/events/checkin`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          event_id: selectedEventId,
+          user_id: member.id,
+          checked_in: nextCheckedIn,
+        }),
+      });
+      if (res.ok) {
+        setAttendees((prev) =>
+          prev.map((a) =>
+            String(a.id) === String(member.id) ? { ...a, checked_in: nextCheckedIn } : a
+          )
+        );
+        const displayName = member.name || member.username || `Member #${member.id}`;
+        if (nextCheckedIn) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          setRecentCheckIns((prev) => [
+            {
+              id: `${member.id}-${Date.now()}`,
+              userId: member.id,
+              name: displayName,
+              source: 'manual',
+              time: timeStr,
+            },
+            ...prev.filter((item) => String(item.userId ?? item.id) !== String(member.id)),
+          ]);
+        } else {
+          setRecentCheckIns((prev) =>
+            prev.filter((item) => String(item.userId ?? item.id) !== String(member.id))
+          );
+        }
+      }
+    } catch (err) {
+      console.error('Toggle check-in failed:', err);
+    } finally {
+      setTogglingUserId(null);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const csv = buildAttendanceCsv(selectedEvent, attendees);
+    const filename = buildAttendanceFilename(selectedEvent);
+    downloadCsv(filename, csv);
+  };
+
+  const filteredRoster = attendees.filter((a) => {
+    if (rosterFilter === 'checked_in') return Boolean(a.checked_in);
+    if (rosterFilter === 'not_arrived') return !a.checked_in;
+    return true;
+  });
+
+  return (
                   <button
                     key={member.id}
                     type="button"
@@ -504,6 +813,85 @@ function StudioQrScanner({ token, BASE_URL }) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Full Event Attendance Roster & CSV Export */}
+      <div className="studio-card studio-roster-card" style={{ marginTop: '20px' }}>
+        <div className="studio-roster-header">
+          <div>
+            <h2 style={{ margin: '0 0 4px', fontSize: '16px', fontWeight: 700 }}>
+              {t('scanner.roster_title')}
+            </h2>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--ps-text-muted)' }}>
+              {selectedEvent?.title || ''}
+            </p>
+          </div>
+          <div className="studio-roster-controls">
+            <div className="studio-analytics-ranges" role="group" aria-label={t('scanner.roster_title')}>
+              {[
+                { key: 'all', label: t('scanner.filter_all') },
+                { key: 'checked_in', label: t('scanner.filter_checked_in') },
+                { key: 'not_arrived', label: t('scanner.filter_not_arrived') },
+              ].map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  className={`studio-analytics-range-pill ${rosterFilter === f.key ? 'active' : ''}`}
+                  onClick={() => setRosterFilter(f.key)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="studio-export-csv-btn"
+              onClick={handleExportCsv}
+              disabled={attendees.length === 0}
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>{t('scanner.export_csv')}</span>
+            </button>
+          </div>
+        </div>
+
+        {filteredRoster.length === 0 ? (
+          <p className="studio-analytics-empty">{t('scanner.roster_empty')}</p>
+        ) : (
+          <div className="studio-roster-list">
+            {filteredRoster.map((member) => {
+              const displayName = member.name || member.username || `Member #${member.id}`;
+              return (
+                <div key={member.id} className="studio-roster-row">
+                  <div className="studio-roster-member">
+                    <strong>{displayName}</strong>
+                    <span className="studio-roster-sub">
+                      {member.username ? `@${member.username}` : ''}
+                      {member.phone ? ` • ${member.phone}` : ''}
+                    </span>
+                  </div>
+                  <div className="studio-roster-actions">
+                    <span
+                      className={`studio-roster-badge ${member.checked_in ? 'checked' : 'pending'}`}
+                    >
+                      {member.checked_in
+                        ? t('scanner.filter_checked_in')
+                        : t('scanner.status_not_arrived')}
+                    </span>
+                    <button
+                      type="button"
+                      className="studio-roster-toggle-btn"
+                      disabled={togglingUserId === member.id}
+                      onClick={() => handleToggleRosterCheckIn(member)}
+                    >
+                      {member.checked_in ? t('scanner.mark_undo') : t('scanner.mark_checked_in')}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

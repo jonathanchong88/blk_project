@@ -632,7 +632,32 @@ const resources = {
       "profile.password_mismatch": "New passwords do not match.",
       "profile.password_success": "Password changed successfully.",
       "profile.password_error": "Failed to change password.",
-      "profile.updating_password": "Updating..."
+      "profile.updating_password": "Updating...",
+
+      "analytics.title": "Attendance & Ministry Trends",
+      "analytics.subtitle": "Service RSVP vs. QR check-in conversion and ministry pipeline",
+      "analytics.range_30d": "Last 30 Days",
+      "analytics.range_90d": "Last 90 Days",
+      "analytics.range_all": "All Time",
+      "analytics.empty_events": "No services or events found in this period.",
+      "analytics.rsvp_legend": "RSVP",
+      "analytics.checkin_legend": "Checked In",
+      "analytics.conversion_label": "check-in",
+      "analytics.crm_pipeline": "Next-Step CRM Pipeline",
+      "analytics.crm_new": "New",
+      "analytics.crm_contacted": "Contacted",
+      "analytics.crm_connected": "Connected",
+      "analytics.push_subscribers": "Active Push Subscribers",
+
+      "scanner.roster_title": "Event Attendance Roster",
+      "scanner.export_csv": "Export CSV",
+      "scanner.filter_all": "All",
+      "scanner.filter_checked_in": "Checked In",
+      "scanner.filter_not_arrived": "Not Arrived",
+      "scanner.roster_empty": "No RSVPs match this filter.",
+      "scanner.status_not_arrived": "Not Arrived",
+      "scanner.mark_checked_in": "Check In",
+      "scanner.mark_undo": "Undo"
     }
   },
   zh: {
@@ -1264,7 +1289,33 @@ const resources = {
       "profile.password_mismatch": "两次输入的新密码不一致。",
       "profile.password_success": "密码修改成功。",
       "profile.password_error": "修改密码失败。",
-      "profile.updating_password": "更新中..."
+      "profile.updating_password": "更新中...",
+
+      "analytics.title": "出席与事工趋势",
+      "analytics.subtitle": "聚会报名与 QR 签到转化率及跟进管道概览",
+      "analytics.range_30d": "最近 30 天",
+      "analytics.range_90d": "最近 90 天",
+      "analytics.range_all": "全部时间",
+      "analytics.empty_events": "该时间段内暂无聚会或活动记录。",
+      "analytics.rsvp_legend": "报名人数",
+      "analytics.checkin_legend": "已签到",
+      "analytics.conversion_label": "签到率",
+      "analytics.crm_pipeline": "下一步跟进管道",
+      "analytics.crm_new": "新提交",
+      "analytics.crm_contacted": "已联系",
+      "analytics.crm_connected": "已连接",
+      "analytics.push_subscribers": "活跃推送订阅",
+
+      "scanner.roster_title": "活动出席名单",
+      "scanner.export_csv": "导出 CSV",
+      "analytics.roster_empty": "暂无符合筛选条件的报名记录。",
+      "scanner.filter_all": "全部",
+      "scanner.filter_checked_in": "已签到",
+      "scanner.filter_not_arrived": "未到场",
+      "scanner.roster_empty": "暂无符合筛选条件的报名记录。",
+      "scanner.status_not_arrived": "未到场",
+      "scanner.mark_checked_in": "手动签到",
+      "scanner.mark_undo": "撤销签到"
     }
   }
 };
