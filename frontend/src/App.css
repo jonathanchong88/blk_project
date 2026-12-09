@@ -6810,3 +6810,142 @@ button:hover {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   PS-304: Push Broadcast History, Templates & CRM Follow-Up Email Trigger
+   ========================================================================== */
+
+.studio-push-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.studio-push-templates-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.studio-push-history {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eceef2;
+}
+
+.studio-push-history-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ps-charcoal);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-push-history-empty {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.studio-push-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-push-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--ps-surface);
+  border: 1px solid #eceef2;
+}
+
+.studio-push-history-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.studio-push-history-main strong {
+  font-size: 12px;
+  color: var(--ps-charcoal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-push-history-meta {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.studio-push-history-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.studio-push-audience-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff4ed;
+  color: var(--ps-orange);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.studio-push-counts {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ps-success);
+}
+
+.studio-crm-email-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid #fed7aa;
+  background: #fff4ed;
+  color: var(--ps-orange);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.studio-crm-email-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.studio-crm-email-status {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.studio-crm-email-status.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.studio-crm-email-status.error {
+  background: #fee2e2;
+  color: #991b1b;
+}

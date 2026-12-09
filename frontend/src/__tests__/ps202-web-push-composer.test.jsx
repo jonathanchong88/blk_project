@@ -107,7 +107,10 @@ describe('PS-202: Studio PWA Web Push Composer & Client Bell', () => {
         );
       });
 
-      const testBody = JSON.parse(fetchSpy.mock.calls[1][1].body);
+      const sendCalls = fetchSpy.mock.calls.filter(([url]) =>
+        String(url).includes('/api/notifications/send')
+      );
+      const testBody = JSON.parse(sendCalls[0][1].body);
       expect(testBody).toMatchObject({
         title: 'Rehearsal Reminder',
         body: 'Saturday 4:00 PM at Sanctuary',
@@ -124,7 +127,10 @@ describe('PS-202: Studio PWA Web Push Composer & Client Bell', () => {
         );
       });
 
-      const broadcastBody = JSON.parse(fetchSpy.mock.calls[2][1].body);
+      const allSendCalls = fetchSpy.mock.calls.filter(([url]) =>
+        String(url).includes('/api/notifications/send')
+      );
+      const broadcastBody = JSON.parse(allSendCalls[1][1].body);
       expect(broadcastBody).toMatchObject({
         audience: 'worship',
       });

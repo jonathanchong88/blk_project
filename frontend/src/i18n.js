@@ -688,7 +688,28 @@ const resources = {
       "songs.music_sheets": "Music Sheets",
       "songs.lyrics_chords": "Lyrics & Chords",
       "songs.download": "Download",
-      "songs.link_copied": "Song link copied!"
+      "songs.link_copied": "Song link copied!",
+
+      "push.templates.label": "Quick Templates",
+      "push.templates.sunday_label": "Sunday Service Reminder",
+      "push.templates.sunday_title": "Sunday Service Tomorrow at 10:00 AM",
+      "push.templates.sunday_body": "Join us at Power Station tomorrow! Tap to RSVP and grab your QR Check-In Pass.",
+      "push.templates.worship_label": "Worship Rehearsal Reminder",
+      "push.templates.worship_title": "Worship Rehearsal Reminder",
+      "push.templates.worship_body": "Rehearsal starts soon. Please confirm your serving RSVP and review the setlist.",
+      "push.templates.teaching_label": "New Sermon / Album Published",
+      "push.templates.teaching_title": "New Sunday Teaching & Photos Live",
+      "push.templates.teaching_body": "Watch this week's sermon replay, download the study guide, and view new photos.",
+
+      "push.history.title": "Recent Broadcast History",
+      "push.history.empty": "No broadcasts sent yet.",
+      "push.history.delivered": "delivered",
+      "push.history.failed": "failed",
+
+      "crm.send_email": "Send Follow-Up Email",
+      "crm.sending_email": "Sending Email...",
+      "crm.email_sent": "Follow-up email sent to {{email}}!",
+      "crm.email_error": "Failed to send follow-up email."
     }
   },
   zh: {
@@ -1377,7 +1398,28 @@ const resources = {
       "songs.music_sheets": "乐谱附件",
       "songs.lyrics_chords": "歌词与和弦",
       "songs.download": "下载",
-      "songs.link_copied": "诗歌链接已复制！"
+      "songs.link_copied": "诗歌链接已复制！",
+
+      "push.templates.label": "快捷模板",
+      "push.templates.sunday_label": "主日聚会提醒",
+      "push.templates.sunday_title": "明早 10:00 主日聚会提醒",
+      "push.templates.sunday_body": "明天活力站主日聚会见！点击立即报名并获取您的 QR 签到通行证。",
+      "push.templates.worship_label": "敬拜彩排提醒",
+      "push.templates.worship_title": "敬拜团队彩排提醒",
+      "push.templates.worship_body": "彩排即将开始，请确认您的服事排班并查看本周诗歌歌单。",
+      "push.templates.teaching_label": "新讲道 / 相册已发布",
+      "push.templates.teaching_title": "最新主日讲道与活动相册已上线",
+      "push.templates.teaching_body": "立即观看本周讲道回放、下载小组学习单并浏览最新活动照片。",
+
+      "push.history.title": "最近推送记录",
+      "push.history.empty": "暂无推送发送记录。",
+      "push.history.delivered": "成功",
+      "push.history.failed": "失败",
+
+      "crm.send_email": "发送跟进邮件",
+      "crm.sending_email": "发送中...",
+      "crm.email_sent": "已发送跟进邮件至 {{email}}！",
+      "crm.email_error": "发送跟进邮件失败。"
     }
   }
 };
