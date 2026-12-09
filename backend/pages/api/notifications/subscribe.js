@@ -37,6 +37,42 @@ export default async function handler(req, res) {
             console.error("Push Subscription Error:", err);
             res.status(500).json({ error: err.message });
         }
+    } else if (req.method === 'DELETE') {
+        if (!user) return res.status(401).json({ message: 'Unauthorized' });
+
+        const { endpoint } = req.body || {};
+        try {
+            if (endpoint) {
+                const { data: existingSubs, error: fetchErr } = await supabase
+                    .from('push_subscriptions')
+                    .select('id, subscription')
+                    .eq('user_id', user.id);
+                if (fetchErr) throw fetchErr;
+
+                const matchingIds = (existingSubs || [])
+                    .filter((sub) => sub.subscription?.endpoint === endpoint)
+                    .map((sub) => sub.id);
+
+                if (matchingIds.length > 0) {
+                    const { error: delErr } = await supabase
+                        .from('push_subscriptions')
+                        .delete()
+                        .in('id', matchingIds);
+                    if (delErr) throw delErr;
+                }
+            } else {
+                const { error: delErr } = await supabase
+                    .from('push_subscriptions')
+                    .delete()
+                    .eq('user_id', user.id);
+                if (delErr) throw delErr;
+            }
+
+            res.json({ message: 'Unsubscribed successfully' });
+        } catch (err) {
+            console.error("Push Unsubscribe Error:", err);
+            res.status(500).json({ error: err.message });
+        }
     } else {
         res.status(405).json({ message: 'Method not allowed' });
     }
