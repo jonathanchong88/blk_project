@@ -1,5 +1,6 @@
 const db = require('../../../../db');
-const { authenticateToken } = require('../../../../middleware/auth');
+const { STUDIO_ROLES, requireRole } = require('../../../../middleware/auth');
+const requireWorshipManage = requireRole([...STUDIO_ROLES, 'worship_leader']);
 export default async function handler(req, res) {
   const { id } = req.query;
 
@@ -31,8 +32,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: err.message });
     }
   } else if (req.method === 'POST') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
+    const auth = await requireWorshipManage(req, res);
+    if (!auth) return;
 
     const { member_id } = req.body;
     try {
@@ -49,8 +50,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: err.message });
     }
   } else if (req.method === 'DELETE') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
+    const auth = await requireWorshipManage(req, res);
+    if (!auth) return;
 
     const { member_id } = req.query;
     try {

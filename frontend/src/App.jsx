@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
+import { apiFetch, configureApiClient } from './utils/apiClient';
 import './App.css';
 import Auth from './components/Auth';
 import Home from './components/Home';
@@ -63,21 +64,17 @@ function App() {
   };
 
   useEffect(() => {
-    const originalFetch = window.fetch;
-    window.fetch = async (...args) => {
-      const response = await originalFetch(...args);
-      if (response.status === 401) {
-        console.warn('401 Unauthorized detected globally. Logging out.');
+    configureApiClient({
+      baseUrl: BASE_URL,
+      onUnauthorized: () => {
+        console.warn('401 Unauthorized detected. Logging out.');
         logout();
-      } else if (response.status === 403) {
-        console.warn('403 Forbidden detected. Force refreshing to resync permissions.');
+      },
+      onForbidden: () => {
+        console.warn('403 Forbidden detected. Resyncing permissions.');
         window.location.href = '/';
-      }
-      return response;
-    };
-    return () => {
-      window.fetch = originalFetch;
-    };
+      },
+    });
   }, []);
 
   useEffect(() => {
@@ -85,9 +82,7 @@ function App() {
 
     if (token) {
       setProfileLoading(true);
-      fetch(`${BASE_URL}/api/profile`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      apiFetch(`${BASE_URL}/api/profile`, { token })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (!active) return;

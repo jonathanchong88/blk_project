@@ -1,6 +1,7 @@
 // backend/pages/api/worship/team.js
 import db from '../../../db';
-import { authenticateToken } from '../../../middleware/auth';
+import { STUDIO_ROLES, requireRole } from '../../../middleware/auth';
+const requireWorshipManage = requireRole([...STUDIO_ROLES, 'worship_leader']);
 export default async function handler(req, res) {
 
   if (req.method === 'GET') {
@@ -29,8 +30,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: err.message });
     }
   } else if (req.method === 'POST') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
+    const auth = await requireWorshipManage(req, res);
+    if (!auth) return;
 
     const { name, email, phone, sex, age, avatar_url, roles } = req.body; // roles is array of role_ids
 
@@ -63,8 +64,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: err.message });
     }
   } else if (req.method === 'PUT') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
+    const auth = await requireWorshipManage(req, res);
+    if (!auth) return;
 
     const { id, name, email, phone, sex, age, avatar_url, roles } = req.body;
 

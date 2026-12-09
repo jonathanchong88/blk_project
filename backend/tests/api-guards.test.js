@@ -9,7 +9,8 @@ process.env.SUPABASE_URL = process.env.SUPABASE_URL || 'https://example.supabase
 process.env.SUPABASE_KEY = process.env.SUPABASE_KEY || 'test-anon-key';
 
 const db = require('../db');
-const { requireStudioRole, STUDIO_ROLES } = require('../lib/studioAuth');
+const { ALL_ROLES, STUDIO_ROLES, requireRole } = require('../middleware/auth');
+const { requireStudioRole } = require('../lib/studioAuth');
 
 function loadApiRoute(relPath) {
   const absPath = path.resolve(__dirname, relPath);
@@ -251,4 +252,36 @@ test('/api/salvation/commitments & /api/studio/analytics enforce 401/403 and ret
   );
   assert.equal(resAnalyticsOk.statusCode, 200);
   assert.equal(resAnalyticsOk.body.range, '30d');
+});
+
+test('requireRole supports granular roles (pastor, worship_leader, usher) and rejects member', async () => {
+  assert.ok(ALL_ROLES.includes('worship_leader'));
+  assert.ok(ALL_ROLES.includes('usher'));
+  assert.ok(ALL_ROLES.includes('pastor'));
+
+  const requirePastorOrAdmin = requireRole(['pastor', 'admin']);
+
+  mockAuthAndUsers({
+    authUser: { id: 'uuid-pastor' },
+    dbUser: { id: 12, username: 'pastor_lin', role: 'pastor', is_active: true },
+  });
+  const resPastor = createMockRes();
+  const pastorResult = await requirePastorOrAdmin(
+    { headers: { authorization: 'Bearer jwt' } },
+    resPastor
+  );
+  assert.equal(pastorResult.role, 'pastor');
+  assert.equal(resPastor.statusCode, 200);
+
+  mockAuthAndUsers({
+    authUser: { id: 'uuid-member' },
+    dbUser: { id: 13, username: 'member_x', role: 'member', is_active: true },
+  });
+  const resMember = createMockRes();
+  const memberResult = await requirePastorOrAdmin(
+    { headers: { authorization: 'Bearer jwt' } },
+    resMember
+  );
+  assert.equal(memberResult, null);
+  assert.equal(resMember.statusCode, 403);
 });
