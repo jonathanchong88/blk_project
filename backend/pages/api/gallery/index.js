@@ -1,7 +1,11 @@
 const supabase = require('../../../db');
-const { authenticateToken } = require('../../../middleware/auth');
-const { google } = require('googleapis');
-const stream = require('stream');
+const { STUDIO_ROLES, requireRole } = require('../../../middleware/auth');
+const {
+  getDriveService,
+  uploadBufferToDrive,
+  recordMediaAsset,
+  listMediaAssetsByAlbum,
+} = require('../../../lib/googleDrive');
 
 export const config = {
   api: {
@@ -12,48 +16,7 @@ export const config = {
 };
 
 const PAGE_SIZE = 12;
-const STUDIO_ROLES = ['admin', 'editor', 'developer'];
-
-async function isStudioUser(user) {
-  if (!user) return false;
-  const { data, error } = await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-  if (error || !data) return false;
-  return STUDIO_ROLES.includes(data.role);
-}
-
-const getDriveService = () => {
-  try {
-    if (
-      process.env.GOOGLE_CLIENT_ID &&
-      process.env.GOOGLE_CLIENT_SECRET &&
-      process.env.GOOGLE_REFRESH_TOKEN
-    ) {
-      const auth = new google.auth.OAuth2(
-        process.env.GOOGLE_CLIENT_ID,
-        process.env.GOOGLE_CLIENT_SECRET
-      );
-      auth.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
-      return google.drive({ version: 'v3', auth });
-    } else if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
-      const auth = new google.auth.GoogleAuth({
-        credentials: {
-          client_email: process.env.GOOGLE_CLIENT_EMAIL,
-          private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-        },
-        scopes: ['https://www.googleapis.com/auth/drive'],
-      });
-      return google.drive({ version: 'v3', auth });
-    }
-    return null;
-  } catch (err) {
-    console.error('Failed to init Drive Auth:', err);
-    return null;
-  }
-};
+const requireStudio = requireRole(STUDIO_ROLES);
 
 function isMissingAlbumsTable(error) {
   if (!error) return false;
@@ -65,9 +28,6 @@ function isMissingAlbumsTable(error) {
 }
 
 export default async function handler(req, res) {
-  // ──────────────────────────────────────────────
-  // GET /api/gallery – list albums & Drive images
-  // ──────────────────────────────────────────────
   if (req.method === 'GET') {
     try {
       const page = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -99,38 +59,56 @@ export default async function handler(req, res) {
         ? albums.find((a) => String(a.id) === String(albumId)) || null
         : null;
 
-      const targetFolderId =
-        selectedAlbum?.drive_folder_id || process.env.GOOGLE_DRIVE_HOME_FOLDER_ID;
-      const drive = getDriveService();
-
       let images = [];
       let total = 0;
       let totalPages = 1;
 
-      if (drive && targetFolderId) {
-        const response = await drive.files.list({
-          q: `'${targetFolderId}' in parents and trashed = false`,
-          fields: 'files(id, name, createdTime, size)',
-          pageSize: 1000,
-          orderBy: sortOrder === 'desc' ? 'createdTime desc' : 'createdTime asc',
-        });
+      const indexedAssets = selectedAlbum
+        ? await listMediaAssetsByAlbum(selectedAlbum.id, { ascending: sortOrder === 'asc' })
+        : null;
 
-        const imageFiles = (response.data.files || []).filter(
-          (f) => f.name && /\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(f.name)
-        );
-
-        total = imageFiles.length;
+      if (indexedAssets && indexedAssets.length > 0) {
+        total = indexedAssets.length;
         totalPages = Math.ceil(total / limit) || 1;
         const offset = (page - 1) * limit;
-        const pageFiles = imageFiles.slice(offset, offset + limit);
-
-        images = pageFiles.map((file) => ({
-          id: file.id,
-          name: file.name,
-          url: `/api/image?id=${file.id}`,
-          createdAt: file.createdTime || null,
-          size: file.size || null,
+        const pageAssets = indexedAssets.slice(offset, offset + limit);
+        images = pageAssets.map((asset) => ({
+          id: asset.drive_file_id,
+          name: asset.title || asset.drive_file_id,
+          url: `/api/image?id=${asset.drive_file_id}`,
+          createdAt: asset.created_at || null,
+          size: null,
         }));
+      } else {
+        const targetFolderId =
+          selectedAlbum?.drive_folder_id || process.env.GOOGLE_DRIVE_HOME_FOLDER_ID;
+        const drive = getDriveService();
+
+        if (drive && targetFolderId) {
+          const response = await drive.files.list({
+            q: `'${targetFolderId}' in parents and trashed = false`,
+            fields: 'files(id, name, createdTime, size)',
+            pageSize: 1000,
+            orderBy: sortOrder === 'desc' ? 'createdTime desc' : 'createdTime asc',
+          });
+
+          const imageFiles = (response.data.files || []).filter(
+            (f) => f.name && /\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(f.name)
+          );
+
+          total = imageFiles.length;
+          totalPages = Math.ceil(total / limit) || 1;
+          const offset = (page - 1) * limit;
+          const pageFiles = imageFiles.slice(offset, offset + limit);
+
+          images = pageFiles.map((file) => ({
+            id: file.id,
+            name: file.name,
+            url: `/api/image?id=${file.id}`,
+            createdAt: file.createdTime || null,
+            size: file.size || null,
+          }));
+        }
       }
 
       return res.status(200).json({
@@ -147,17 +125,9 @@ export default async function handler(req, res) {
     }
   }
 
-  // ──────────────────────────────────────────────
-  // POST /api/gallery – create album or upload photo
-  // ──────────────────────────────────────────────
   if (req.method === 'POST') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
-
-    const allowed = await isStudioUser(user);
-    if (!allowed) {
-      return res.status(403).json({ message: 'Forbidden: Insufficient permissions' });
-    }
+    const auth = await requireStudio(req, res);
+    if (!auth) return;
 
     if (req.body?.action === 'create_album') {
       const { title, category = 'Sunday', album_date, drive_folder_id, cover_url } = req.body;
@@ -249,21 +219,21 @@ export default async function handler(req, res) {
         }
       }
 
-      const bufferStream = new stream.PassThrough();
-      bufferStream.end(buffer);
-
-      const uploadedFile = await drive.files.create({
-        requestBody: { name: filePath, parents: [targetFolder] },
-        media: { mimeType: contentType, body: bufferStream },
-        fields: 'id, createdTime',
+      const uploaded = await uploadBufferToDrive(drive, {
+        buffer,
+        filename: filePath,
+        contentType,
+        parentFolderId: targetFolder,
       });
 
-      await drive.permissions.create({
-        fileId: uploadedFile.data.id,
-        requestBody: { role: 'reader', type: 'anyone' },
-      });
+      const imageUrl = `/api/image?id=${uploaded.id}`;
 
-      const imageUrl = `/api/image?id=${uploadedFile.data.id}`;
+      await recordMediaAsset({
+        drive_file_id: uploaded.id,
+        album_id: albumRecord?.id || album_id || null,
+        mime_type: contentType,
+        title: safe,
+      });
 
       if (albumRecord) {
         await supabase
@@ -276,10 +246,10 @@ export default async function handler(req, res) {
       }
 
       return res.status(200).json({
-        id: uploadedFile.data.id,
-        name: uploadedFile.data.id,
+        id: uploaded.id,
+        name: uploaded.id,
         url: imageUrl,
-        createdAt: uploadedFile.data.createdTime || new Date().toISOString(),
+        createdAt: uploaded.createdTime || new Date().toISOString(),
       });
     } catch (err) {
       console.error('Gallery POST error:', err);
