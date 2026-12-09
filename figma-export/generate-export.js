@@ -671,6 +671,168 @@ const st05 = studioShell('CRM', 'PASTOR / ADMIN', ({ r, t, badge, btn, input, pu
   push(btn(rx + 388, y0 + 584, 136, 40, 'Send Push Now', C.orange, C.white));
 });
 
+// ---------------------------------------------------------------------------
+// Auth Screens — Client PWA (390x844) & Admin Studio (1440x900)
+// ---------------------------------------------------------------------------
+function pwaAuthShell(backLabel, drawBody) {
+  return makeSvg(390, 844, C.bgLight, (ctx) => {
+    const { r, t, badge, push } = ctx;
+    push(`<g id="PWAAuthHeader">`);
+    push(r(0, 0, 390, 86, C.white, 0, C.slate200));
+    push(t(18, 22, '9:41', 11, 700, C.slate900));
+    push(t(372, 22, 'PWA • powerstation.my', 10, 500, C.slate400, 'end'));
+    push(t(18, 62, backLabel, 12, 600, C.slate600));
+    push(badge(306, 46, 'EN / 中文', C.slate100, C.slate700, 66));
+    push(`</g>`);
+    push(`<g id="AuthBody">`);
+    drawBody(ctx);
+    push(`</g>`);
+    push(t(195, 818, 'Power Station 活力站 • LCMS Balakong', 11, 400, C.slate400, 'middle'));
+  });
+}
+
+const pwa06 = pwaAuthShell('← Home', ({ r, t, btn, input, grad, push }) => {
+  // Brand hero
+  push(r(20, 106, 350, 152, grad('#18181B', '#3B1808'), 18));
+  push(r(40, 126, 34, 34, grad(C.orange, C.goldLight), 10));
+  push(t(57, 148, '活', 16, 900, C.black, 'middle'));
+  push(t(84, 140, 'Power Station 活力站', 15, 900, C.white));
+  push(t(84, 156, 'LCMS Balakong • Member Portal', 11, 400, C.slate400));
+  push(t(40, 196, 'Welcome Back 欢迎回来', 21, 900, C.white));
+  push(t(40, 218, 'Sign in to RSVP for services, open your QR', 12, 400, C.slate300));
+  push(t(40, 236, 'Check-In Pass, and view worship schedules.', 12, 400, C.slate300));
+
+  // Form card
+  push(r(20, 276, 350, 444, C.white, 16, C.slate200));
+  push(r(40, 296, 310, 38, C.slate100, 10));
+  push(btn(44, 300, 150, 30, 'Log In 登录', C.charcoal, C.white));
+  push(t(272, 319, 'Sign Up 注册', 11, 600, C.slate500, 'middle'));
+
+  push(t(40, 362, 'Email Address 邮箱', 11, 600, C.slate700));
+  push(input(40, 372, 310, 42, 'member@powerstation.my'));
+
+  push(t(40, 442, 'Password 密码', 11, 600, C.slate700));
+  push(input(40, 452, 310, 42, '••••••••••••', false, 'Show'));
+
+  push(t(350, 518, 'Forgot password? 忘记密码？', 11, 600, C.orange, 'end'));
+  push(btn(40, 536, 310, 44, 'Sign In 登录', C.orange, C.white));
+
+  push(r(40, 598, 310, 46, C.orangeSoft, 10));
+  push(t(54, 617, 'New sign-ups are reviewed by church leaders', 10, 600, C.orange));
+  push(t(54, 633, 'before account activation.', 10, 400, C.orange));
+
+  push(t(195, 690, 'Continue as Guest to view events →', 12, 600, C.slate600, 'middle'));
+});
+
+const pwa07 = pwaAuthShell('← Back to Login', ({ r, t, btn, input, push }) => {
+  push(r(20, 114, 52, 52, C.orangeSoft, 16));
+  push(t(46, 148, '🔑', 22, 400, C.orange, 'middle'));
+  push(t(20, 200, 'Reset Password 重置密码', 24, 900, C.slate900));
+  push(t(20, 226, 'Enter the email linked to your Power Station', 13, 400, C.slate500));
+  push(t(20, 246, 'account and we will send a secure reset link.', 13, 400, C.slate500));
+
+  push(r(20, 272, 350, 286, C.white, 16, C.slate200));
+  push(t(40, 304, 'Email Address 邮箱', 11, 600, C.slate700));
+  push(input(40, 314, 310, 42, 'member@powerstation.my'));
+  push(btn(40, 374, 310, 44, 'Send Reset Link 发送重置链接', C.orange, C.white));
+
+  push(r(40, 438, 310, 96, C.successSoft, 10, C.success));
+  push(t(54, 462, '✓ Reset link sent!', 12, 700, C.success));
+  push(t(54, 484, 'Check your inbox (and spam folder) for a', 11, 400, C.slate700));
+  push(t(54, 502, 'password recovery link from Power Station.', 11, 400, C.slate700));
+
+  push(t(195, 600, '← Back to Sign In 返回登录', 12, 700, C.orange, 'middle'));
+});
+
+function studioAuthSvg(leftTitle, leftLine1, leftLine2, drawRight) {
+  return makeSvg(1440, 900, '#111114', (ctx) => {
+    const { r, t, badge, grad, push } = ctx;
+    push(r(0, 0, 1440, 900, grad('#111114', '#1F1814')));
+    push(`<g id="StudioAuthSplitCard">`);
+    push(r(220, 140, 1000, 620, C.white, 20));
+    push(r(220, 140, 460, 620, grad('#1A1A1A', '#2E160B', true), 20));
+    push(r(660, 140, 20, 620, '#241812'));
+
+    // Left panel
+    push(r(264, 184, 36, 36, grad(C.orange, C.goldLight), 10));
+    push(t(282, 208, '活', 17, 900, C.black, 'middle'));
+    push(t(312, 199, 'POWER STATION 活力站', 15, 900, C.white));
+    push(t(312, 215, 'LCMS Balakong', 11, 400, C.slate400));
+
+    push(badge(264, 246, 'ADMIN STUDIO (/studio)', C.orange, C.white, 152));
+    push(t(264, 312, leftTitle, 32, 900, C.white));
+    push(t(264, 344, leftLine1, 13, 400, C.slate300));
+    push(t(264, 364, leftLine2, 13, 400, C.slate300));
+
+    const bullets = [
+      '• Role-gated Approvals & Member Directory',
+      '• Worship Band Roster & Rehearsal Planner',
+      '• Browser QR Check-In Scanner & Live Counter',
+      '• Teaching/News/Album CMS & Web Push',
+    ];
+    bullets.forEach((b, i) => push(t(264, 418 + i * 26, b, 12, 400, C.slate400)));
+
+    push(r(264, 676, 372, 40, '#26262A', 8));
+    push(t(280, 701, '↗ Open Client PWA (/*)', 12, 600, C.white));
+
+    // Right panel (x=728, w=444)
+    drawRight(ctx, 728, 188, 444);
+    push(`</g>`);
+  });
+}
+
+const st06 = studioAuthSvg(
+  'Church Admin Studio',
+  'Sign in with your authorized leader account to manage',
+  'Sunday operations, worship rosters, and community outreach.',
+  ({ r, t, badge, btn, input, push }, x, y, w) => {
+    push(badge(x, y, 'ROLE-GATED ACCESS', C.orangeSoft, C.orange, 132));
+    push(badge(x + w - 96, y, 'EN / 简体中文', C.slate100, C.slate700, 96));
+
+    push(t(x, y + 66, 'Studio Sign In 后台登录', 26, 900, C.slate900));
+    push(t(x, y + 92, 'Authorized admins, editors, worship leaders & ushers only.', 13, 400, C.slate500));
+
+    push(t(x, y + 142, 'Leader Email Address', 12, 600, C.slate700));
+    push(input(x, y + 152, w, 44, 'pastor@powerstation.my'));
+
+    push(t(x, y + 226, 'Password', 12, 600, C.slate700));
+    push(input(x, y + 236, w, 44, '••••••••••••', false, 'Show'));
+
+    push(t(x + w, y + 306, 'Forgot password? 忘记密码？', 12, 600, C.orange, 'end'));
+    push(btn(x, y + 328, w, 46, 'Sign In to Studio', C.orange, C.white));
+
+    push(r(x, y + 402, w, 56, C.bgLight, 10, C.slate200));
+    push(t(x + 14, y + 425, 'Need Studio access? Ask a Senior Admin to assign', 11, 400, C.slate500));
+    push(t(x + 14, y + 443, 'your role under /studio/overview.', 11, 400, C.slate500));
+  }
+);
+
+const st07 = studioAuthSvg(
+  'Account Recovery 找回密码',
+  'Enter your registered leader email and we will send',
+  'a secure one-time recovery link powered by Supabase Auth.',
+  ({ r, t, badge, btn, input, push }, x, y, w) => {
+    push(t(x, y + 16, '← Back to Studio Sign In', 12, 700, C.orange));
+    push(badge(x + w - 96, y, 'EN / 简体中文', C.slate100, C.slate700, 96));
+
+    push(t(x, y + 72, 'Reset Studio Password', 26, 900, C.slate900));
+    push(t(x, y + 98, 'We will email a password reset link that redirects', 13, 400, C.slate500));
+    push(t(x, y + 118, 'you back to /reset-password.', 13, 400, C.slate500));
+
+    push(t(x, y + 168, 'Registered Leader Email', 12, 600, C.slate700));
+    push(input(x, y + 178, w, 44, 'pastor@powerstation.my'));
+
+    push(btn(x, y + 244, w, 46, 'Send Recovery Link 发送重置链接', C.orange, C.white));
+
+    push(r(x, y + 314, w, 86, C.successSoft, 10, C.success));
+    push(t(x + 16, y + 340, '✓ Recovery email dispatched', 12, 700, C.success));
+    push(t(x + 16, y + 362, 'Check pastor@powerstation.my for your reset link.', 11, 400, C.slate700));
+    push(t(x + 16, y + 380, 'Link expires in 60 minutes.', 11, 400, C.slate700));
+
+    push(t(x, y + 438, 'Still locked out? Contact an Admin to verify your account status.', 11, 400, C.slate400));
+  }
+);
+
 const screens = [
   ['00-design-system.svg', '00 — Design System & Two-Mode Architecture', s00, 'desktop'],
   ['01a-pwa-home.svg', 'Client PWA 01 — Home (390×844)', pwa01, 'mobile'],
@@ -678,11 +840,15 @@ const screens = [
   ['01c-pwa-teaching.svg', 'Client PWA 03 — Teaching & Chords (390×844)', pwa03, 'mobile'],
   ['01d-pwa-gallery.svg', 'Client PWA 04 — Drive Gallery (390×844)', pwa04, 'mobile'],
   ['01e-pwa-connect-salvation.svg', 'Client PWA 05 — Connect & Salvation (390×844)', pwa05, 'mobile'],
+  ['01f-pwa-login.svg', 'Client PWA 06 — Login (390×844)', pwa06, 'mobile'],
+  ['01g-pwa-forgot-password.svg', 'Client PWA 07 — Forgot Password (390×844)', pwa07, 'mobile'],
   ['02a-studio-overview-approvals.svg', 'Admin Studio 01 — Overview & Approvals (1440×900)', st01, 'desktop'],
   ['02b-studio-worship-planner.svg', 'Admin Studio 02 — Worship & Rehearsal Planner (1440×900)', st02, 'desktop'],
   ['02c-studio-qr-scanner.svg', 'Admin Studio 03 — Browser QR Check-In Scanner (1440×900)', st03, 'desktop'],
   ['02d-studio-content-cms.svg', 'Admin Studio 04 — Teaching, News & Album CMS (1440×900)', st04, 'desktop'],
   ['02e-studio-crm-push.svg', 'Admin Studio 05 — Next-Step CRM & Web Push (1440×900)', st05, 'desktop'],
+  ['02f-studio-login.svg', 'Admin Studio 06 — Login (1440×900)', st06, 'desktop'],
+  ['02g-studio-forgot-password.svg', 'Admin Studio 07 — Forgot Password (1440×900)', st07, 'desktop'],
 ];
 
 for (const [filename, _title, svg] of screens) {
