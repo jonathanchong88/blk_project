@@ -36,6 +36,11 @@ Always fetch the target Trello card with `trelloReadCard` (`action: "get"`) befo
 | `PS-203` | [Worship & Rehearsal Planner Polish + Serving RSVP & Push Notify (`/studio/worship` + `/`)](https://trello.com/c/gBDYtEnG) | `figma-export/svg/02b-studio-worship-planner.svg`, `figma-export/svg/01a-pwa-home.svg` |
 | `PS-204` | [Google Drive Photo Albums (`/gallery`) & Studio CMS News/Albums Tabs (`/studio/cms`)](https://trello.com/c/a4JoKj18) | `figma-export/svg/01d-pwa-gallery.svg`, `figma-export/svg/02d-studio-content-cms.svg` |
 | `PS-205` | [Studio Overview Approvals Polish, PWA Installability & Phase 2 E2E QA](https://trello.com/c/ZPvGr0TL) | `figma-export/svg/02a-studio-overview-approvals.svg` |
+| `PS-301` | [Member Self-Service Profile Hub (`/profile`)](https://trello.com/c/LLmo1kxB) | `figma-export/svg/00-design-system.svg`, `01b-pwa-events-qr.svg` |
+| `PS-302` | [Studio Attendance & Ministry Analytics + Event Roster CSV Export (`/studio/overview` & `/studio/scanner`)](https://trello.com/c/V58QdkMe) | `figma-export/svg/02a-studio-overview-approvals.svg`, `02c-studio-qr-scanner.svg` |
+| `PS-303` | [Interactive Sermon Notes, Bookmarks & Worship Chord Transposer (`/teaching` & `/worship/songs/:id`)](https://trello.com/c/wo3Cp0Kl) | `figma-export/svg/01c-pwa-teaching.svg` |
+| `PS-304` | [Push Broadcast History, Templates & CRM Follow-Up Email Trigger (`/studio/crm`)](https://trello.com/c/AkgwI71W) | `figma-export/svg/02e-studio-crm-push.svg` |
+| `PS-305` | [Role-Gating Hardening, Backend API Test Suite & Phase 3 Production QA](https://trello.com/c/lyfY7ges) | `figma-export/svg/00-design-system.svg`–`02e-studio-crm-push.svg` |
 
 ## 3. Plan-First Procedure (Before Writing Code)
 

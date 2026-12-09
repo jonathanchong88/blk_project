@@ -1,5 +1,5 @@
 const supabase = require('../../db');
-const { authenticateToken } = require('../../middleware/auth');
+const { requireStudioRole } = require('../../lib/studioAuth');
 export default async function handler(req, res) {
 
     if (req.method === 'GET') {
@@ -15,10 +15,8 @@ export default async function handler(req, res) {
             res.status(500).json({ error: err.message });
         }
     } else if (req.method === 'POST') {
-        const user = await authenticateToken(req);
-        if (!user) return res.status(401).json({ message: 'Unauthorized' });
-
-        // Optional: Check role permissions here if needed
+        const auth = await requireStudioRole(req, res);
+        if (!auth) return;
 
         const { title, author, locale, lyrics, image_url, video_url, music_sheet_url, music_sheet_files } = req.body;
         if (!title) {

@@ -1,5 +1,6 @@
 import db from '../../../db';
 import { authenticateToken } from '../../../middleware/auth';
+import { requireStudioRole } from '../../../lib/studioAuth';
 
 const STUDIO_ROLES = ['admin', 'editor', 'developer'];
 const VALID_RSVP_STATUSES = new Set(['pending', 'confirmed', 'declined']);
@@ -59,8 +60,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: err.message });
     }
   } else if (req.method === 'POST') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
+    const auth = await requireStudioRole(req, res);
+    if (!auth) return;
 
     const { event_id, role_id, member_id } = req.body;
 
@@ -139,8 +140,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: err.message });
     }
   } else if (req.method === 'DELETE') {
-    const user = await authenticateToken(req);
-    if (!user) return res.status(401).json({ message: 'Unauthorized' });
+    const auth = await requireStudioRole(req, res);
+    if (!auth) return;
 
     const { id } = req.query;
     try {
