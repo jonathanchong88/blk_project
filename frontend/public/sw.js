@@ -1,5 +1,21 @@
-const CACHE_NAME = 'power-station-v1';
+const CACHE_NAME = 'power-station-v2';
+const API_CACHE_NAME = 'power-station-api-v2';
+const ACTIVE_CACHES = new Set([CACHE_NAME, API_CACHE_NAME]);
 const APP_SHELL_URLS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+
+const OFFLINE_API_PREFIXES = [
+  '/api/events',
+  '/api/attendees',
+  '/api/profile',
+  '/api/worship/schedule',
+  '/api/worship/events',
+  '/api/worship/rehearsals',
+  '/api/songs',
+];
+
+function isCacheableApiRequest(url) {
+  return OFFLINE_API_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -17,7 +33,7 @@ self.addEventListener('activate', function (event) {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+          keys.filter((key) => !ACTIVE_CACHES.has(key)).map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
@@ -29,6 +45,34 @@ self.addEventListener('fetch', function (event) {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Network-first with offline cache fallback for read-only QR Pass & Worship Setlist/Song APIs
+  if (isCacheableApiRequest(url)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(API_CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.open(API_CACHE_NAME).then((cache) =>
+            cache.match(request).then(
+              (cached) =>
+                cached ||
+                new Response(JSON.stringify({ offline: true, cached: false }), {
+                  status: 503,
+                  headers: { 'Content-Type': 'application/json' },
+                })
+            )
+          )
+        )
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;
   }

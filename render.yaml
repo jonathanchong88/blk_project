@@ -16,6 +16,8 @@ services:
       - fromGroup: todo-app-common-prod
       - key: PORT
         value: 10000
+      - key: FRONTEND_URL
+        value: https://blk-project-frontend.onrender.com
 
   # Production Frontend (Vite)
   - type: web
@@ -89,7 +91,37 @@ envVarGroups:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
       - key: SECRET_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VITE_VAPID_PUBLIC_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: VITE_FRONTEND_URL
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_EMAIL
+        sync: false
+      - key: GOOGLE_PRIVATE_KEY
+        sync: false
+      - key: GOOGLE_DRIVE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_HOME_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_MEETING_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_NEWS_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_PROFILE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_SONG_FOLDER_ID
         sync: false
 
   - name: todo-app-common-dev
@@ -104,5 +136,35 @@ envVarGroups:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
       - key: SECRET_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VITE_VAPID_PUBLIC_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: VITE_FRONTEND_URL
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_EMAIL
+        sync: false
+      - key: GOOGLE_PRIVATE_KEY
+        sync: false
+      - key: GOOGLE_DRIVE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_HOME_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_MEETING_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_NEWS_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_PROFILE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_DRIVE_SONG_FOLDER_ID
         sync: false
