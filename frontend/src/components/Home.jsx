@@ -119,14 +119,22 @@ function Home({ BASE_URL, token }) {
 
         const uniqueEventIds = [...new Set(assignments.slice(0, 3).map((a) => a.event_id))];
         const detailsMap = {};
+        const rehearsalsMap = {};
         await Promise.all(
           uniqueEventIds.map(async (eventId) => {
             try {
-              const dRes = await fetch(`${BASE_URL}/api/worship/events/${eventId}`, {
-                headers: { Authorization: `Bearer ${token}` },
-              });
-              if (dRes.ok) {
+              const [dRes, rRes] = await Promise.all([
+                fetch(`${BASE_URL}/api/worship/events/${eventId}`, {
+                  headers: { Authorization: `Bearer ${token}` },
+                }).catch(() => null),
+                fetch(`${BASE_URL}/api/worship/rehearsals?event_id=${eventId}`).catch(() => null),
+              ]);
+              if (dRes?.ok) {
                 detailsMap[eventId] = await dRes.json();
+              }
+              if (rRes?.ok) {
+                const slots = await rRes.json();
+                rehearsalsMap[eventId] = Array.isArray(slots) ? slots : [];
               }
             } catch {
               // Ignore optional rehearsal details fetch errors
@@ -137,6 +145,7 @@ function Home({ BASE_URL, token }) {
         const enriched = assignments.map((item) => ({
           ...item,
           worshipDetails: detailsMap[item.event_id] || null,
+          rehearsalSlots: rehearsalsMap[item.event_id] || [],
         }));
 
         if (active) setMySchedule(enriched);
@@ -294,6 +303,19 @@ function Home({ BASE_URL, token }) {
                 {rehearsalNotes && (
                   <div className="home-pwa-rehearsal-notes">
                     <strong>{t('home.rehearsal_notes_label')}:</strong> {rehearsalNotes}
+                  </div>
+                )}
+
+                {Array.isArray(item.rehearsalSlots) && item.rehearsalSlots.length > 0 && (
+                  <div className="home-pwa-rehearsal-slots" data-testid={`home-rehearsal-slots-${item.event_id}`}>
+                    {item.rehearsalSlots.map((slot) => (
+                      <div key={slot.id} className="home-pwa-rehearsal-slot-pill">
+                        <strong>{t('planner.rehearsal_label')}:</strong> {slot.rehearsal_date}
+                        {slot.start_time ? ` ${slot.start_time}${slot.end_time ? `–${slot.end_time}` : ''}` : ''}
+                        {slot.location ? ` • ${slot.location}` : ''}
+                        {slot.notes ? ` (${slot.notes})` : ''}
+                      </div>
+                    ))}
                   </div>
                 )}
 
