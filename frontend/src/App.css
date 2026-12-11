@@ -6949,3 +6949,127 @@ button:hover {
   background: #fee2e2;
   color: #991b1b;
 }
+
+
+/* ===== PS-501: Event Capacity, Guest +1 Stepper & Waitlist Badges ===== */
+.ps-capacity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.ps-capacity-badge.full {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+.ps-waitlist-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  cursor: pointer;
+}
+
+.ps-guest-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--ps-surface, #F8F9FA);
+  border: 1px solid var(--ps-border, #e2e8f0);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ps-guest-stepper-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--ps-border, #cbd5e1);
+  background: #ffffff;
+  color: var(--ps-charcoal, #1A1A1A);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ps-guest-stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ps-guest-stepper-value {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--ps-charcoal, #1A1A1A);
+}
+
+.qr-pass-party {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(254, 87, 8, 0.14);
+  color: #FE5708;
+}
+
+.qr-pass-status.waitlisted {
+  background: rgba(245, 200, 66, 0.22);
+  color: #F5C842;
+}
+
+.studio-guest-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+  margin-left: 6px;
+}
+
+.studio-waitlist-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  margin-left: 6px;
+}
+
+.studio-attendance-breakdown {
+  font-size: 12px;
+  color: var(--ps-text-muted, #64748b);
+  margin-bottom: 10px;
+  font-weight: 600;
+}

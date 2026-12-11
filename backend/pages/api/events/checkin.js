@@ -26,14 +26,29 @@ export default async function handler(req, res) {
     if (!event_id) return res.status(400).json({ message: 'event_id is required' });
 
     try {
-      const { data, error } = await db
+      let { data, error } = await db
         .from('event_attendees')
         .select(`
           user_id,
           checked_in,
+          guest_count,
+          registration_status,
           user:users(id, name, username, avatar_url, phone)
         `)
         .eq('event_id', event_id);
+
+      if (error) {
+        const fallback = await db
+          .from('event_attendees')
+          .select(`
+            user_id,
+            checked_in,
+            user:users(id, name, username, avatar_url, phone)
+          `)
+          .eq('event_id', event_id);
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error) throw error;
 
@@ -42,6 +57,8 @@ export default async function handler(req, res) {
         .map((item) => ({
           ...item.user,
           checked_in: Boolean(item.checked_in),
+          guest_count: Math.max(0, Number(item.guest_count) || 0),
+          registration_status: item.registration_status || 'confirmed',
         }));
 
       res.json(attendees);
@@ -70,11 +87,38 @@ export default async function handler(req, res) {
         .eq('id', user_id)
         .single();
 
+      let guestCount = 0;
+      let registrationStatus = 'confirmed';
+      try {
+        const { data: attRow } = await db
+          .from('event_attendees')
+          .select('guest_count, registration_status')
+          .eq('event_id', event_id)
+          .eq('user_id', user_id)
+          .single();
+        if (attRow) {
+          guestCount = Math.max(0, Number(attRow.guest_count) || 0);
+          registrationStatus = attRow.registration_status || 'confirmed';
+        }
+      } catch (_) {
+        // Fallback if columns not migrated yet
+      }
+
       res.json({
         success: true,
         attendee: member
-          ? { ...member, checked_in: Boolean(checked_in) }
-          : { id: user_id, checked_in: Boolean(checked_in) },
+          ? {
+              ...member,
+              checked_in: Boolean(checked_in),
+              guest_count: guestCount,
+              registration_status: registrationStatus,
+            }
+          : {
+              id: user_id,
+              checked_in: Boolean(checked_in),
+              guest_count: guestCount,
+              registration_status: registrationStatus,
+            },
       });
     } catch (err) {
       res.status(500).json({ error: err.message });
