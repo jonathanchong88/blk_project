@@ -1,5 +1,6 @@
 const supabase = require('../../db');
 const { authenticateToken } = require('../../middleware/auth');
+const { dispatchPushToTargets } = require('../../lib/pushHelper');
 
 export default async function handler(req, res) {
     if (req.method === 'GET') {
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
             return res.status(403).json({ message: 'Forbidden: Insufficient permissions' });
         }
 
-        const { title, description, image_url, date_from, date_to, documents, status } = req.body;
+        const { title, description, image_url, date_from, date_to, documents, status, notify_subscribers = true } = req.body;
         if (!title || !date_from) {
             return res.status(400).json({ message: 'Title and Date From are required' });
         }
@@ -67,7 +68,33 @@ export default async function handler(req, res) {
             }
 
             if (error) throw error;
-            return res.status(201).json(data[0]);
+            const createdNews = data[0];
+
+            const effectiveStatus = createdNews?.status || status || 'published';
+            if (effectiveStatus !== 'draft' && notify_subscribers !== false && createdNews?.id) {
+                try {
+                    const { data: subscriptions } = await supabase
+                        .from('push_subscriptions')
+                        .select('*');
+
+                    if (subscriptions && subscriptions.length > 0) {
+                        await dispatchPushToTargets({
+                            supabase,
+                            targets: subscriptions,
+                            title: `Announcement: ${createdNews.title}`,
+                            body: createdNews.description || 'A new announcement has been published.',
+                            url: `/news/${createdNews.id}`,
+                            audience: 'all',
+                            sentBy: user.id,
+                            sentByName: user.username || `Admin #${user.id}`,
+                        });
+                    }
+                } catch (pushErr) {
+                    console.error('Failed to send news push notifications:', pushErr);
+                }
+            }
+
+            return res.status(201).json(createdNews);
         } catch (err) {
             console.error('Error creating news:', err);
             return res.status(500).json({ error: err.message });

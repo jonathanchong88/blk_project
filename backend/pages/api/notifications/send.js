@@ -1,41 +1,10 @@
 const webpush = require('web-push');
 const supabase = require('../../../db');
 const { authenticateToken } = require('../../../middleware/auth');
+const { persistBroadcastLog, normalizeTargetUrl } = require('../../../lib/pushHelper');
 
 const STUDIO_ROLES = ['admin', 'editor', 'developer'];
 const VALID_AUDIENCES = new Set(['all', 'worship', 'leaders', 'self']);
-const LOGS_SETTINGS_KEY = 'ps_push_broadcast_logs';
-
-async function persistBroadcastLog(entry) {
-  try {
-    const { error } = await supabase.from('push_broadcast_logs').insert([entry]);
-    if (!error) return;
-  } catch {
-    // fall through to site_settings fallback
-  }
-
-  try {
-    const { data: existing } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key_name', LOGS_SETTINGS_KEY)
-      .single();
-
-    const prev = Array.isArray(existing?.value) ? existing.value : [];
-    const next = [{ id: `log-${Date.now()}`, ...entry }, ...prev].slice(0, 50);
-
-    await supabase.from('site_settings').upsert(
-      {
-        key_name: LOGS_SETTINGS_KEY,
-        value: next,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'key_name' }
-    );
-  } catch (fallbackErr) {
-    console.warn('Could not persist push broadcast log:', fallbackErr?.message);
-  }
-}
 
 async function getUserRole(user) {
   if (!user) return null;
@@ -46,22 +15,6 @@ async function getUserRole(user) {
     .single();
   if (error || !data) return null;
   return data.role;
-}
-
-function normalizeTargetUrl(rawUrl) {
-  if (!rawUrl || typeof rawUrl !== 'string') return '/';
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return '/';
-  if (trimmed.startsWith('/')) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return trimmed;
-    }
-  } catch {
-    return '/';
-  }
-  return '/';
 }
 
 export default async function handler(req, res) {
@@ -175,7 +128,7 @@ export default async function handler(req, res) {
       })
     );
 
-    await persistBroadcastLog({
+    await persistBroadcastLog(supabase, {
       title: String(title).trim(),
       body: String(body).trim(),
       url: normalizeTargetUrl(url),
