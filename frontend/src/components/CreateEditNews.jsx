@@ -34,6 +34,7 @@ function CreateEditNews({ token, BASE_URL }) {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = !!id;
+  const [notifySubscribers, setNotifySubscribers] = useState(!isEdit);
 
   useEffect(() => {
     if (isEdit) {
@@ -265,6 +266,7 @@ function CreateEditNews({ token, BASE_URL }) {
           date_from: new Date(formData.date_from).toISOString(),
           date_to: hasEndDate && formData.date_to ? new Date(formData.date_to).toISOString() : null,
           documents: docsSaved,
+          notify_subscribers: notifySubscribers,
         }),
       });
 
@@ -457,6 +459,16 @@ function CreateEditNews({ token, BASE_URL }) {
             </div>
           )}
         </div>
+
+        {/* Push Notification Toggle */}
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0', fontSize: '0.92rem', fontWeight: 600 }}>
+          <input
+            type="checkbox"
+            checked={notifySubscribers}
+            onChange={(e) => setNotifySubscribers(e.target.checked)}
+          />
+          <span>{t('cms.notify_push_label')}</span>
+        </label>
 
         {/* Actions */}
         <div style={{ display: 'flex', gap: '10px' }}>

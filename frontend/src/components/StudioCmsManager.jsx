@@ -44,6 +44,7 @@ function StudioCmsManager({ token, BASE_URL }) {
   // News state
   const [newsList, setNewsList] = useState([]);
   const [newsForm, setNewsForm] = useState(EMPTY_NEWS_FORM);
+  const [notifySubscribers, setNotifySubscribers] = useState(true);
   const [newsSaving, setNewsSaving] = useState(false);
   const [newsFeedback, setNewsFeedback] = useState(null);
 
@@ -215,6 +216,7 @@ function StudioCmsManager({ token, BASE_URL }) {
           date_to: newsForm.date_to || null,
           description: newsForm.description,
           status,
+          notify_subscribers: status === 'published' ? notifySubscribers : false,
         }),
       });
       if (!res.ok) throw new Error('Save failed');
@@ -663,6 +665,15 @@ function StudioCmsManager({ token, BASE_URL }) {
                 </div>
               )}
 
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0', fontSize: '13px', fontWeight: 600 }}>
+                <input
+                  type="checkbox"
+                  checked={notifySubscribers}
+                  onChange={(e) => setNotifySubscribers(e.target.checked)}
+                />
+                <span>{t('cms.notify_push_label')}</span>
+              </label>
+
               <div className="studio-cms-actions">
                 {newsForm.id && (
                   <button
@@ -805,6 +816,15 @@ function StudioCmsManager({ token, BASE_URL }) {
                   {albumFeedback.text}
                 </div>
               )}
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0', fontSize: '13px', fontWeight: 600 }}>
+                <input
+                  type="checkbox"
+                  checked={notifySubscribers}
+                  onChange={(e) => setNotifySubscribers(e.target.checked)}
+                />
+                <span>{t('cms.notify_push_label')}</span>
+              </label>
 
               <div className="studio-cms-actions">
                 <button

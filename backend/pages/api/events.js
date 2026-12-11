@@ -1,12 +1,6 @@
 const supabase = require('../../db');
 const { authenticateToken } = require('../../middleware/auth');
-const webpush = require('web-push');
-
-webpush.setVapidDetails(
-    'mailto:demo@example.com',
-    process.env.VAPID_PUBLIC_KEY,
-    process.env.VAPID_PRIVATE_KEY
-);
+const { dispatchPushToTargets } = require('../../lib/pushHelper');
 
 function computeEventMetrics(event, user) {
     let likesCount = 0;
@@ -98,7 +92,7 @@ export default async function handler(req, res) {
             return res.status(500).json({ error: err.message });
         }
 
-        const { title, date, end_date, description, location, image_url, max_capacity } = req.body;
+        const { title, date, end_date, description, location, image_url, max_capacity, notify_subscribers = true } = req.body;
         if (!title || !date) {
             return res.status(400).json({ message: 'Title and Date are required' });
         }
@@ -136,28 +130,27 @@ export default async function handler(req, res) {
             if (error) throw error;
             const newEvent = data[0];
 
-            try {
-                const { data: subscriptions } = await supabase
-                    .from('push_subscriptions')
-                    .select('*');
+            if (notify_subscribers !== false) {
+                try {
+                    const { data: subscriptions } = await supabase
+                        .from('push_subscriptions')
+                        .select('*');
 
-                if (subscriptions && subscriptions.length > 0) {
-                    const payload = JSON.stringify({
-                        title: `New Event: ${newEvent.title}`,
-                        body: newEvent.description || 'A new event was just created.',
-                        url: `${process.env.VITE_FRONTEND_URL || 'http://localhost:3000'}/events/${newEvent.id}`
-                    });
-
-                    await Promise.all(subscriptions.map(sub =>
-                        webpush.sendNotification(sub.subscription, payload).catch(err => {
-                            if (err.statusCode === 410) {
-                                supabase.from('push_subscriptions').delete().eq('id', sub.id).then();
-                            }
-                        })
-                    ));
+                    if (subscriptions && subscriptions.length > 0) {
+                        await dispatchPushToTargets({
+                            supabase,
+                            targets: subscriptions,
+                            title: `New Event: ${newEvent.title}`,
+                            body: newEvent.description || 'A new event was just created.',
+                            url: `/events/${newEvent.id}`,
+                            audience: 'all',
+                            sentBy: user.id,
+                            sentByName: user.username || `Admin #${user.id}`,
+                        });
+                    }
+                } catch (pushErr) {
+                    console.error("Failed to send push notifications", pushErr);
                 }
-            } catch (pushErr) {
-                console.error("Failed to send push notifications", pushErr);
             }
 
             res.status(201).json(newEvent);

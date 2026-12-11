@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 function CreateEvent({ token, BASE_URL }) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     title: '',
     date: '',
@@ -14,6 +16,7 @@ function CreateEvent({ token, BASE_URL }) {
   const [imageType, setImageType] = useState('url');
   const [uploading, setUploading] = useState(false);
   const [hasEndDate, setHasEndDate] = useState(false);
+  const [notifySubscribers, setNotifySubscribers] = useState(true);
   const [storageImages, setStorageImages] = useState([]);
   const [loadingImages, setLoadingImages] = useState(false);
   const navigate = useNavigate();
@@ -90,7 +93,8 @@ function CreateEvent({ token, BASE_URL }) {
         ...formData,
         date: new Date(formData.date).toISOString(),
         end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
-        max_capacity: formData.max_capacity ? parseInt(formData.max_capacity, 10) : null
+        max_capacity: formData.max_capacity ? parseInt(formData.max_capacity, 10) : null,
+        notify_subscribers: notifySubscribers
       };
 
       const response = await fetch(`${BASE_URL}/api/events`, {
@@ -178,6 +182,15 @@ function CreateEvent({ token, BASE_URL }) {
         )}
 
         <textarea placeholder="Description" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0', fontSize: '0.92rem', fontWeight: 600 }}>
+          <input
+            type="checkbox"
+            checked={notifySubscribers}
+            onChange={(e) => setNotifySubscribers(e.target.checked)}
+          />
+          <span>{t('cms.notify_push_label')}</span>
+        </label>
         
         <div style={{ display: 'flex', gap: '10px' }}>
           <button type="button" onClick={() => navigate('/events')} style={{ backgroundColor: '#6c757d' }}>Cancel</button>
