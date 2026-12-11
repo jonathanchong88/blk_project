@@ -1,12 +1,16 @@
 // frontend/src/components/WorshipSchedule.jsx
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { findBlackoutConflict } from '../utils/worshipBlackout';
 
 function WorshipSchedule({ token, BASE_URL }) {
+  const { t } = useTranslation();
   const [events, setEvents] = useState([]);
   const [schedule, setSchedule] = useState([]);
   const [roles, setRoles] = useState([]);
   const [team, setTeam] = useState([]);
+  const [blackouts, setBlackouts] = useState([]);
   const [loading, setLoading] = useState(true);
   
   // State for the "Add Assignment" modal
@@ -23,12 +27,18 @@ function WorshipSchedule({ token, BASE_URL }) {
 
   const fetchData = async () => {
     try {
-      const [eventsRes, scheduleRes, rolesRes, teamRes] = await Promise.all([
+      const [eventsRes, scheduleRes, rolesRes, teamRes, blackoutRes] = await Promise.all([
         fetch(`${BASE_URL}/api/events`),
         fetch(`${BASE_URL}/api/worship/schedule`),
         fetch(`${BASE_URL}/api/worship/roles`),
-        fetch(`${BASE_URL}/api/worship/team`)
+        fetch(`${BASE_URL}/api/worship/team`),
+        fetch(`${BASE_URL}/api/worship/blackout`).catch(() => null)
       ]);
+
+      if (blackoutRes?.ok) {
+        const boData = await blackoutRes.json();
+        setBlackouts(Array.isArray(boData) ? boData : []);
+      }
 
       if (eventsRes.ok && scheduleRes.ok && rolesRes.ok && teamRes.ok) {
         const eventsData = await eventsRes.json();
@@ -325,13 +335,31 @@ function WorshipSchedule({ token, BASE_URL }) {
                 <option value="">Select Member...</option>
                 {getFilteredMembers().map(m => {
                   const isAssigned = schedule.some(s => s.event_id === selectedEvent.id && s.member.id === m.id);
+                  const conflict = findBlackoutConflict(blackouts, m, selectedEvent.date);
                   return (
                     <option key={m.id} value={m.id} disabled={isAssigned}>
-                      {m.name} {isAssigned ? '(Already Assigned)' : ''}
+                      {m.name}
+                      {conflict ? ` (${t('planner.blackout_conflict')})` : ''}
+                      {isAssigned ? ' (Already Assigned)' : ''}
                     </option>
                   );
                 })}
               </select>
+
+              {(() => {
+                const chosen = team.find((m) => String(m.id) === String(newAssignment.member_id));
+                const conflict = findBlackoutConflict(blackouts, chosen, selectedEvent.date);
+                if (!conflict) return null;
+                return (
+                  <div style={{ marginTop: '-16px', marginBottom: '16px' }}>
+                    <span className="ps-blackout-warning-badge" data-testid="schedule-blackout-warning">
+                      ⚠ {t('planner.blackout_conflict')}: {conflict.start_date}
+                      {conflict.end_date && conflict.end_date !== conflict.start_date ? ` – ${conflict.end_date}` : ''}
+                      {conflict.reason ? ` (${conflict.reason})` : ''}
+                    </span>
+                  </div>
+                );
+              })()}
 
               <div style={{ display: 'flex', gap: '12px', marginTop: '10px' }}>
                 <button type="button" onClick={() => setSelectedEvent(null)} style={{ backgroundColor: '#f1f3f5', color: '#495057', border: 'none', flex: 1, padding: '12px', borderRadius: '6px', cursor: 'pointer', fontWeight: '500' }}>Done</button>

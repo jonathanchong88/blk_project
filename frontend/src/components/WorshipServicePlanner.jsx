@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { findBlackoutConflict } from '../utils/worshipBlackout';
 
 function WorshipServicePlanner({ token, BASE_URL }) {
   const { id } = useParams();
@@ -24,6 +25,16 @@ function WorshipServicePlanner({ token, BASE_URL }) {
   });
   const [setlist, setSetlist] = useState([]);
   const [team, setTeam] = useState([]);
+  const [blackouts, setBlackouts] = useState([]);
+  const [rehearsalSlots, setRehearsalSlots] = useState([]);
+  const [newSlot, setNewSlot] = useState({
+    rehearsal_date: '',
+    start_time: '',
+    end_time: '',
+    location: '',
+    notes: '',
+  });
+  const [slotSaving, setSlotSaving] = useState(false);
 
   // Selection Pools
   const [allSongs, setAllSongs] = useState([]);
@@ -45,7 +56,7 @@ function WorshipServicePlanner({ token, BASE_URL }) {
   const fetchData = async () => {
     try {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const [eventRes, detailsRes, setlistRes, scheduleRes, songsRes, teamPoolRes, rolesRes] =
+      const [eventRes, detailsRes, setlistRes, scheduleRes, songsRes, teamPoolRes, rolesRes, blackoutRes, rehearsalsRes] =
         await Promise.all([
           fetch(`${BASE_URL}/api/events/${id}`, { headers }),
           fetch(`${BASE_URL}/api/worship/events/${id}`, { headers }),
@@ -54,6 +65,8 @@ function WorshipServicePlanner({ token, BASE_URL }) {
           fetch(`${BASE_URL}/api/songs`),
           fetch(`${BASE_URL}/api/worship/team`),
           fetch(`${BASE_URL}/api/worship/roles`),
+          fetch(`${BASE_URL}/api/worship/blackout`).catch(() => null),
+          fetch(`${BASE_URL}/api/worship/rehearsals?event_id=${id}`).catch(() => null),
         ]);
 
       if (eventRes.ok) setEvent(await eventRes.json());
@@ -79,6 +92,14 @@ function WorshipServicePlanner({ token, BASE_URL }) {
       if (songsRes.ok) setAllSongs(await songsRes.json());
       if (teamPoolRes.ok) setTeamPool(await teamPoolRes.json());
       if (rolesRes.ok) setRoles(await rolesRes.json());
+      if (blackoutRes?.ok) {
+        const boData = await blackoutRes.json();
+        setBlackouts(Array.isArray(boData) ? boData : []);
+      }
+      if (rehearsalsRes?.ok) {
+        const rehData = await rehearsalsRes.json();
+        setRehearsalSlots(Array.isArray(rehData) ? rehData : []);
+      }
     } catch (error) {
       console.error('Error loading planner data', error);
     } finally {
@@ -286,6 +307,45 @@ function WorshipServicePlanner({ token, BASE_URL }) {
     }
   };
 
+  const addRehearsalSlot = async (e) => {
+    e.preventDefault();
+    if (!newSlot.rehearsal_date) return;
+    setSlotSaving(true);
+    try {
+      const res = await fetch(`${BASE_URL}/api/worship/rehearsals`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ event_id: id, ...newSlot }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        setRehearsalSlots((prev) => [...prev, created]);
+        setNewSlot({ rehearsal_date: '', start_time: '', end_time: '', location: '', notes: '' });
+      }
+    } catch (err) {
+      console.error('Error adding rehearsal slot:', err);
+    } finally {
+      setSlotSaving(false);
+    }
+  };
+
+  const deleteRehearsalSlot = async (slotId) => {
+    try {
+      const res = await fetch(`${BASE_URL}/api/worship/rehearsals?id=${encodeURIComponent(slotId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setRehearsalSlots((prev) => prev.filter((s) => String(s.id) !== String(slotId)));
+      }
+    } catch (err) {
+      console.error('Error deleting rehearsal slot:', err);
+    }
+  };
+
   if (loading) return <div className="studio-planner-loading">{t('planner.loading')}</div>;
   if (!event) return <div className="studio-planner-loading">{t('planner.event_not_found')}</div>;
 
@@ -420,6 +480,7 @@ function WorshipServicePlanner({ token, BASE_URL }) {
                 const isLeader =
                   details.worship_leader_id &&
                   String(details.worship_leader_id) === String(tItem.member?.id);
+                const rosterConflict = findBlackoutConflict(blackouts, tItem.member, event.date);
 
                 return (
                   <li key={tItem.id} className="studio-planner-roster-row">
@@ -428,7 +489,14 @@ function WorshipServicePlanner({ token, BASE_URL }) {
                         {tItem.role?.name}
                         {isLeader ? ` • ${t('planner.leader_tag')}` : ''}
                       </span>
-                      <span className="studio-planner-member-name">{tItem.member?.name}</span>
+                      <span className="studio-planner-member-name">
+                        {tItem.member?.name}
+                        {rosterConflict && (
+                          <span className="ps-blackout-warning-badge" style={{ marginLeft: '6px' }}>
+                            ⚠ {t('planner.blackout_conflict')}
+                          </span>
+                        )}
+                      </span>
                     </div>
 
                     <div className="studio-planner-roster-right">
@@ -575,6 +643,87 @@ function WorshipServicePlanner({ token, BASE_URL }) {
               aria-label={t('planner.rehearsal_notes_title')}
             />
           </section>
+
+          <section className="studio-planner-card" aria-label={t('planner.rehearsal_slots_title')}>
+            <div className="studio-planner-card-head">
+              <h3>{t('planner.rehearsal_slots_title')}</h3>
+            </div>
+
+            {rehearsalSlots.length === 0 ? (
+              <p className="studio-planner-empty">{t('planner.rehearsal_slot_empty')}</p>
+            ) : (
+              <div className="ps-rehearsal-slots-list">
+                {rehearsalSlots.map((slot) => (
+                  <div key={slot.id} className="ps-rehearsal-slot-row" data-testid={`rehearsal-slot-${slot.id}`}>
+                    <div>
+                      <strong>
+                        {slot.rehearsal_date}
+                        {slot.start_time ? ` • ${slot.start_time}${slot.end_time ? `–${slot.end_time}` : ''}` : ''}
+                      </strong>
+                      {slot.location && <div style={{ fontSize: '12px', color: '#475569' }}>{slot.location}</div>}
+                      {slot.notes && <div style={{ fontSize: '12px', color: '#64748b' }}>{slot.notes}</div>}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Remove rehearsal ${slot.rehearsal_date}`}
+                      className="studio-planner-remove-btn"
+                      onClick={() => deleteRehearsalSlot(slot.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form className="ps-rehearsal-slot-form" onSubmit={addRehearsalSlot}>
+              <input
+                type="date"
+                aria-label={t('planner.rehearsal_date_label')}
+                className="ps-blackout-input"
+                value={newSlot.rehearsal_date}
+                onChange={(e) => setNewSlot((p) => ({ ...p, rehearsal_date: e.target.value }))}
+                required
+              />
+              <input
+                type="time"
+                aria-label={t('planner.rehearsal_start_label')}
+                className="ps-blackout-input"
+                value={newSlot.start_time}
+                onChange={(e) => setNewSlot((p) => ({ ...p, start_time: e.target.value }))}
+              />
+              <input
+                type="time"
+                aria-label={t('planner.rehearsal_end_label')}
+                className="ps-blackout-input"
+                value={newSlot.end_time}
+                onChange={(e) => setNewSlot((p) => ({ ...p, end_time: e.target.value }))}
+              />
+              <input
+                type="text"
+                aria-label={t('planner.rehearsal_location_label')}
+                placeholder={t('planner.rehearsal_location_placeholder')}
+                className="ps-blackout-input"
+                value={newSlot.location}
+                onChange={(e) => setNewSlot((p) => ({ ...p, location: e.target.value }))}
+              />
+              <input
+                type="text"
+                aria-label={t('planner.rehearsal_slot_notes_placeholder')}
+                placeholder={t('planner.rehearsal_slot_notes_placeholder')}
+                className="ps-blackout-input"
+                value={newSlot.notes}
+                onChange={(e) => setNewSlot((p) => ({ ...p, notes: e.target.value }))}
+              />
+              <button
+                type="submit"
+                className="studio-planner-btn-primary"
+                disabled={slotSaving}
+              >
+                + {t('planner.rehearsal_slot_add')}
+              </button>
+            </form>
+          </section>
         </div>
       </div>
 
@@ -649,16 +798,37 @@ function WorshipServicePlanner({ token, BASE_URL }) {
                   required
                 >
                   <option value="">{t('planner.select_member')}</option>
-                  {teamPool.map((m) => (
-                    <option
-                      key={m.id}
-                      value={m.id}
-                      disabled={team.some((tItem) => String(tItem.member?.id) === String(m.id))}
-                    >
-                      {m.name}
-                    </option>
-                  ))}
+                  {teamPool.map((m) => {
+                    const conflict = findBlackoutConflict(blackouts, m, event.date);
+                    return (
+                      <option
+                        key={m.id}
+                        value={m.id}
+                        disabled={team.some((tItem) => String(tItem.member?.id) === String(m.id))}
+                      >
+                        {m.name}
+                        {conflict ? ` (${t('planner.blackout_conflict')})` : ''}
+                      </option>
+                    );
+                  })}
                 </select>
+                {(() => {
+                  const chosen = teamPool.find((m) => String(m.id) === String(newAssignment.member_id));
+                  const conflict = findBlackoutConflict(blackouts, chosen, event.date);
+                  if (!conflict) return null;
+                  return (
+                    <div style={{ marginTop: '8px' }}>
+                      <span className="ps-blackout-warning-badge" data-testid="planner-blackout-warning">
+                        ⚠ {t('planner.blackout_conflict')}:{' '}
+                        {t('planner.blackout_conflict_detail', {
+                          start: conflict.start_date,
+                          end: conflict.end_date || conflict.start_date,
+                        })}
+                        {conflict.reason ? ` (${conflict.reason})` : ''}
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button

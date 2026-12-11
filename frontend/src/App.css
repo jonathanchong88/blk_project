@@ -7073,3 +7073,93 @@ button:hover {
   margin-bottom: 10px;
   font-weight: 600;
 }
+
+
+/* ===== PS-503: Worship Blackout Dates & Multi-Slot Rehearsal Scheduler ===== */
+.ps-blackout-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ps-blackout-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ps-border, #e2e8f0);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.ps-blackout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-blackout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ps-surface, #F8F9FA);
+  border: 1px solid var(--ps-border, #e2e8f0);
+  font-size: 13px;
+}
+
+.ps-blackout-warning-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.ps-rehearsal-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ps-rehearsal-slot-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ps-surface, #F8F9FA);
+  border: 1px solid var(--ps-border, #e2e8f0);
+  font-size: 13px;
+}
+
+.ps-rehearsal-slot-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.home-pwa-rehearsal-slots {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-pwa-rehearsal-slot-pill {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}

@@ -37,6 +37,10 @@ function Profile({ token, BASE_URL }) {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [blackouts, setBlackouts] = useState([]);
+  const [blackoutForm, setBlackoutForm] = useState({ start_date: '', end_date: '', reason: '' });
+  const [blackoutSaving, setBlackoutSaving] = useState(false);
+  const [blackoutError, setBlackoutError] = useState('');
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -70,13 +74,19 @@ function Profile({ token, BASE_URL }) {
       setLoading(true);
       try {
         const headers = { Authorization: `Bearer ${token}` };
-        const [profileRes, scheduleRes, eventsRes] = await Promise.all([
+        const [profileRes, scheduleRes, eventsRes, blackoutRes] = await Promise.all([
           fetch(`${BASE_URL}/api/profile?include=activity`, { headers }),
           fetch(`${BASE_URL}/api/worship/schedule`).catch(() => null),
           fetch(`${BASE_URL}/api/events`).catch(() => null),
+          fetch(`${BASE_URL}/api/worship/blackout?mine=1`, { headers }).catch(() => null),
         ]);
 
         if (!active) return;
+
+        if (blackoutRes?.ok) {
+          const boData = await blackoutRes.json();
+          setBlackouts(Array.isArray(boData) ? boData : []);
+        }
 
         if (profileRes.ok) {
           const data = await profileRes.json();
@@ -200,6 +210,58 @@ function Profile({ token, BASE_URL }) {
       setRsvpError(t('home.rsvp_error'));
     } finally {
       setRsvpSavingId(null);
+    }
+  };
+
+  const handleAddBlackout = async (e) => {
+    e.preventDefault();
+    if (!blackoutForm.start_date) return;
+    const endDate = blackoutForm.end_date || blackoutForm.start_date;
+    if (endDate < blackoutForm.start_date) {
+      setBlackoutError('End date cannot be earlier than start date.');
+      return;
+    }
+
+    setBlackoutSaving(true);
+    setBlackoutError('');
+    try {
+      const res = await fetch(`${BASE_URL}/api/worship/blackout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          start_date: blackoutForm.start_date,
+          end_date: endDate,
+          reason: blackoutForm.reason,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to add blackout date');
+      }
+      const created = await res.json();
+      setBlackouts((prev) => [...prev, created]);
+      setBlackoutForm({ start_date: '', end_date: '', reason: '' });
+    } catch (err) {
+      setBlackoutError(err.message || 'Failed to add blackout date');
+    } finally {
+      setBlackoutSaving(false);
+    }
+  };
+
+  const handleDeleteBlackout = async (id) => {
+    try {
+      const res = await fetch(`${BASE_URL}/api/worship/blackout?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setBlackouts((prev) => prev.filter((item) => String(item.id) !== String(id)));
+      }
+    } catch (err) {
+      console.error('Error removing blackout:', err);
     }
   };
 
@@ -413,6 +475,73 @@ function Profile({ token, BASE_URL }) {
                     {ev.checked_in ? t('profile.checked_in_badge') : t('profile.attended_badge')}
                   </span>
                 </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Worship Blackout Dates */}
+      <section className="ps-profile-card" aria-label={t('profile.blackout_title')}>
+        <h2 className="ps-profile-section-title">
+          <CalendarCheck size={18} aria-hidden="true" />
+          <span>{t('profile.blackout_title')}</span>
+        </h2>
+        <p className="ps-profile-hint" style={{ marginTop: 0, marginBottom: '12px' }}>
+          {t('profile.blackout_desc')}
+        </p>
+
+        <form className="ps-blackout-form" onSubmit={handleAddBlackout}>
+          <input
+            type="date"
+            aria-label={t('profile.blackout_start')}
+            className="ps-blackout-input"
+            value={blackoutForm.start_date}
+            onChange={(e) => setBlackoutForm((p) => ({ ...p, start_date: e.target.value }))}
+            required
+          />
+          <input
+            type="date"
+            aria-label={t('profile.blackout_end')}
+            className="ps-blackout-input"
+            value={blackoutForm.end_date}
+            onChange={(e) => setBlackoutForm((p) => ({ ...p, end_date: e.target.value }))}
+          />
+          <input
+            type="text"
+            aria-label={t('profile.blackout_reason')}
+            placeholder={t('profile.blackout_reason_placeholder')}
+            className="ps-blackout-input"
+            value={blackoutForm.reason}
+            onChange={(e) => setBlackoutForm((p) => ({ ...p, reason: e.target.value }))}
+          />
+          <button type="submit" className="ps-profile-primary-btn" disabled={blackoutSaving}>
+            {t('profile.blackout_add')}
+          </button>
+        </form>
+
+        {blackoutError && <p className="ps-profile-hint warn">{blackoutError}</p>}
+
+        {blackouts.length === 0 ? (
+          <p className="ps-profile-hint">{t('profile.blackout_empty')}</p>
+        ) : (
+          <div className="ps-blackout-list">
+            {blackouts.map((bo) => (
+              <div key={bo.id} className="ps-blackout-item" data-testid={`blackout-item-${bo.id}`}>
+                <div>
+                  <strong>
+                    {bo.start_date}
+                    {bo.end_date && bo.end_date !== bo.start_date ? ` – ${bo.end_date}` : ''}
+                  </strong>
+                  {bo.reason && <div style={{ color: '#64748b', fontSize: '12px' }}>{bo.reason}</div>}
+                </div>
+                <button
+                  type="button"
+                  className="ps-profile-outline-btn"
+                  onClick={() => handleDeleteBlackout(bo.id)}
+                >
+                  {t('profile.blackout_remove')}
+                </button>
               </div>
             ))}
           </div>
