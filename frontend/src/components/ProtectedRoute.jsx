@@ -12,13 +12,20 @@ function ProtectedRoute({
   isApproved = true,
   profileLoading = false,
   unauthorizedRedirect = '/',
+  unauthenticatedRedirect = null,
 }) {
   const location = useLocation();
   const { t } = useTranslation();
 
   if (!token) {
     if (allowedRoles) {
-      return <Navigate to={unauthorizedRedirect} replace />;
+      return (
+        <Navigate
+          to={unauthenticatedRedirect || unauthorizedRedirect}
+          state={{ from: location }}
+          replace
+        />
+      );
     }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }

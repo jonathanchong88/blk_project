@@ -5,6 +5,9 @@ import { apiFetch, configureApiClient } from './utils/apiClient';
 import './App.css';
 import Auth from './components/Auth';
 import AuthLayout from './components/AuthLayout';
+import StudioAuthLayout from './components/StudioAuthLayout';
+import StudioAuth from './components/StudioAuth';
+import StudioForgotPassword from './components/StudioForgotPassword';
 import Home from './components/Home';
 import ClientShell from './components/ClientShell';
 import StudioShell from './components/StudioShell';
@@ -51,6 +54,13 @@ function App() {
   const [isApproved, setIsApproved] = useState(true);
   const [profileLoading, setProfileLoading] = useState(Boolean(localStorage.getItem('token')));
   const navigate = useNavigate();
+
+  const handleSetToken = (nextToken) => {
+    if (nextToken) {
+      setProfileLoading(true);
+    }
+    setToken(nextToken);
+  };
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -117,6 +127,19 @@ function App() {
 
   return (
     <Routes>
+      {/* Standalone Admin Studio Auth Routes (/studio/login, /studio/signup, /studio/forgot-password) */}
+      <Route element={<StudioAuthLayout />}>
+        <Route
+          path="/studio/login"
+          element={<StudioAuth setToken={handleSetToken} BASE_URL={BASE_URL} initialMode="login" />}
+        />
+        <Route
+          path="/studio/signup"
+          element={<StudioAuth setToken={handleSetToken} BASE_URL={BASE_URL} initialMode="signup" />}
+        />
+        <Route path="/studio/forgot-password" element={<StudioForgotPassword />} />
+      </Route>
+
       {/* Church Admin Studio (/studio/*) */}
       <Route
         path="/studio"
@@ -127,6 +150,7 @@ function App() {
             userRole={userRole}
             isApproved={isApproved}
             profileLoading={profileLoading}
+            unauthenticatedRedirect="/studio/login"
             unauthorizedRedirect="/"
           >
             <StudioShell
@@ -252,11 +276,11 @@ function App() {
       <Route element={<AuthLayout />}>
         <Route
           path="/login"
-          element={<Auth setToken={setToken} BASE_URL={BASE_URL} initialMode="login" />}
+          element={<Auth setToken={handleSetToken} BASE_URL={BASE_URL} initialMode="login" />}
         />
         <Route
           path="/signup"
-          element={<Auth setToken={setToken} BASE_URL={BASE_URL} initialMode="signup" />}
+          element={<Auth setToken={handleSetToken} BASE_URL={BASE_URL} initialMode="signup" />}
         />
         <Route path="/forgot-password" element={<ForgotPassword BASE_URL={BASE_URL} />} />
         <Route path="/reset-password" element={<ResetPassword BASE_URL={BASE_URL} />} />

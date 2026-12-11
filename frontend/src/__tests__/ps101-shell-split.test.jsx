@@ -306,7 +306,7 @@ describe('PS-101: Two-Mode Shell Split', () => {
       expect(screen.getByTestId('location-path')).toHaveTextContent(targetPath);
     });
 
-    it('redirects unauthenticated /studio/overview directly to Client Home /', () => {
+    it('redirects unauthenticated /studio/overview directly to /studio/login', () => {
       render(
         <MemoryRouter initialEntries={['/studio/overview']}>
           <App />
@@ -314,8 +314,8 @@ describe('PS-101: Two-Mode Shell Split', () => {
         </MemoryRouter>
       );
 
-      expect(screen.getByTestId('page-home')).toBeInTheDocument();
-      expect(screen.getByTestId('location-path')).toHaveTextContent('/');
+      expect(screen.getByTestId('studio-auth-layout')).toBeInTheDocument();
+      expect(screen.getByTestId('location-path')).toHaveTextContent('/studio/login');
     });
 
     it('allows authenticated admin into /studio/overview after /api/profile resolves', async () => {
