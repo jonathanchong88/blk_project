@@ -480,8 +480,18 @@ function StudioQrScanner({ token, BASE_URL }) {
     setManualInput('');
   };
 
-  const checkedInCount = attendees.filter((a) => a.checked_in).length;
-  const totalCount = attendees.length;
+  const confirmedAttendees = attendees.filter((a) => a.registration_status !== 'waitlisted');
+  const checkedInCount = confirmedAttendees
+    .filter((a) => a.checked_in)
+    .reduce((sum, a) => sum + 1 + Math.max(0, Number(a.guest_count) || 0), 0);
+  const totalCount = confirmedAttendees.reduce(
+    (sum, a) => sum + 1 + Math.max(0, Number(a.guest_count) || 0),
+    0
+  );
+  const totalGuests = confirmedAttendees.reduce(
+    (sum, a) => sum + Math.max(0, Number(a.guest_count) || 0),
+    0
+  );
   const attendancePct = totalCount > 0 ? Math.round((checkedInCount / totalCount) * 100) : 0;
 
   const trimmedQuery = manualInput.trim();
@@ -782,6 +792,11 @@ function StudioQrScanner({ token, BASE_URL }) {
               style={{ width: `${attendancePct}%` }}
             />
           </div>
+          {totalGuests > 0 && (
+            <div className="studio-attendance-breakdown" data-testid="attendance-guests-breakdown">
+              {t('scanner.headcount_breakdown', { guests: totalGuests })}
+            </div>
+          )}
 
           <h3 style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 700 }}>
             {t('scanner.recent_checkins')}
@@ -864,7 +879,19 @@ function StudioQrScanner({ token, BASE_URL }) {
               return (
                 <div key={member.id} className="studio-roster-row">
                   <div className="studio-roster-member">
-                    <strong>{displayName}</strong>
+                    <strong>
+                      {displayName}
+                      {(member.guest_count || 0) > 0 && (
+                        <span className="studio-guest-pill">
+                          {t('scanner.guest_badge', { count: member.guest_count })}
+                        </span>
+                      )}
+                      {member.registration_status === 'waitlisted' && (
+                        <span className="studio-waitlist-pill">
+                          {t('scanner.waitlisted_badge')}
+                        </span>
+                      )}
+                    </strong>
                     <span className="studio-roster-sub">
                       {member.username ? `@${member.username}` : ''}
                       {member.phone ? ` • ${member.phone}` : ''}

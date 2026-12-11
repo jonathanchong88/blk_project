@@ -13,6 +13,8 @@ function QrCheckInPassModal({
   memberName,
   memberRole,
   checkedIn = false,
+  guestCount = 0,
+  registrationStatus = 'confirmed',
 }) {
   const { t } = useTranslation();
 
@@ -56,6 +58,8 @@ function QrCheckInPassModal({
           memberName={memberName}
           memberRole={memberRole}
           checkedIn={checkedIn}
+          guestCount={guestCount}
+          registrationStatus={registrationStatus}
         />
       </div>
     </div>

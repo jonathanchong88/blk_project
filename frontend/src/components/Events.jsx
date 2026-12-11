@@ -13,6 +13,7 @@ function Events({ token, BASE_URL }) {
   const [userLikes, setUserLikes] = useState(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [rsvpBusyId, setRsvpBusyId] = useState(null);
+  const [guestCounts, setGuestCounts] = useState({});
   const [modalEvent, setModalEvent] = useState(null);
   const navigate = useNavigate();
 
@@ -69,6 +70,17 @@ function Events({ token, BASE_URL }) {
     }
   };
 
+  const getGuestCount = (eventId) => guestCounts[eventId] ?? 0;
+
+  const updateGuestCount = (e, eventId, delta) => {
+    e.stopPropagation();
+    setGuestCounts((prev) => {
+      const current = prev[eventId] ?? 0;
+      const next = Math.min(5, Math.max(0, current + delta));
+      return { ...prev, [eventId]: next };
+    });
+  };
+
   const handleRsvpToggle = async (e, event) => {
     e.stopPropagation();
     if (!token) {
@@ -78,53 +90,78 @@ function Events({ token, BASE_URL }) {
     }
 
     const wasAttending = Boolean(event.is_attending);
+    const requestedGuests = wasAttending ? 0 : getGuestCount(event.id);
     setRsvpBusyId(event.id);
 
-    setAllEvents((prev) =>
-      prev.map((ev) =>
-        ev.id === event.id
-          ? {
-              ...ev,
-              is_attending: !wasAttending,
-              attendees_count: Math.max(0, (ev.attendees_count || 0) + (wasAttending ? -1 : 1)),
-            }
-          : ev
-      )
-    );
-
     try {
+      const rsvpBody = requestedGuests > 0
+        ? { event_id: event.id, guest_count: requestedGuests }
+        : { event_id: event.id };
+
       const res = await fetch(`${BASE_URL}/api/attendees`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ event_id: event.id }),
+        body: JSON.stringify(rsvpBody),
       });
 
       if (!res.ok) {
         throw new Error('Failed to update RSVP');
       }
 
+      const result = await res.json().catch(() => ({}));
+      const nextStatus = result.registration_status || 'confirmed';
+      const confirmedGuests = result.guest_count ?? requestedGuests;
+      const wasWaitlisted = event.registration_status === 'waitlisted';
+
+      setAllEvents((prev) =>
+        prev.map((ev) => {
+          if (ev.id !== event.id) return ev;
+          const prevHeadcount = ev.registered_headcount ?? ev.attendees_count ?? 0;
+          let headcountDelta = 0;
+          let countDelta = 0;
+
+          if (!wasAttending) {
+            if (nextStatus !== 'waitlisted') {
+              headcountDelta = 1 + confirmedGuests;
+              countDelta = 1;
+            }
+          } else if (!wasWaitlisted) {
+            headcountDelta = -(1 + (ev.guest_count || 0));
+            countDelta = -1;
+          }
+
+          const nextHeadcount = Math.max(0, prevHeadcount + headcountDelta);
+          const nextRemaining =
+            ev.max_capacity != null ? Math.max(0, ev.max_capacity - nextHeadcount) : null;
+
+          return {
+            ...ev,
+            is_attending: !wasAttending,
+            attendees_count: Math.max(0, (ev.attendees_count || 0) + countDelta),
+            registered_headcount: nextHeadcount,
+            remaining_seats: nextRemaining,
+            is_full: ev.max_capacity != null ? nextRemaining <= 0 : false,
+            guest_count: !wasAttending ? confirmedGuests : 0,
+            registration_status: !wasAttending ? nextStatus : null,
+          };
+        })
+      );
+
       if (!wasAttending) {
-        setModalEvent({ ...event, is_attending: true });
+        setModalEvent({
+          ...event,
+          is_attending: true,
+          guest_count: confirmedGuests,
+          registration_status: nextStatus,
+        });
       } else if (modalEvent && modalEvent.id === event.id) {
         setModalEvent(null);
       }
     } catch (error) {
       console.error('Error toggling RSVP:', error);
-      // Revert optimistic update
-      setAllEvents((prev) =>
-        prev.map((ev) =>
-          ev.id === event.id
-            ? {
-                ...ev,
-                is_attending: wasAttending,
-                attendees_count: Math.max(0, (ev.attendees_count || 0) + (wasAttending ? 1 : -1)),
-              }
-            : ev
-        )
-      );
     } finally {
       setRsvpBusyId(null);
     }
@@ -260,6 +297,8 @@ function Events({ token, BASE_URL }) {
           memberName={profile.full_name || profile.name || profile.username}
           memberRole={profile.role}
           checkedIn={Boolean(featuredPassEvent.checked_in)}
+          guestCount={featuredPassEvent.guest_count || 0}
+          registrationStatus={featuredPassEvent.registration_status || 'confirmed'}
         />
       )}
 
@@ -279,6 +318,15 @@ function Events({ token, BASE_URL }) {
             day: 'numeric',
           })} • ${eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
           const isPast = eventDate < todayStart;
+          const hasCapacity = event.max_capacity != null && Number(event.max_capacity) > 0;
+          const remainingSeats = hasCapacity
+            ? event.remaining_seats != null
+              ? event.remaining_seats
+              : Math.max(0, Number(event.max_capacity) - (event.registered_headcount ?? event.attendees_count ?? 0))
+            : null;
+          const isFull = hasCapacity ? Boolean(event.is_full ?? remainingSeats <= 0) : false;
+          const selectedGuests = getGuestCount(event.id);
+          const isWaitlisted = event.registration_status === 'waitlisted';
 
           return (
             <article
@@ -292,11 +340,12 @@ function Events({ token, BASE_URL }) {
                   (event.is_attending ? (
                     <button
                       type="button"
-                      className="ps-going-badge"
+                      className={isWaitlisted ? 'ps-waitlist-badge' : 'ps-going-badge'}
                       disabled={rsvpBusyId === event.id}
                       onClick={(e) => handleRsvpToggle(e, event)}
                     >
-                      {t('events.going')}
+                      {isWaitlisted ? t('events.waitlisted') : t('events.going')}
+                      {(event.guest_count || 0) > 0 ? ` (+${event.guest_count})` : ''}
                     </button>
                   ) : (
                     <button
@@ -305,7 +354,7 @@ function Events({ token, BASE_URL }) {
                       disabled={rsvpBusyId === event.id}
                       onClick={(e) => handleRsvpToggle(e, event)}
                     >
-                      {t('events.rsvp_cta')}
+                      {isFull ? t('events.join_waitlist') : t('events.rsvp_cta')}
                     </button>
                   ))}
               </div>
@@ -313,8 +362,50 @@ function Events({ token, BASE_URL }) {
               <h3 className="ps-event-card-title">{event.title}</h3>
               <p className="ps-event-card-meta">
                 {event.location || 'LCMS Balakong'} •{' '}
-                {t('events.attending_count', { count: event.attendees_count || 0 })}
+                {t('events.attending_count', { count: event.registered_headcount ?? event.attendees_count ?? 0 })}
               </p>
+
+              {!isPast && (hasCapacity || !event.is_attending) && (
+                <div
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {hasCapacity && (
+                    <span
+                      className={`ps-capacity-badge ${isFull ? 'full' : ''}`}
+                      data-testid={`capacity-badge-${event.id}`}
+                    >
+                      {isFull ? t('events.full_waitlist') : t('events.seats_left', { count: remainingSeats })}
+                    </span>
+                  )}
+                  {!event.is_attending && (
+                    <div className="ps-guest-stepper" aria-label={t('events.guests_label')}>
+                      <span>{t('events.guests_label')}</span>
+                      <button
+                        type="button"
+                        className="ps-guest-stepper-btn"
+                        aria-label="Decrease guests"
+                        disabled={selectedGuests <= 0}
+                        onClick={(e) => updateGuestCount(e, event.id, -1)}
+                      >
+                        -
+                      </button>
+                      <span className="ps-guest-stepper-value" data-testid={`guest-count-${event.id}`}>
+                        {selectedGuests}
+                      </span>
+                      <button
+                        type="button"
+                        className="ps-guest-stepper-btn"
+                        aria-label="Increase guests"
+                        disabled={selectedGuests >= 5}
+                        onClick={(e) => updateGuestCount(e, event.id, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="ps-event-card-footer">
                 <button
@@ -359,6 +450,8 @@ function Events({ token, BASE_URL }) {
         memberName={profile?.full_name || profile?.name || profile?.username}
         memberRole={profile?.role}
         checkedIn={Boolean(modalEvent?.checked_in)}
+        guestCount={modalEvent?.guest_count || 0}
+        registrationStatus={modalEvent?.registration_status || 'confirmed'}
       />
     </div>
   );

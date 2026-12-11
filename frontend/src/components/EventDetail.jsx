@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import QrCheckInPass from './QrCheckInPass';
 import QrCheckInPassModal from './QrCheckInPassModal';
 
 function EventDetail({ token, BASE_URL }) {
+    const { t } = useTranslation();
     const [event, setEvent] = useState(null);
     const [loading, setLoading] = useState(true);
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -25,6 +27,7 @@ function EventDetail({ token, BASE_URL }) {
     const [selectedUserIds, setSelectedUserIds] = useState(new Set());
     const [checkingIn, setCheckingIn] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
+    const [guestCount, setGuestCount] = useState(0);
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -186,20 +189,35 @@ function EventDetail({ token, BASE_URL }) {
 
     const handleAttend = async () => {
         if (!token) {
-            alert("Please login to join events");
+            alert(t('events.login_to_rsvp'));
             return;
         }
         try {
+            const requestedGuests = isAttending ? 0 : guestCount;
+            const rsvpBody = requestedGuests > 0
+                ? { event_id: id, guest_count: requestedGuests }
+                : { event_id: id };
+
             const response = await fetch(`${BASE_URL}/api/attendees`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ event_id: id })
+                body: JSON.stringify(rsvpBody)
             });
             if (response.ok) {
-                // Refresh attendees list
-                const attendeesRes = await fetch(`${BASE_URL}/api/attendees?event_id=${id}`);
-                const attendeesData = await attendeesRes.json();
-                setAttendees(attendeesData);
+                const [attendeesRes, eventRes] = await Promise.all([
+                    fetch(`${BASE_URL}/api/attendees?event_id=${id}`),
+                    fetch(`${BASE_URL}/api/events/${id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    })
+                ]);
+                if (attendeesRes.ok) {
+                    const attendeesData = await attendeesRes.json();
+                    setAttendees(attendeesData);
+                }
+                if (eventRes.ok) {
+                    const eventData = await eventRes.json();
+                    setEvent(eventData);
+                }
             }
         } catch (e) { console.error(e); }
     };
@@ -467,14 +485,77 @@ function EventDetail({ token, BASE_URL }) {
                     <p className="event-description">{event.description}</p>
                 </div>
                 <div style={{ marginTop: '20px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    <button onClick={handleAttend} className={`attend-btn ${isAttending ? 'attending' : ''}`} disabled={isPastEvent} style={isPastEvent ? { opacity: 0.6, cursor: 'not-allowed' } : {}}>{isAttending ? 'RSVP\'d ✓' : 'RSVP'}</button>
-                    {token && isAttending && !isPastEvent && currentUserId && (
-                        <button type="button" className="ps-qr-trigger-btn" onClick={() => setShowQrModal(true)}>
-                            QR Pass
-                        </button>
-                    )}
+                    {(() => {
+                        const myAttendance = attendees.find(u => String(u.id) === String(currentUserId));
+                        const myGuests = myAttendance?.guest_count ?? event.guest_count ?? 0;
+                        const myStatus = myAttendance?.registration_status ?? event.registration_status ?? 'confirmed';
+                        const hasCapacity = event.max_capacity != null && Number(event.max_capacity) > 0;
+                        const remainingSeats = hasCapacity
+                            ? event.remaining_seats != null
+                                ? event.remaining_seats
+                                : Math.max(0, Number(event.max_capacity) - (event.registered_headcount ?? attendees.length))
+                            : null;
+                        const isFull = hasCapacity ? Boolean(event.is_full ?? remainingSeats <= 0) : false;
+
+                        return (
+                            <>
+                                {hasCapacity && !isPastEvent && (
+                                    <span className={`ps-capacity-badge ${isFull ? 'full' : ''}`} data-testid="detail-capacity-badge">
+                                        {isFull ? t('events.full_waitlist') : t('events.seats_left', { count: remainingSeats })}
+                                    </span>
+                                )}
+                                {!isAttending && !isPastEvent && (
+                                    <div className="ps-guest-stepper" aria-label={t('events.guests_label')}>
+                                        <span>{t('events.guests_label')}</span>
+                                        <button
+                                            type="button"
+                                            className="ps-guest-stepper-btn"
+                                            aria-label="Decrease guests"
+                                            disabled={guestCount <= 0}
+                                            onClick={() => setGuestCount(c => Math.max(0, c - 1))}
+                                        >
+                                            -
+                                        </button>
+                                        <span className="ps-guest-stepper-value" data-testid="detail-guest-count">
+                                            {guestCount}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className="ps-guest-stepper-btn"
+                                            aria-label="Increase guests"
+                                            disabled={guestCount >= 5}
+                                            onClick={() => setGuestCount(c => Math.min(5, c + 1))}
+                                        >
+                                            +
+                                        </button>
+                                    </div>
+                                )}
+                                <button
+                                    onClick={handleAttend}
+                                    className={`attend-btn ${isAttending ? 'attending' : ''}`}
+                                    disabled={isPastEvent}
+                                    style={isPastEvent ? { opacity: 0.6, cursor: 'not-allowed' } : {}}
+                                >
+                                    {isAttending
+                                        ? `${myStatus === 'waitlisted' ? t('events.waitlisted') : t('events.going')}${myGuests > 0 ? ` (+${myGuests})` : ''}`
+                                        : isFull
+                                        ? t('events.join_waitlist')
+                                        : t('events.rsvp_cta')}
+                                </button>
+                                {token && isAttending && !isPastEvent && currentUserId && (
+                                    <button type="button" className="ps-qr-trigger-btn" onClick={() => setShowQrModal(true)}>
+                                        {t('events.view_qr_pass')}
+                                    </button>
+                                )}
+                            </>
+                        );
+                    })()}
                 </div>
-                {token && isAttending && !isPastEvent && currentUserId && (
+                {token && isAttending && !isPastEvent && currentUserId && (() => {
+                    const myAttendance = attendees.find(u => String(u.id) === String(currentUserId));
+                    const myGuests = myAttendance?.guest_count ?? event.guest_count ?? 0;
+                    const myStatus = myAttendance?.registration_status ?? event.registration_status ?? 'confirmed';
+                    return (
                     <>
                         <QrCheckInPass
                             eventId={event.id}
@@ -484,6 +565,8 @@ function EventDetail({ token, BASE_URL }) {
                             memberName={currentUserName}
                             memberRole={userRole}
                             checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
+                            guestCount={myGuests}
+                            registrationStatus={myStatus}
                         />
                         <QrCheckInPassModal
                             isOpen={showQrModal}
@@ -495,9 +578,12 @@ function EventDetail({ token, BASE_URL }) {
                             memberName={currentUserName}
                             memberRole={userRole}
                             checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
+                            guestCount={myGuests}
+                            registrationStatus={myStatus}
                         />
                     </>
-                )}
+                    );
+                })()}
             </div>
 
             {token && ['admin', 'editor', 'developer'].includes(userRole) && (

@@ -11,6 +11,8 @@ function QrCheckInPass({
   memberName,
   memberRole,
   checkedIn = false,
+  guestCount = 0,
+  registrationStatus = 'confirmed',
 }) {
   const { t } = useTranslation();
   const [qrDataUrl, setQrDataUrl] = useState('');
@@ -56,8 +58,20 @@ function QrCheckInPass({
     >
       <div className="qr-pass-header">
         <span className="qr-pass-eyebrow">{t('qr.pass_eyebrow')}</span>
-        <span className={`qr-pass-status ${checkedIn ? 'checked-in' : ''}`}>
-          {checkedIn ? t('qr.checked_in') : t('qr.ready_to_scan')}
+        <span
+          className={`qr-pass-status ${
+            checkedIn
+              ? 'checked-in'
+              : registrationStatus === 'waitlisted'
+              ? 'waitlisted'
+              : ''
+          }`}
+        >
+          {checkedIn
+            ? t('qr.checked_in')
+            : registrationStatus === 'waitlisted'
+            ? t('qr.waitlisted')
+            : t('qr.ready_to_scan')}
         </span>
       </div>
 
@@ -93,6 +107,11 @@ function QrCheckInPass({
       <div className="qr-pass-member">
         {memberName || t('qr.member_default_role')} • {roleLabel}
       </div>
+      {guestCount > 0 && (
+        <div className="qr-pass-party" data-testid="qr-pass-party">
+          {t('qr.party_size', { count: 1 + guestCount, guests: guestCount })}
+        </div>
+      )}
       <p className="qr-pass-hint">{t('qr.instructions')}</p>
     </section>
   );

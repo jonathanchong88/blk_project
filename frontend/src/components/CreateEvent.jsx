@@ -8,6 +8,7 @@ function CreateEvent({ token, BASE_URL }) {
     end_date: '',
     description: '',
     location: '',
+    max_capacity: '',
     image_url: ''
   });
   const [imageType, setImageType] = useState('url');
@@ -88,7 +89,8 @@ function CreateEvent({ token, BASE_URL }) {
       const payload = {
         ...formData,
         date: new Date(formData.date).toISOString(),
-        end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null
+        end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
+        max_capacity: formData.max_capacity ? parseInt(formData.max_capacity, 10) : null
       };
 
       const response = await fetch(`${BASE_URL}/api/events`, {
@@ -134,6 +136,14 @@ function CreateEvent({ token, BASE_URL }) {
         )}
         
         <input type="text" placeholder="Location" value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})} />
+        <input
+          type="number"
+          min="1"
+          placeholder="Max Capacity (Optional)"
+          aria-label="Max Capacity"
+          value={formData.max_capacity}
+          onChange={e => setFormData({...formData, max_capacity: e.target.value})}
+        />
         
         <div style={{ marginBottom: '10px' }}>
           <label style={{ marginRight: '10px' }}><input type="radio" name="imageType" value="url" checked={imageType === 'url'} onChange={() => setImageType('url')} /> Image URL</label>

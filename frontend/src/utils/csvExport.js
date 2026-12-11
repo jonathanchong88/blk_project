@@ -13,7 +13,17 @@ export function slugifyEventTitle(title) {
 }
 
 export function buildAttendanceCsv(event, attendees = []) {
-  const headers = ['Event', 'Event Date', 'Member ID', 'Name', 'Username', 'Phone', 'Status'];
+  const headers = [
+    'Event',
+    'Event Date',
+    'Member ID',
+    'Name',
+    'Username',
+    'Phone',
+    'Guest Count',
+    'Registration Status',
+    'Status',
+  ];
   const eventTitle = event?.title || 'Event';
   const eventDate = event?.date ? new Date(event.date).toISOString().slice(0, 10) : '';
 
@@ -24,6 +34,8 @@ export function buildAttendanceCsv(event, attendees = []) {
     member.name || '',
     member.username || '',
     member.phone || '',
+    Math.max(0, Number(member.guest_count) || 0),
+    member.registration_status || 'confirmed',
     member.checked_in ? 'Checked In' : 'Not Arrived',
   ]);
 
