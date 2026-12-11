@@ -7163,3 +7163,18 @@ button:hover {
   color: #9a3412;
   border: 1px solid #fed7aa;
 }
+
+
+/* ===== PS-505: Client PWA Offline Indicator Banner ===== */
+.ps-offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #1A1A1A;
+  color: #F5C842;
+  font-size: 12px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(245, 200, 66, 0.25);
+}

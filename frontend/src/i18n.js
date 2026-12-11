@@ -11,6 +11,7 @@ const resources = {
       "topbar.studio": "Studio",
       "topbar.brand_title": "Power Station 活力站",
       "topbar.brand_subtitle": "LCMS Balakong",
+      "pwa.offline_banner": "Offline mode — showing cached QR pass & worship setlists",
 
       "nav.home": "Home",
       "nav.events": "Events",
@@ -817,6 +818,7 @@ const resources = {
       "topbar.studio": "管理后台",
       "topbar.brand_title": "Power Station 活力站",
       "topbar.brand_subtitle": "无拉港路德圣公会",
+      "pwa.offline_banner": "离线模式 — 正在显示已缓存的签到码与敬拜歌单",
 
       "nav.home": "首页",
       "nav.events": "活动",
