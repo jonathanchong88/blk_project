@@ -28,6 +28,7 @@ function WorshipBand({ token, BASE_URL, userRole }) {
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [userSearchQuery, setUserSearchQuery] = useState('');
   const [editingId, setEditingId] = useState(null);
+  const [statusBanner, setStatusBanner] = useState(null);
   const [viewMode, setViewMode] = useState('roles'); // 'roles' or 'members'
   const navigate = useNavigate();
 
@@ -81,7 +82,7 @@ function WorshipBand({ token, BASE_URL, userRole }) {
   const handleAddMember = async (e) => {
     e.preventDefault();
     if (!newMember.name) {
-      alert(t('worship.band.alert.select_member'));
+      setStatusBanner({ type: 'error', text: t('worship.band.alert.select_member') });
       return;
     }
     setSubmitting(true);
@@ -103,7 +104,10 @@ function WorshipBand({ token, BASE_URL, userRole }) {
         setEditingId(null);
         fetchTeam(); // Refresh list
       } else {
-        alert(editingId ? t('worship.band.alert.failed_update') : t('worship.band.alert.failed_add'));
+        setStatusBanner({
+          type: 'error',
+          text: editingId ? t('worship.band.alert.failed_update') : t('worship.band.alert.failed_add'),
+        });
       }
     } catch (error) {
       console.error('Error saving member:', error);
@@ -164,18 +168,24 @@ function WorshipBand({ token, BASE_URL, userRole }) {
 
   return (
     <div className="events-container">
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>×</button>
+        </div>
+      )}
       <div className="events-header">
         <h2>{t('worship.band.title')}</h2>
         <div style={{ display: 'flex', gap: '10px' }}>
             <button 
                 onClick={() => setViewMode('roles')}
-                style={{ padding: '8px 16px', borderRadius: '20px', border: 'none', cursor: 'pointer', backgroundColor: viewMode === 'roles' ? '#007bff' : '#eee', color: viewMode === 'roles' ? 'white' : '#333' }}
+                className={`ps-chip-btn ${viewMode === 'roles' ? 'active' : ''}`}
             >
                 {t('worship.band.roles')}
             </button>
             <button 
                 onClick={() => setViewMode('members')}
-                style={{ padding: '8px 16px', borderRadius: '20px', border: 'none', cursor: 'pointer', backgroundColor: viewMode === 'members' ? '#007bff' : '#eee', color: viewMode === 'members' ? 'white' : '#333' }}
+                className={`ps-chip-btn ${viewMode === 'members' ? 'active' : ''}`}
             >
                 {t('worship.band.all_members')}
             </button>
@@ -239,7 +249,7 @@ function WorshipBand({ token, BASE_URL, userRole }) {
                         {token && ['admin', 'developer', 'editor'].includes(userRole) && (
                         <button 
                             onClick={() => handleEditClick(member)}
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#007bff', padding: '0' }}
+                            className="ps-btn-ghost"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
@@ -250,9 +260,8 @@ function WorshipBand({ token, BASE_URL, userRole }) {
                         {member.roles.map(role => (
                         <span 
                             key={role} 
-                            style={{ 
-                            backgroundColor: '#e3f2fd', 
-                            color: '#1565c0', 
+                            className="ps-role-pill"
+                            style={{
                             fontSize: '0.75rem', 
                             padding: '2px 8px', 
                             borderRadius: '12px',

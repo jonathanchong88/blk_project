@@ -98,7 +98,7 @@ export default async function handler(req, res) {
 
     try {
       const [{ data: caller, error: callerErr }, entryRes] = await Promise.all([
-        db.from('users').select('id, role, email').eq('id', user.id).single(),
+        db.from('users').select('id, role, name, username').eq('id', user.id).single(),
         db.from('worship_schedule_entries').select(BASE_SCHEDULE_SELECT).eq('id', id).single(),
       ]);
 
@@ -111,10 +111,14 @@ export default async function handler(req, res) {
 
       const existing = entryRes.data;
       const isStudio = STUDIO_ROLES.includes(caller.role);
-      const isAssignee =
-        caller.email &&
-        existing.member?.email &&
-        caller.email.toLowerCase() === existing.member.email.toLowerCase();
+      const callerEmail = (user.email || caller.username || '').trim().toLowerCase();
+      const callerName = (caller.name || '').trim().toLowerCase();
+      const entryEmail = (existing.member?.email || '').trim().toLowerCase();
+      const entryName = (existing.member?.name || '').trim().toLowerCase();
+      const isAssignee = Boolean(
+        (callerEmail && entryEmail && callerEmail === entryEmail) ||
+        (!entryEmail && callerName && entryName && callerName === entryName)
+      );
 
       if (!isStudio && !isAssignee) {
         return res.status(403).json({ message: 'Forbidden: Cannot update another member RSVP' });

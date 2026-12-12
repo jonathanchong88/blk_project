@@ -126,6 +126,7 @@ function WorshipRoleDetail({ token, BASE_URL }) {
   const [members, setMembers] = useState([]);
   const [allTeamMembers, setAllTeamMembers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [statusBanner, setStatusBanner] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState('');
   const { id } = useParams();
@@ -174,7 +175,7 @@ function WorshipRoleDetail({ token, BASE_URL }) {
         setSelectedMemberId('');
         fetchRoleDetails();
       } else {
-        alert('Failed to add member to role');
+        setStatusBanner({ type: 'error', text: 'Failed to add member to role' });
       }
     } catch (error) {
       console.error(error);
@@ -209,6 +210,12 @@ function WorshipRoleDetail({ token, BASE_URL }) {
 
   return (
     <div style={{ padding: '32px 24px', maxWidth: '1100px', margin: '0 auto' }}>
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>×</button>
+        </div>
+      )}
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '40px', flexWrap: 'wrap', gap: '16px' }}>

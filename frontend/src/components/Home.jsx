@@ -100,13 +100,15 @@ function Home({ BASE_URL, token }) {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
 
+        const memberEmail = (profile.email || profile.username || '').trim().toLowerCase();
+        const memberName = (profile.name || '').trim().toLowerCase();
         const assignments = (Array.isArray(scheduleData) ? scheduleData : [])
-          .filter(
-            (entry) =>
-              entry.member?.email &&
-              profile.email &&
-              entry.member.email.toLowerCase() === profile.email.toLowerCase()
-          )
+          .filter((entry) => {
+            const entryEmail = (entry.member?.email || '').trim().toLowerCase();
+            if (entryEmail && memberEmail && entryEmail === memberEmail) return true;
+            const entryName = (entry.member?.name || '').trim().toLowerCase();
+            return !entryEmail && memberName && entryName && entryName === memberName;
+          })
           .map((entry) => ({
             ...entry,
             rsvp_status: entry.rsvp_status || 'pending',
@@ -212,8 +214,8 @@ function Home({ BASE_URL, token }) {
         )}
       </section>
 
-      {/* 2. My Worship Schedule & Serving RSVP Card (when logged in with assignments) */}
-      {token && mySchedule.length > 0 && (
+      {/* 2. My Worship Schedule & Serving RSVP Card (when logged in) */}
+      {token && (
         <section className="home-pwa-schedule" aria-label={t('home.your_worship_schedule')}>
           <div className="home-pwa-schedule-header">
             <h2>{t('home.your_worship_schedule')}</h2>
@@ -228,7 +230,13 @@ function Home({ BASE_URL, token }) {
             </p>
           )}
 
-          {mySchedule.slice(0, 3).map((item) => {
+          {mySchedule.length === 0 ? (
+            <div className="home-pwa-empty">
+              <Link to="/worship/schedule" className="ps-btn-ghost">
+                {t('home.your_worship_schedule')} →
+              </Link>
+            </div>
+          ) : mySchedule.slice(0, 3).map((item) => {
             const status = item.rsvp_status || 'pending';
             const statusLabel =
               status === 'confirmed'

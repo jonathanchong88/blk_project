@@ -7240,3 +7240,895 @@ button:hover {
   border: 1px solid #fed7aa;
   cursor: pointer;
 }
+
+
+/* ===== PS-506: Client Detail & Sub-Pages Power Station Redesign ===== */
+.ps-inline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.ps-inline-banner.success {
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.ps-inline-banner.error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.ps-inline-banner.info {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.ps-inline-banner-close {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+.ps-key-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--ps-orange, #FE5708);
+  color: #ffffff;
+}
+
+.ps-key-pill.empty {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.ps-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(254, 87, 8, 0.12);
+  color: var(--ps-orange, #FE5708);
+}
+
+.ps-article-link {
+  color: var(--ps-orange, #FE5708);
+  word-break: break-all;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.ps-chip-btn {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ps-border, #e2e8f0);
+  background: #ffffff;
+  color: var(--ps-charcoal, #1A1A1A);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ps-chip-btn.active {
+  background: var(--ps-charcoal, #1A1A1A);
+  color: #ffffff;
+  border-color: var(--ps-charcoal, #1A1A1A);
+}
+
+.ps-btn-primary {
+  background: var(--ps-orange, #FE5708);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-btn-outline {
+  background: transparent;
+  color: var(--ps-orange, #FE5708);
+  border: 1px solid var(--ps-orange, #FE5708);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ps-btn-ghost {
+  background: none;
+  border: none;
+  color: var(--ps-orange, #FE5708);
+  cursor: pointer;
+  padding: 0;
+  font-weight: 600;
+}
+
+.ps-worship-accent-card {
+  border-left: 4px solid var(--ps-orange, #FE5708);
+}
+
+
+/* ===== PWA 09 — Event Detail & RSVP (Figma 118:3) ===== */
+.ps-ed-page {
+  background: var(--ps-surface, #f8f9fa);
+  padding: 12px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ps-ed-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-ed-back {
+  background: none;
+  border: none;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.ps-ed-hero {
+  position: relative;
+  border-radius: 18px;
+  padding: 18px 16px;
+  background: linear-gradient(146deg, #1A1A1A 0%, #2E160A 77%);
+  color: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-ed-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.ps-ed-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-ed-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ps-ed-type-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ps-orange, #FE5708);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-ed-cap-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #16a34a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ps-ed-cap-pill.full {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ps-ed-hero-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ps-ed-hero-meta {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d4d4d8;
+}
+
+.ps-ed-card {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ps-ed-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-ed-card-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.ps-ed-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.ps-ed-status-pill.confirmed {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.ps-ed-status-pill.waitlisted {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ps-ed-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.ps-ed-stepper-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ps-ed-stepper-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ps-orange, #FE5708);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ps-ed-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ps-ed-stepper-val {
+  min-width: 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ps-orange, #FE5708);
+}
+
+.ps-ed-cta-btn {
+  width: 100%;
+  background: var(--ps-orange, #FE5708);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.ps-ed-cta-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ps-ed-cancel-btn {
+  background: none;
+  border: none;
+  color: #71717a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 0;
+  align-self: center;
+}
+
+.ps-ed-about-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #71717a;
+  white-space: pre-wrap;
+}
+
+.ps-ed-setlist-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ps-orange, #FE5708);
+}
+
+.ps-ed-setlist-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ps-ed-song-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.ps-ed-song-key {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff1eb;
+  color: var(--ps-orange, #FE5708);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+/* ===== PWA 10 — News Feed & Detail (Figma 118:65) ===== */
+.ps-nd-page {
+  background: var(--ps-surface, #f8f9fa);
+  padding: 12px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ps-nd-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-nd-back {
+  background: none;
+  border: none;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.ps-nd-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ps-nd-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: none;
+  background: #ffffff;
+  color: #71717a;
+  cursor: pointer;
+  border: 1px solid #e4e4e7;
+}
+
+.ps-nd-chip.active {
+  background: #1A1A1A;
+  color: #ffffff;
+  border-color: #1A1A1A;
+}
+
+.ps-nd-card {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.ps-nd-cover {
+  position: relative;
+  height: 128px;
+  background: linear-gradient(90deg, #FE5708 0%, #1A1A1A 100%);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+}
+
+.ps-nd-cover-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.ps-nd-badge {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  color: var(--ps-orange, #FE5708);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-nd-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-nd-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.28;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.ps-nd-meta {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #71717a;
+}
+
+.ps-nd-text {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #18181b;
+}
+
+.ps-nd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  flex-wrap: wrap;
+}
+
+.ps-nd-share-btn {
+  background: #fff1eb;
+  color: var(--ps-orange, #FE5708);
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-nd-rsvp-btn {
+  background: #1A1A1A;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-nd-more-title {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.ps-nd-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-nd-more-card {
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 14px;
+  padding: 11px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ps-nd-more-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.ps-nd-more-card-meta {
+  font-size: 11px;
+  color: #71717a;
+}
+
+
+/* ===== ClientShell Mobile Overrides for WorshipServicePlanner (/worship/planner/:id) ===== */
+.client-shell .studio-planner {
+  padding: 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.client-shell .studio-planner-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.client-shell .studio-planner-card {
+  padding: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.client-shell .studio-planner-card-head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.client-shell .studio-planner-meta-fields {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.client-shell .studio-planner-field {
+  min-width: 0;
+}
+
+.client-shell .studio-planner-field input,
+.client-shell .studio-planner-field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.client-shell .studio-planner-roster-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.client-shell .studio-planner-roster-info {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.client-shell .studio-planner-song-row {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.client-shell .studio-planner-song-controls {
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.client-shell .studio-planner-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.client-shell .ps-rehearsal-slot-form {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 640px) {
+  .studio-planner-grid,
+  .studio-planner-meta-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-planner-song-row,
+  .studio-planner-roster-row,
+  .studio-planner-card-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .studio-planner-song-controls {
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+
+/* ===== PWA 11 — Worship Schedule & Band (Figma 118:117) ===== */
+.ps-ws-page {
+  background: var(--ps-surface, #f8f9fa);
+  padding: 12px 14px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ps-ws-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ps-ws-back {
+  background: none;
+  border: none;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+
+.ps-ws-hero {
+  background: #1A1A1A;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ps-ws-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-ws-eyebrow {
+  background: var(--ps-orange, #FE5708);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-ws-hero-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: #d4d4d8;
+}
+
+.ps-ws-hero-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.ps-ws-hero-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.ps-ws-hero-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ps-ws-accept-btn {
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-ws-decline-btn {
+  background: #3f3f46;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ps-ws-card {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-ws-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ps-ws-card-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.ps-ws-card-meta {
+  font-size: 11px;
+  color: #71717a;
+}
+
+.ps-ws-roster-row {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-ws-roster-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.ps-ws-roster-role {
+  font-size: 10px;
+  color: #71717a;
+}
+
+.ps-ws-status-pill {
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ps-ws-status-pill.confirmed {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.ps-ws-status-pill.pending {
+  background: #fef9c3;
+  color: #b87d00;
+}
+
+.ps-ws-status-pill.declined {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ps-ws-blackout-card {
+  background: #fff1eb;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ps-ws-blackout-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.ps-ws-blackout-sub {
+  font-size: 11px;
+  color: #71717a;
+}
+
+.ps-ws-manage-btn {
+  background: var(--ps-orange, #FE5708);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}

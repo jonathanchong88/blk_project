@@ -8,6 +8,7 @@ function News({ token, BASE_URL, userRole }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('date'); // 'date' | 'name'
   const [sortOrder, setSortOrder] = useState('desc');
+  const [statusBanner, setStatusBanner] = useState(null);
   const navigate = useNavigate();
 
   const canManageNews = ['admin', 'editor', 'developer'].includes(userRole);
@@ -23,8 +24,7 @@ function News({ token, BASE_URL, userRole }) {
         const data = await response.json();
         const now = new Date();
         now.setHours(0, 0, 0, 0);
-        // Upcoming: date_to >= now (if has date_to), OR date_from >= now (if no date_to)
-        const upcoming = data.filter(item => {
+        const upcoming = (Array.isArray(data) ? data : []).filter((item) => {
           const effectiveEnd = item.date_to ? new Date(item.date_to) : new Date(item.date_from);
           return effectiveEnd >= now;
         });
@@ -41,12 +41,12 @@ function News({ token, BASE_URL, userRole }) {
     try {
       const res = await fetch(`${BASE_URL}/api/news/${id}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        setNews(prev => prev.filter(n => n.id !== id));
+        setNews((prev) => prev.filter((n) => n.id !== id));
       } else {
-        alert(t('news.alert.delete_failed'));
+        setStatusBanner({ type: 'error', text: t('news.alert.delete_failed') });
       }
     } catch (err) {
       console.error('Delete error:', err);
@@ -55,7 +55,7 @@ function News({ token, BASE_URL, userRole }) {
 
   const toggleSort = (field) => {
     if (sortBy === field) {
-      setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortBy(field);
       setSortOrder('asc');
@@ -63,153 +63,248 @@ function News({ token, BASE_URL, userRole }) {
   };
 
   const filteredNews = news
-    .filter(item => item.title.toLowerCase().includes(searchQuery.toLowerCase()))
+    .filter((item) => item.title.toLowerCase().includes(searchQuery.toLowerCase()))
     .sort((a, b) => {
       if (sortBy === 'name') {
         return sortOrder === 'asc'
           ? a.title.localeCompare(b.title)
           : b.title.localeCompare(a.title);
       }
-      // sort by date
       return sortOrder === 'asc'
         ? new Date(a.date_from) - new Date(b.date_from)
         : new Date(b.date_from) - new Date(a.date_from);
     });
 
   const formatDateRange = (item) => {
-    const from = new Date(item.date_from).toLocaleDateString();
+    const from = new Date(item.date_from).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
     if (!item.date_to) return from;
-    const to = new Date(item.date_to).toLocaleDateString();
+    const to = new Date(item.date_to).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
     return `${from} — ${to}`;
   };
 
+  const featured = filteredNews[0] || null;
+  const restNews = filteredNews.slice(1);
+
   return (
-    <div className="events-container">
-      <div className="events-header">
-        <h2>{t('news.upcoming_title')}</h2>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          {/* Past News */}
+    <div className="ps-nd-page">
+      {/* Top Bar */}
+      <div className="ps-nd-topbar">
+        <button type="button" onClick={() => navigate('/')} className="ps-nd-back">
+          ← {t('news.upcoming_title')}
+        </button>
+        {canManageNews && (
           <button
-            onClick={() => navigate('/news/past')}
-            title={t('news.view_past')}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: '8px', color: 'black' }}
+            type="button"
+            onClick={() => navigate('/news/create')}
+            className="ps-btn-primary"
+            style={{ padding: '6px 12px', fontSize: '12px' }}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            + {t('news.create_title')}
           </button>
-          {/* Create News */}
-          {canManageNews && (
-            <button
-              onClick={() => navigate('/news/create')}
-              title={t('news.create_title')}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: '8px', color: 'black' }}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </button>
-          )}
+        )}
+      </div>
+
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
         </div>
-      </div>
+      )}
 
-      {/* Search + Sort */}
-      <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-        <input
-          type="text"
-          placeholder={t('news.search_placeholder')}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          style={{ padding: '8px 12px', borderRadius: '4px', border: '1px solid #ddd', flex: 1, minWidth: '180px', boxSizing: 'border-box' }}
-        />
+      {/* Filter Chips */}
+      <div className="ps-nd-chips">
+        <button type="button" className="ps-nd-chip active">
+          {t('news.detail_latest')}
+        </button>
+        <button type="button" className="ps-nd-chip" onClick={() => navigate('/news/past')}>
+          {t('news.detail_archive')}
+        </button>
         <button
+          type="button"
           onClick={() => toggleSort('date')}
-          style={{
-            padding: '8px 12px', borderRadius: '4px', border: `1px solid ${sortBy === 'date' ? '#007bff' : '#ddd'}`,
-            backgroundColor: sortBy === 'date' ? '#e7f0ff' : 'white', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', color: 'black', gap: '5px'
-          }}
+          className={`ps-chip-btn ${sortBy === 'date' ? 'active' : ''}`}
+          style={{ padding: '5px 10px', fontSize: '11px' }}
         >
-          <span>{t('news.sort_date')}</span>
-          {sortBy === 'date' && (sortOrder === 'asc' ? (
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
-          ))}
+          {t('news.sort_date')} {sortBy === 'date' ? (sortOrder === 'asc' ? '↑' : '↓') : ''}
         </button>
         <button
+          type="button"
           onClick={() => toggleSort('name')}
-          style={{
-            padding: '8px 12px', borderRadius: '4px', border: `1px solid ${sortBy === 'name' ? '#007bff' : '#ddd'}`,
-            backgroundColor: sortBy === 'name' ? '#e7f0ff' : 'white', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', color: 'black', gap: '5px'
-          }}
+          className={`ps-chip-btn ${sortBy === 'name' ? 'active' : ''}`}
+          style={{ padding: '5px 10px', fontSize: '11px' }}
         >
-          <span>{t('news.sort_name')}</span>
-          {sortBy === 'name' && (sortOrder === 'asc' ? (
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
-          ))}
+          {t('news.sort_name')} {sortBy === 'name' ? (sortOrder === 'asc' ? '↑' : '↓') : ''}
         </button>
       </div>
 
-      {filteredNews.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '4rem', color: '#888', fontSize: '1.2rem' }}>{t('news.empty')}</div>
+      {/* Search */}
+      <input
+        type="text"
+        placeholder={t('news.search_placeholder')}
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        style={{
+          width: '100%',
+          padding: '9px 12px',
+          borderRadius: '10px',
+          border: '1px solid #e4e4e7',
+          background: '#ffffff',
+          boxSizing: 'border-box',
+          fontSize: '13px',
+        }}
+      />
+
+      {!featured ? (
+        <div className="ps-nd-card" style={{ padding: '24px', textAlign: 'center', color: '#71717a', fontSize: '13px' }}>
+          {t('news.empty')}
+        </div>
       ) : (
-        Object.entries(
-          filteredNews.reduce((acc, item) => {
-            const date = new Date(item.date_from);
-            const monthYear = date.toLocaleString('default', { month: 'long', year: 'numeric' });
-            if (!acc[monthYear]) acc[monthYear] = [];
-            acc[monthYear].push(item);
-            return acc;
-          }, {})
-        ).map(([month, monthNews]) => (
-          <div key={month} className="month-group">
-            <h3 className="month-header">{month}</h3>
-            <div className="events-grid">
-              {monthNews.map(item => (
-                <div key={item.id} className="event-card" onClick={() => navigate(`/news/${item.id}`)} style={{ cursor: 'pointer' }}>
+        <>
+          {/* Featured Article Card (PWA 10) */}
+          <article
+            className="ps-nd-card"
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigate(`/news/${featured.id}`)}
+          >
+            <div className="ps-nd-cover">
+              {featured.image_url && (
+                <div
+                  className="ps-nd-cover-bg"
+                  style={{
+                    backgroundImage: `url(${
+                      featured.image_url.startsWith('http')
+                        ? featured.image_url
+                        : `${BASE_URL}${featured.image_url}`
+                    })`,
+                  }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="ps-nd-badge">{t('news.detail_announcement')}</span>
+            </div>
+            <div className="ps-nd-body">
+              <h2 className="ps-nd-title">{featured.title}</h2>
+              <p className="ps-nd-meta">{formatDateRange(featured)}</p>
+              {featured.description && (
+                <p
+                  className="ps-nd-text"
+                  style={{
+                    margin: 0,
+                    WebkitLineClamp: 3,
+                    overflow: 'hidden',
+                    display: '-webkit-box',
+                    WebkitBoxOrient: 'vertical',
+                  }}
+                >
+                  {featured.description}
+                </p>
+              )}
+              <div className="ps-nd-actions">
+                <button
+                  type="button"
+                  className="ps-nd-rsvp-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/news/${featured.id}`);
+                  }}
+                >
+                  Read →
+                </button>
+                {canManageNews && (
+                  <>
+                    <button
+                      type="button"
+                      className="ps-btn-outline"
+                      style={{ padding: '5px 10px', fontSize: '11px' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/news/${featured.id}/edit`);
+                      }}
+                    >
+                      {t('news.edit')}
+                    </button>
+                    <button
+                      type="button"
+                      style={{
+                        padding: '5px 10px',
+                        fontSize: '11px',
+                        borderRadius: '8px',
+                        border: '1px solid #dc3545',
+                        background: 'transparent',
+                        color: '#dc3545',
+                        cursor: 'pointer',
+                        fontWeight: 600,
+                      }}
+                      onClick={(e) => handleDelete(e, featured.id)}
+                    >
+                      {t('news.delete')}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </article>
+
+          {/* More Updates */}
+          {restNews.length > 0 && (
+            <>
+              <h3 className="ps-nd-more-title">{t('news.detail_more')}</h3>
+              <div className="ps-nd-more-list">
+                {restNews.map((item) => (
                   <div
-                    className="event-image"
-                    style={{ backgroundImage: `url(${item.image_url ? (item.image_url.startsWith('http') ? item.image_url : `${BASE_URL}${item.image_url}`) : 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1350&q=80'})` }}
+                    key={item.id}
+                    className="ps-nd-more-card"
+                    onClick={() => navigate(`/news/${item.id}`)}
                   >
-                    <div className="event-date-badge">
-                      {new Date(item.date_from).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </div>
-                  </div>
-                  <div className="event-content">
-                    <h3>{item.title}</h3>
-                    <p className="event-meta">{formatDateRange(item)}</p>
-                    <p className="event-desc" style={{ WebkitLineClamp: 2, overflow: 'hidden', display: '-webkit-box', WebkitBoxOrient: 'vertical' }}>
-                      {item.description}
-                    </p>
+                    <span className="ps-nd-more-card-title">{item.title}</span>
+                    <span className="ps-nd-more-card-meta">{formatDateRange(item)}</span>
                     {canManageNews && (
-                      <div className="card-actions" style={{ marginTop: '8px' }}>
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                         <button
-                          className="icon-btn"
-                          title={t('news.edit')}
-                          onClick={(e) => { e.stopPropagation(); navigate(`/news/${item.id}/edit`); }}
-                          style={{ fontSize: '0.8rem', padding: '4px 10px', border: '1px solid #007bff', borderRadius: '4px', background: 'transparent', color: '#007bff', cursor: 'pointer' }}
+                          type="button"
+                          className="ps-btn-outline"
+                          style={{ padding: '3px 8px', fontSize: '11px' }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/news/${item.id}/edit`);
+                          }}
                         >
-                          ✏️ {t('news.edit')}
+                          {t('news.edit')}
                         </button>
                         <button
-                          className="icon-btn"
-                          title={t('news.delete')}
+                          type="button"
+                          style={{
+                            padding: '3px 8px',
+                            fontSize: '11px',
+                            borderRadius: '8px',
+                            border: '1px solid #dc3545',
+                            background: 'transparent',
+                            color: '#dc3545',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                          }}
                           onClick={(e) => handleDelete(e, item.id)}
-                          style={{ fontSize: '0.8rem', padding: '4px 10px', border: '1px solid #dc3545', borderRadius: '4px', background: 'transparent', color: '#dc3545', cursor: 'pointer', marginLeft: '8px' }}
                         >
-                          🗑️ {t('news.delete')}
+                          {t('news.delete')}
                         </button>
                       </div>
                     )}
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))
+                ))}
+              </div>
+            </>
+          )}
+        </>
       )}
     </div>
   );

@@ -80,11 +80,8 @@ function PastNews({ token, BASE_URL }) {
         />
         <button
           onClick={() => toggleSort('date')}
-          style={{
-            padding: '8px 12px', borderRadius: '4px', border: `1px solid ${sortBy === 'date' ? '#007bff' : '#ddd'}`,
-            backgroundColor: sortBy === 'date' ? '#e7f0ff' : 'white', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', color: 'black', gap: '5px'
-          }}
+          className={`ps-chip-btn ${sortBy === 'date' ? 'active' : ''}`}
+          style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
         >
           <span>{t('news.sort_date')}</span>
           {sortBy === 'date' && (sortOrder === 'asc' ? (
@@ -95,11 +92,8 @@ function PastNews({ token, BASE_URL }) {
         </button>
         <button
           onClick={() => toggleSort('name')}
-          style={{
-            padding: '8px 12px', borderRadius: '4px', border: `1px solid ${sortBy === 'name' ? '#007bff' : '#ddd'}`,
-            backgroundColor: sortBy === 'name' ? '#e7f0ff' : 'white', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', color: 'black', gap: '5px'
-          }}
+          className={`ps-chip-btn ${sortBy === 'name' ? 'active' : ''}`}
+          style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
         >
           <span>{t('news.sort_name')}</span>
           {sortBy === 'name' && (sortOrder === 'asc' ? (
