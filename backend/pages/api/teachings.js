@@ -87,6 +87,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     const {
       title,
+      series_name = '',
       speaker = '',
       sermon_date = new Date().toISOString().slice(0, 10),
       duration = '',
@@ -108,6 +109,7 @@ export default async function handler(req, res) {
       const newItem = {
         id: `tch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title: String(title).trim(),
+        series_name: String(series_name || '').trim(),
         speaker: String(speaker).trim(),
         sermon_date,
         duration: String(duration).trim(),
@@ -143,6 +145,10 @@ export default async function handler(req, res) {
       const updated = {
         ...items[index],
         title: updates.title !== undefined ? String(updates.title).trim() : items[index].title,
+        series_name:
+          updates.series_name !== undefined
+            ? String(updates.series_name || '').trim()
+            : items[index].series_name || '',
         speaker: updates.speaker !== undefined ? String(updates.speaker).trim() : items[index].speaker,
         sermon_date: updates.sermon_date !== undefined ? updates.sermon_date : items[index].sermon_date,
         duration: updates.duration !== undefined ? String(updates.duration).trim() : items[index].duration,
