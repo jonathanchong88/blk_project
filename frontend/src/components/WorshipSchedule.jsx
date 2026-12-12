@@ -11,57 +11,67 @@ function WorshipSchedule({ token, BASE_URL }) {
   const [roles, setRoles] = useState([]);
   const [team, setTeam] = useState([]);
   const [blackouts, setBlackouts] = useState([]);
+  const [myBlackouts, setMyBlackouts] = useState([]);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-  
-  // State for the "Add Assignment" modal
+  const [rsvpBusyId, setRsvpBusyId] = useState(null);
+
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [newAssignment, setNewAssignment] = useState({ role_id: '', member_id: '' });
   const [showAllMembers, setShowAllMembers] = useState(false);
+  const [statusBanner, setStatusBanner] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isStudio = location.pathname.startsWith('/studio');
 
   useEffect(() => {
     fetchData();
-  }, [BASE_URL]);
+  }, [BASE_URL, token]);
 
   const fetchData = async () => {
     try {
-      const [eventsRes, scheduleRes, rolesRes, teamRes, blackoutRes] = await Promise.all([
-        fetch(`${BASE_URL}/api/events`),
-        fetch(`${BASE_URL}/api/worship/schedule`),
-        fetch(`${BASE_URL}/api/worship/roles`),
-        fetch(`${BASE_URL}/api/worship/team`),
-        fetch(`${BASE_URL}/api/worship/blackout`).catch(() => null)
-      ]);
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const [eventsRes, scheduleRes, rolesRes, teamRes, blackoutRes, profileRes, myBoRes] =
+        await Promise.all([
+          fetch(`${BASE_URL}/api/events`),
+          fetch(`${BASE_URL}/api/worship/schedule`),
+          fetch(`${BASE_URL}/api/worship/roles`),
+          fetch(`${BASE_URL}/api/worship/team`),
+          fetch(`${BASE_URL}/api/worship/blackout`).catch(() => null),
+          token ? fetch(`${BASE_URL}/api/profile`, { headers }).catch(() => null) : Promise.resolve(null),
+          token ? fetch(`${BASE_URL}/api/worship/blackout?mine=1`, { headers }).catch(() => null) : Promise.resolve(null),
+        ]);
 
       if (blackoutRes?.ok) {
         const boData = await blackoutRes.json();
         setBlackouts(Array.isArray(boData) ? boData : []);
       }
+      if (myBoRes?.ok) {
+        const myBo = await myBoRes.json();
+        setMyBlackouts(Array.isArray(myBo) ? myBo : []);
+      }
+      if (profileRes?.ok) {
+        setProfile(await profileRes.json());
+      }
 
       if (eventsRes.ok && scheduleRes.ok && rolesRes.ok && teamRes.ok) {
-        const eventsData = await eventsRes.json();
-        const scheduleData = await scheduleRes.json();
-        const rolesData = await rolesRes.json();
-        const teamData = await teamRes.json();
+        const [eventsData, scheduleData, rolesData, teamData] = await Promise.all([
+          eventsRes.json(),
+          scheduleRes.json(),
+          rolesRes.json(),
+          teamRes.json(),
+        ]);
 
-        // Filter for upcoming events only
-        const upcomingEvents = eventsData
-          .filter(e => new Date(e.date) >= new Date().setHours(0,0,0,0))
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const upcomingEvents = (Array.isArray(eventsData) ? eventsData : [])
+          .filter((e) => new Date(e.date) >= todayStart)
           .sort((a, b) => new Date(a.date) - new Date(b.date));
 
         setEvents(upcomingEvents);
-        setSchedule(scheduleData);
-        setRoles(rolesData);
-        setTeam(teamData);
-      } else {
-        console.error('Failed to fetch schedule data', {
-            events: eventsRes.status,
-            schedule: scheduleRes.status,
-            roles: rolesRes.status,
-            team: teamRes.status
-        });
+        setSchedule(Array.isArray(scheduleData) ? scheduleData : []);
+        setRoles(Array.isArray(rolesData) ? rolesData : []);
+        setTeam(Array.isArray(teamData) ? teamData : []);
       }
     } catch (error) {
       console.error('Error loading schedule data:', error);
@@ -70,14 +80,46 @@ function WorshipSchedule({ token, BASE_URL }) {
     }
   };
 
+  const handleRsvp = async (entryId, nextStatus) => {
+    setRsvpBusyId(entryId);
+    setStatusBanner(null);
+    try {
+      const res = await fetch(`${BASE_URL}/api/worship/schedule`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ id: entryId, rsvp_status: nextStatus }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update RSVP');
+      }
+      const updated = await res.json();
+      setSchedule((prev) =>
+        prev.map((s) => (s.id === entryId ? { ...s, rsvp_status: updated.rsvp_status || nextStatus } : s))
+      );
+      setStatusBanner({
+        type: 'success',
+        text: nextStatus === 'confirmed' ? t('worship.status_confirmed') : t('worship.status_declined'),
+      });
+    } catch (err) {
+      setStatusBanner({ type: 'error', text: err.message });
+    } finally {
+      setRsvpBusyId(null);
+    }
+  };
+
   const handleAssign = async (e) => {
     e.preventDefault();
     if (!selectedEvent || !newAssignment.role_id || !newAssignment.member_id) return;
 
-    // Check for duplicates
-    const isDuplicate = schedule.some(s => s.event_id === selectedEvent.id && s.member.id == newAssignment.member_id);
+    const isDuplicate = schedule.some(
+      (s) => s.event_id === selectedEvent.id && s.member?.id == newAssignment.member_id
+    );
     if (isDuplicate) {
-      alert('This member is already assigned to this event.');
+      setStatusBanner({ type: 'info', text: 'This member is already assigned to this event.' });
       return;
     }
 
@@ -86,21 +128,20 @@ function WorshipSchedule({ token, BASE_URL }) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           event_id: selectedEvent.id,
-          ...newAssignment
-        })
+          ...newAssignment,
+        }),
       });
 
       if (response.ok) {
         const newEntry = await response.json();
         setSchedule([...schedule, newEntry]);
         setNewAssignment({ role_id: '', member_id: '' });
-        // Keep modal open to add more people
       } else {
-        alert('Failed to assign member');
+        setStatusBanner({ type: 'error', text: 'Failed to assign member' });
       }
     } catch (error) {
       console.error(error);
@@ -112,229 +153,317 @@ function WorshipSchedule({ token, BASE_URL }) {
     try {
       const response = await fetch(`${BASE_URL}/api/worship/schedule?id=${entryId}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
-        setSchedule(schedule.filter(s => s.id !== entryId));
+        setSchedule(schedule.filter((s) => s.id !== entryId));
       }
     } catch (error) {
       console.error(error);
     }
   };
 
-  if (loading) return <div>Loading schedule...</div>;
-
-  // Helper to filter members based on selected role
   const getFilteredMembers = () => {
     if (!newAssignment.role_id || showAllMembers) return team;
-    
-    const selectedRoleObj = roles.find(r => r.id == newAssignment.role_id);
-    if (!selectedRoleObj) return team;
-
-    // Filter members who have this role name in their roles array
-    return team.filter(m => m.roles && m.roles.includes(selectedRoleObj.name));
+    const roleObj = roles.find((r) => String(r.id) === String(newAssignment.role_id));
+    if (!roleObj) return team;
+    return team.filter((m) => Array.isArray(m.roles) && m.roles.includes(roleObj.name));
   };
 
-  // Group events by month
-  const groupedEvents = events.reduce((groups, event) => {
-    const date = new Date(event.date);
-    const monthYear = date.toLocaleString('default', { month: 'long', year: 'numeric' });
-    if (!groups[monthYear]) groups[monthYear] = [];
-    groups[monthYear].push(event);
-    return groups;
-  }, {});
+  const getStatusMeta = (status) => {
+    if (status === 'confirmed') return { label: t('worship.status_confirmed'), cls: 'confirmed' };
+    if (status === 'declined') return { label: t('worship.status_declined'), cls: 'declined' };
+    return { label: t('worship.status_pending'), cls: 'pending' };
+  };
+
+  if (loading) return <div style={{ padding: '20px' }}>Loading schedule...</div>;
+
+  // Find current user's next upcoming serving assignment for the dark hero card
+  const myEmail = (profile?.email || profile?.username || '').trim().toLowerCase();
+  const myName = (profile?.name || '').trim().toLowerCase();
+  const nextServing = profile
+    ? events
+        .map((ev) => {
+          const entry = schedule.find((s) => {
+            if (String(s.event_id) !== String(ev.id)) return false;
+            const eMail = (s.member?.email || '').trim().toLowerCase();
+            if (eMail && myEmail && eMail === myEmail) return true;
+            const eName = (s.member?.name || '').trim().toLowerCase();
+            return !eMail && myName && eName && eName === myName;
+          });
+          return entry ? { event: ev, entry } : null;
+        })
+        .find(Boolean)
+    : null;
 
   return (
-    <div className="events-container">
-      <div className="events-header">
-        <h2>Worship Schedule</h2>
+    <div className="ps-ws-page">
+      {/* Top Bar */}
+      <div className="ps-ws-topbar">
+        <button
+          type="button"
+          className="ps-ws-back"
+          onClick={() => navigate(isStudio ? '/studio/worship' : '/')}
+        >
+          ← {t('worship.back_team')}
+        </button>
         {token && (
-          <button 
-            className="view-all-btn"
+          <button
+            type="button"
+            className="ps-btn-primary"
+            style={{ padding: '6px 12px', fontSize: '12px' }}
             onClick={() => navigate('/events/create', { state: { from: 'worship' } })}
           >
             + Create Event
           </button>
         )}
       </div>
-      
-      {events.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#888', background: '#f9f9f9', borderRadius: '8px' }}>
-          <p style={{ fontSize: '1.1rem', marginBottom: '10px' }}>No upcoming events found.</p>
-          <p style={{ fontSize: '0.9rem' }}>Create an event first to schedule a team.</p>
-          {token && (
-            <button 
-              onClick={() => navigate('/events/create', { state: { from: 'worship' } })}
-              style={{ marginTop: '15px', padding: '8px 16px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-            >
-              Plan New Service
-            </button>
-          )}
-        </div>
-      ) : (
-        Object.entries(groupedEvents).map(([month, monthEvents]) => (
-          <div key={month} style={{ marginBottom: '40px' }}>
-            <h3 style={{ 
-              borderBottom: '2px solid #eee', 
-              paddingBottom: '10px', 
-              color: '#555', 
-              marginBottom: '20px',
-              fontSize: '1.1rem',
-              textTransform: 'uppercase',
-              letterSpacing: '1px'
-            }}>
-              {month}
-            </h3>
-            <div style={{ display: 'grid', gap: '20px' }}>
-              {monthEvents.map(event => {
-                const eventSchedule = schedule.filter(s => s.event_id === event.id);
-                
-                return (
-                  <div key={event.id} className="event-card" style={{ 
-                    cursor: 'default', 
-                    display: 'block', 
-                    borderLeft: '4px solid #007bff',
-                    padding: '20px'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
-                      <div>
-                        <h3 style={{ margin: '0 0 5px 0', fontSize: '1.3rem' }}>{event.title}</h3>
-                        <div style={{ color: '#666', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                          {new Date(event.date).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                        </div>
-                      </div>
-                      {token && (
-                        <button 
-                          onClick={() =>
-                            navigate(
-                              isStudio
-                                ? `/studio/worship/planner/${event.id}`
-                                : `/worship/planner/${event.id}`
-                            )
-                          }
-                          style={{ 
-                            padding: '6px 12px', 
-                            fontSize: '0.85rem', 
-                            cursor: 'pointer',
-                            backgroundColor: '#f0f7ff',
-                            color: '#007bff',
-                            border: '1px solid #cce5ff',
-                            borderRadius: '4px',
-                            fontWeight: '500'
-                          }}
-                        >
-                          Plan Service
-                        </button>
-                      )}
-                    </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '12px' }}>
-                      {eventSchedule.length === 0 && <div style={{ color: '#999', fontStyle: 'italic', padding: '10px 0' }}>No team assigned yet</div>}
-                      {eventSchedule.map(entry => (
-                        <div key={entry.id} style={{ 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'space-between',
-                          background: 'white', 
-                          border: '1px solid #eee',
-                          padding: '10px 12px', 
-                          borderRadius: '6px',
-                          boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div style={{ 
-                              width: '36px', height: '36px', borderRadius: '50%', background: '#e3f2fd', color: '#1565c0',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', fontWeight: 'bold',
-                              flexShrink: 0
-                            }}>
-                              {entry.role.name.charAt(0)}
-                            </div>
-                            <div>
-                              <div style={{ fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>{entry.role.name}</div>
-                              <div style={{ fontWeight: '500', color: '#333', fontSize: '0.95rem' }}>{entry.member.name}</div>
-                            </div>
-                          </div>
-                          {token && (
-                            <button 
-                              onClick={() => handleDelete(entry.id)}
-                              style={{ 
-                                border: 'none', 
-                                background: 'none', 
-                                color: '#ff4757', 
-                                cursor: 'pointer', 
-                                padding: '6px',
-                                opacity: 0.6,
-                                transition: 'opacity 0.2s'
-                              }}
-                              onMouseEnter={(e) => e.target.style.opacity = 1}
-                              onMouseLeave={(e) => e.target.style.opacity = 0.6}
-                              title="Remove assignment"
-                            >
-                              ✕
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
+        </div>
       )}
 
+      {/* PWA 11 NextServingCard */}
+      {nextServing && (
+        <section className="ps-ws-hero" data-testid="ws-next-serving-card">
+          <div className="ps-ws-hero-top">
+            <span className="ps-ws-eyebrow">{t('worship.next_serving')}</span>
+            <span className="ps-ws-hero-date">
+              {new Date(nextServing.event.date).toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </span>
+          </div>
+          <h2 className="ps-ws-hero-title">
+            {nextServing.entry.role?.name || 'Worship'} • {nextServing.event.title}
+          </h2>
+          <p className="ps-ws-hero-meta">
+            {new Date(nextServing.event.date).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            {nextServing.event.location ? ` • ${nextServing.event.location}` : ''}
+          </p>
+          <div className="ps-ws-hero-actions">
+            <button
+              type="button"
+              className="ps-ws-accept-btn"
+              disabled={rsvpBusyId === nextServing.entry.id}
+              onClick={() => handleRsvp(nextServing.entry.id, 'confirmed')}
+            >
+              {t('worship.accept_cta')}
+            </button>
+            <button
+              type="button"
+              className="ps-ws-decline-btn"
+              disabled={rsvpBusyId === nextServing.entry.id}
+              onClick={() => handleRsvp(nextServing.entry.id, 'declined')}
+            >
+              {t('worship.decline_cta')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* PWA 11 BandRosterCards */}
+      {events.length === 0 ? (
+        <div className="ps-ws-card" style={{ textAlign: 'center', color: '#71717a' }}>
+          <p style={{ margin: 0, fontSize: '13px' }}>No upcoming events found.</p>
+        </div>
+      ) : (
+        events.map((event) => {
+          const eventSchedule = schedule.filter((s) => String(s.event_id) === String(event.id));
+          return (
+            <section key={event.id} className="ps-ws-card">
+              <div className="ps-ws-card-head">
+                <div>
+                  <h3 className="ps-ws-card-title">{event.title}</h3>
+                  <span className="ps-ws-card-meta">
+                    {new Date(event.date).toLocaleDateString('en-US', {
+                      weekday: 'short',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                {token && (
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      className="ps-btn-outline"
+                      style={{ padding: '4px 10px', fontSize: '11px' }}
+                      onClick={() =>
+                        navigate(
+                          isStudio
+                            ? `/studio/worship/planner/${event.id}`
+                            : `/worship/planner/${event.id}`
+                        )
+                      }
+                    >
+                      Plan Service
+                    </button>
+                    {isStudio && (
+                      <button
+                        type="button"
+                        className="ps-btn-primary"
+                        style={{ padding: '4px 10px', fontSize: '11px' }}
+                        onClick={() => setSelectedEvent(event)}
+                      >
+                        + Assign
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {eventSchedule.length === 0 ? (
+                <p style={{ margin: 0, fontSize: '12px', color: '#71717a' }}>
+                  No band members assigned yet.
+                </p>
+              ) : (
+                eventSchedule.map((entry) => {
+                  const statusMeta = getStatusMeta(entry.rsvp_status);
+                  return (
+                    <div key={entry.id} className="ps-ws-roster-row">
+                      <div>
+                        <div className="ps-ws-roster-name">{entry.member?.name || 'Member'}</div>
+                        <div className="ps-ws-roster-role">{entry.role?.name || 'Worship'}</div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span className={`ps-ws-status-pill ${statusMeta.cls}`}>
+                          {statusMeta.label}
+                        </span>
+                        {token && isStudio && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(entry.id)}
+                            style={{
+                              border: 'none',
+                              background: 'none',
+                              color: '#ff4757',
+                              cursor: 'pointer',
+                              fontSize: '14px',
+                              padding: '0 4px',
+                            }}
+                            title="Remove assignment"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </section>
+          );
+        })
+      )}
+
+      {/* PWA 11 BlackoutCard */}
+      {token && (
+        <section className="ps-ws-blackout-card" data-testid="ws-blackout-card">
+          <div>
+            <div className="ps-ws-blackout-title">{t('profile.blackout_title')}</div>
+            <div className="ps-ws-blackout-sub">
+              {myBlackouts.length > 0
+                ? `${myBlackouts[0].start_date}${
+                    myBlackouts[0].end_date && myBlackouts[0].end_date !== myBlackouts[0].start_date
+                      ? ` – ${myBlackouts[0].end_date}`
+                      : ''
+                  }${myBlackouts.length > 1 ? ` (+${myBlackouts.length - 1})` : ''}`
+                : t('profile.blackout_empty')}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="ps-ws-manage-btn"
+            onClick={() => navigate('/profile')}
+          >
+            {t('worship.manage_cta')}
+          </button>
+        </section>
+      )}
+
+      {/* Assign Member Modal */}
       {selectedEvent && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
-          display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
-        }}>
-          <div style={{ 
-            backgroundColor: 'white', 
-            padding: '30px', 
-            borderRadius: '12px', 
-            width: '90%', 
-            maxWidth: '500px',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
-          }}>
-            <h3 style={{ marginTop: 0, marginBottom: '20px', borderBottom: '1px solid #eee', paddingBottom: '15px' }}>
-              Manage Team: <span style={{ color: '#007bff' }}>{selectedEvent.title}</span>
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: 'white',
+              padding: '24px',
+              borderRadius: '14px',
+              width: '90%',
+              maxWidth: '460px',
+            }}
+          >
+            <h3 style={{ marginTop: 0, marginBottom: '16px' }}>
+              Manage Team: <span style={{ color: 'var(--ps-orange, #FE5708)' }}>{selectedEvent.title}</span>
             </h3>
             <form onSubmit={handleAssign} className="event-form">
-              <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', fontSize: '0.9rem' }}>Role</label>
-              <select 
-                value={newAssignment.role_id} 
-                onChange={e => setNewAssignment({...newAssignment, role_id: e.target.value})}
+              <label style={{ display: 'block', marginBottom: '5px', fontWeight: 600, fontSize: '0.9rem' }}>
+                Role
+              </label>
+              <select
+                value={newAssignment.role_id}
+                onChange={(e) => setNewAssignment({ ...newAssignment, role_id: e.target.value })}
                 required
-                style={{ width: '100%', padding: '10px', marginBottom: '15px', borderRadius: '6px', border: '1px solid #ddd' }}
+                style={{ width: '100%', padding: '10px', marginBottom: '14px', borderRadius: '8px', border: '1px solid #ddd' }}
               >
                 <option value="">Select Role...</option>
-                {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                {roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
               </select>
 
               <div style={{ marginBottom: '5px', fontSize: '0.9rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label style={{ fontWeight: '500' }}>Member</label>
-                <label style={{ cursor: 'pointer', color: '#007bff' }}>
-                  <input 
-                    type="checkbox" 
-                    checked={showAllMembers} 
-                    onChange={e => setShowAllMembers(e.target.checked)}
+                <label style={{ fontWeight: 600 }}>Member</label>
+                <label style={{ cursor: 'pointer', color: 'var(--ps-orange, #FE5708)' }}>
+                  <input
+                    type="checkbox"
+                    checked={showAllMembers}
+                    onChange={(e) => setShowAllMembers(e.target.checked)}
                     style={{ marginRight: '5px' }}
                   />
                   Show all
                 </label>
               </div>
-              <select 
-                value={newAssignment.member_id} 
-                onChange={e => setNewAssignment({...newAssignment, member_id: e.target.value})}
+              <select
+                value={newAssignment.member_id}
+                onChange={(e) => setNewAssignment({ ...newAssignment, member_id: e.target.value })}
                 required
-                style={{ width: '100%', padding: '10px', marginBottom: '25px', borderRadius: '6px', border: '1px solid #ddd' }}
+                style={{ width: '100%', padding: '10px', marginBottom: '16px', borderRadius: '8px', border: '1px solid #ddd' }}
               >
                 <option value="">Select Member...</option>
-                {getFilteredMembers().map(m => {
-                  const isAssigned = schedule.some(s => s.event_id === selectedEvent.id && s.member.id === m.id);
+                {getFilteredMembers().map((m) => {
+                  const isAssigned = schedule.some(
+                    (s) => s.event_id === selectedEvent.id && s.member?.id === m.id
+                  );
                   const conflict = findBlackoutConflict(blackouts, m, selectedEvent.date);
                   return (
                     <option key={m.id} value={m.id} disabled={isAssigned}>
@@ -351,19 +480,38 @@ function WorshipSchedule({ token, BASE_URL }) {
                 const conflict = findBlackoutConflict(blackouts, chosen, selectedEvent.date);
                 if (!conflict) return null;
                 return (
-                  <div style={{ marginTop: '-16px', marginBottom: '16px' }}>
+                  <div style={{ marginBottom: '14px' }}>
                     <span className="ps-blackout-warning-badge" data-testid="schedule-blackout-warning">
                       ⚠ {t('planner.blackout_conflict')}: {conflict.start_date}
-                      {conflict.end_date && conflict.end_date !== conflict.start_date ? ` – ${conflict.end_date}` : ''}
+                      {conflict.end_date && conflict.end_date !== conflict.start_date
+                        ? ` – ${conflict.end_date}`
+                        : ''}
                       {conflict.reason ? ` (${conflict.reason})` : ''}
                     </span>
                   </div>
                 );
               })()}
 
-              <div style={{ display: 'flex', gap: '12px', marginTop: '10px' }}>
-                <button type="button" onClick={() => setSelectedEvent(null)} style={{ backgroundColor: '#f1f3f5', color: '#495057', border: 'none', flex: 1, padding: '12px', borderRadius: '6px', cursor: 'pointer', fontWeight: '500' }}>Done</button>
-                <button type="submit" style={{ flex: 1, padding: '12px', borderRadius: '6px', cursor: 'pointer', fontWeight: '500', backgroundColor: '#007bff', color: 'white', border: 'none' }}>Assign</button>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(null)}
+                  style={{
+                    backgroundColor: '#f1f3f5',
+                    color: '#495057',
+                    border: 'none',
+                    flex: 1,
+                    padding: '10px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                  }}
+                >
+                  Done
+                </button>
+                <button type="submit" className="ps-btn-primary" style={{ flex: 1, padding: '10px' }}>
+                  Assign
+                </button>
               </div>
             </form>
           </div>

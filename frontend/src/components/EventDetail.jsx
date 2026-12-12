@@ -28,6 +28,7 @@ function EventDetail({ token, BASE_URL }) {
     const [checkingIn, setCheckingIn] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
     const [guestCount, setGuestCount] = useState(0);
+    const [statusBanner, setStatusBanner] = useState(null); // { type: 'success'|'error'|'info', text: string }
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -189,7 +190,7 @@ function EventDetail({ token, BASE_URL }) {
 
     const handleAttend = async () => {
         if (!token) {
-            alert(t('events.login_to_rsvp'));
+            setStatusBanner({ type: 'info', text: t('events.login_to_rsvp') });
             return;
         }
         try {
@@ -224,7 +225,7 @@ function EventDetail({ token, BASE_URL }) {
 
     const toggleLike = async () => {
         if (!token) {
-            alert("Please login to like events");
+            setStatusBanner({ type: 'info', text: t('home.alert.login_to_like') });
             return;
         }
 
@@ -261,7 +262,7 @@ function EventDetail({ token, BASE_URL }) {
             if (response.ok) {
                 navigate('/events');
             } else {
-                alert('Failed to delete event');
+                setStatusBanner({ type: 'error', text: 'Failed to delete event' });
             }
         } catch (error) {
             console.error('Error deleting event:', error);
@@ -272,7 +273,7 @@ function EventDetail({ token, BASE_URL }) {
         try {
             const shareUrl = `${BASE_URL}/share/event/${id}`;
             await navigator.clipboard.writeText(shareUrl);
-            alert('Link copied to clipboard! Share this link to see a preview on WhatsApp.');
+            setStatusBanner({ type: 'success', text: 'Link copied to clipboard! Share this link to see a preview on WhatsApp.' });
         } catch (error) {
             console.error('Error copying link:', error);
         }
@@ -435,10 +436,31 @@ function EventDetail({ token, BASE_URL }) {
         return tDate >= sDate && tDate <= eDate;
     })();
 
+    const myAttendance = attendees.find(u => String(u.id) === String(currentUserId));
+    const myGuests = myAttendance?.guest_count ?? event.guest_count ?? 0;
+    const myStatus = myAttendance?.registration_status ?? event.registration_status ?? 'confirmed';
+    const hasCapacity = event.max_capacity != null && Number(event.max_capacity) > 0;
+    const remainingSeats = hasCapacity
+        ? event.remaining_seats != null
+            ? event.remaining_seats
+            : Math.max(0, Number(event.max_capacity) - (event.registered_headcount ?? attendees.length))
+        : null;
+    const isFull = hasCapacity ? Boolean(event.is_full ?? remainingSeats <= 0) : false;
+    const heroImageUrl = event.image_url
+        ? (event.image_url.startsWith('http') ? event.image_url : `${BASE_URL}${event.image_url}`)
+        : null;
+    const formattedHeroDate = `${new Date(event.date).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    })} • ${new Date(event.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
     return (
-        <div className="event-detail-container">
-            <div className="event-detail-actions">
-                <button onClick={() => navigate(-1)} className="back-btn">← Back</button>
+        <div className="ps-ed-page">
+            <div className="ps-ed-topbar">
+                <button type="button" onClick={() => navigate('/events')} className="ps-ed-back">
+                    ← {t('nav.events')}
+                </button>
                 <div className="action-buttons">
                     <button onClick={toggleLike} className={`icon-btn like-icon-btn ${isLiked ? 'liked' : ''}`} title="Like">
                         <svg className="like-icon" viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -448,7 +470,7 @@ function EventDetail({ token, BASE_URL }) {
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                     </button>
                     {token && ['admin', 'editor', 'developer'].includes(userRole) && (
-                        <button onClick={() => navigate(`/events/${id}/edit`)} className="icon-btn" title="Edit Event" style={{ color: '#007bff' }}>
+                        <button onClick={() => navigate(`/events/${id}/edit`)} className="icon-btn" title="Edit Event" style={{ color: 'var(--ps-orange, #FE5708)' }}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                         </button>
                     )}
@@ -459,132 +481,152 @@ function EventDetail({ token, BASE_URL }) {
                     )}
                 </div>
             </div>
-            <div className="event-detail-header" style={{ backgroundImage: `url(${event.image_url ? (event.image_url.startsWith('http') ? event.image_url : `${BASE_URL}${event.image_url}`) : 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80'})` }}>
-                <div className="event-detail-title">
-                    <h1>{event.title}</h1>
-                    <span className="event-date">
-                        {new Date(event.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at {new Date(event.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                        {event.end_date && (
-                            <>
-                                {' - '}
-                                {new Date(event.date).toDateString() !== new Date(event.end_date).toDateString() && (
-                                    <>
-                                        {new Date(event.end_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}{' at '}
-                                    </>
-                                )}
-                                {new Date(event.end_date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                            </>
+            {statusBanner && (
+                <div className={`ps-inline-banner ${statusBanner.type}`} role="status" data-testid="event-detail-banner">
+                    <span>{statusBanner.text}</span>
+                    <button
+                        type="button"
+                        className="ps-inline-banner-close"
+                        aria-label="Dismiss"
+                        onClick={() => setStatusBanner(null)}
+                    >
+                        ×
+                    </button>
+                </div>
+            )}
+
+            {/* PWA 09 EventHero */}
+            <section className="ps-ed-hero" data-testid="event-detail-hero">
+                {heroImageUrl && (
+                    <div
+                        className="ps-ed-hero-bg"
+                        style={{ backgroundImage: `url(${heroImageUrl})` }}
+                        aria-hidden="true"
+                    />
+                )}
+                <div className="ps-ed-hero-inner">
+                    <div className="ps-ed-badges">
+                        <span className="ps-ed-type-pill">{t('events.detail_badge')}</span>
+                        {hasCapacity && !isPastEvent && (
+                            <span
+                                className={`ps-ed-cap-pill ${isFull ? 'full' : ''}`}
+                                data-testid="detail-capacity-badge"
+                            >
+                                {isFull ? t('events.full_waitlist') : t('events.seats_left', { count: remainingSeats })}
+                            </span>
                         )}
+                    </div>
+                    <h1 className="ps-ed-hero-title">{event.title}</h1>
+                    <p className="ps-ed-hero-meta">
+                        {formattedHeroDate} • {event.location || 'LCMS Balakong'}
+                    </p>
+                </div>
+            </section>
+
+            {/* PWA 09 RsvpCard */}
+            <section className="ps-ed-card" aria-label={t('events.detail_registration')}>
+                <div className="ps-ed-card-head">
+                    <h2 className="ps-ed-card-title">{t('events.detail_registration')}</h2>
+                    <span
+                        className={`ps-ed-status-pill ${
+                            isAttending
+                                ? myStatus === 'waitlisted'
+                                    ? 'waitlisted'
+                                    : 'confirmed'
+                                : ''
+                        }`}
+                    >
+                        {isAttending
+                            ? myStatus === 'waitlisted'
+                                ? t('events.waitlisted')
+                                : t('events.detail_status_confirmed')
+                            : t('events.detail_status_open')}
                     </span>
                 </div>
-            </div>
-            <div className="event-detail-content">
-                <div className="event-info-card">
-                    <h3>Details</h3>
-                    <p><strong>Location:</strong> {event.location || 'Online'}</p>
-                    <p className="event-description">{event.description}</p>
-                </div>
-                <div style={{ marginTop: '20px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    {(() => {
-                        const myAttendance = attendees.find(u => String(u.id) === String(currentUserId));
-                        const myGuests = myAttendance?.guest_count ?? event.guest_count ?? 0;
-                        const myStatus = myAttendance?.registration_status ?? event.registration_status ?? 'confirmed';
-                        const hasCapacity = event.max_capacity != null && Number(event.max_capacity) > 0;
-                        const remainingSeats = hasCapacity
-                            ? event.remaining_seats != null
-                                ? event.remaining_seats
-                                : Math.max(0, Number(event.max_capacity) - (event.registered_headcount ?? attendees.length))
-                            : null;
-                        const isFull = hasCapacity ? Boolean(event.is_full ?? remainingSeats <= 0) : false;
 
-                        return (
-                            <>
-                                {hasCapacity && !isPastEvent && (
-                                    <span className={`ps-capacity-badge ${isFull ? 'full' : ''}`} data-testid="detail-capacity-badge">
-                                        {isFull ? t('events.full_waitlist') : t('events.seats_left', { count: remainingSeats })}
-                                    </span>
-                                )}
-                                {!isAttending && !isPastEvent && (
-                                    <div className="ps-guest-stepper" aria-label={t('events.guests_label')}>
-                                        <span>{t('events.guests_label')}</span>
-                                        <button
-                                            type="button"
-                                            className="ps-guest-stepper-btn"
-                                            aria-label="Decrease guests"
-                                            disabled={guestCount <= 0}
-                                            onClick={() => setGuestCount(c => Math.max(0, c - 1))}
-                                        >
-                                            -
-                                        </button>
-                                        <span className="ps-guest-stepper-value" data-testid="detail-guest-count">
-                                            {guestCount}
-                                        </span>
-                                        <button
-                                            type="button"
-                                            className="ps-guest-stepper-btn"
-                                            aria-label="Increase guests"
-                                            disabled={guestCount >= 5}
-                                            onClick={() => setGuestCount(c => Math.min(5, c + 1))}
-                                        >
-                                            +
-                                        </button>
-                                    </div>
-                                )}
-                                <button
-                                    onClick={handleAttend}
-                                    className={`attend-btn ${isAttending ? 'attending' : ''}`}
-                                    disabled={isPastEvent}
-                                    style={isPastEvent ? { opacity: 0.6, cursor: 'not-allowed' } : {}}
-                                >
-                                    {isAttending
-                                        ? `${myStatus === 'waitlisted' ? t('events.waitlisted') : t('events.going')}${myGuests > 0 ? ` (+${myGuests})` : ''}`
-                                        : isFull
-                                        ? t('events.join_waitlist')
-                                        : t('events.rsvp_cta')}
-                                </button>
-                                {token && isAttending && !isPastEvent && currentUserId && (
-                                    <button type="button" className="ps-qr-trigger-btn" onClick={() => setShowQrModal(true)}>
-                                        {t('events.view_qr_pass')}
-                                    </button>
-                                )}
-                            </>
-                        );
-                    })()}
-                </div>
-                {token && isAttending && !isPastEvent && currentUserId && (() => {
-                    const myAttendance = attendees.find(u => String(u.id) === String(currentUserId));
-                    const myGuests = myAttendance?.guest_count ?? event.guest_count ?? 0;
-                    const myStatus = myAttendance?.registration_status ?? event.registration_status ?? 'confirmed';
-                    return (
+                {!isAttending && !isPastEvent && (
+                    <div className="ps-ed-stepper-row" aria-label={t('events.guests_label')}>
+                        <span>{t('events.guests_label')}</span>
+                        <div className="ps-ed-stepper-ctrl">
+                            <button
+                                type="button"
+                                className="ps-ed-stepper-btn"
+                                aria-label="Decrease guests"
+                                disabled={guestCount <= 0}
+                                onClick={() => setGuestCount(c => Math.max(0, c - 1))}
+                            >
+                                −
+                            </button>
+                            <span className="ps-ed-stepper-val" data-testid="detail-guest-count">
+                                {guestCount}
+                            </span>
+                            <button
+                                type="button"
+                                className="ps-ed-stepper-btn"
+                                aria-label="Increase guests"
+                                disabled={guestCount >= 5}
+                                onClick={() => setGuestCount(c => Math.min(5, c + 1))}
+                            >
+                                +
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {isAttending && token && !isPastEvent && currentUserId ? (
                     <>
-                        <QrCheckInPass
-                            eventId={event.id}
-                            eventTitle={event.title}
-                            eventDate={event.date}
-                            userId={currentUserId}
-                            memberName={currentUserName}
-                            memberRole={userRole}
-                            checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
-                            guestCount={myGuests}
-                            registrationStatus={myStatus}
-                        />
-                        <QrCheckInPassModal
-                            isOpen={showQrModal}
-                            onClose={() => setShowQrModal(false)}
-                            eventId={event.id}
-                            eventTitle={event.title}
-                            eventDate={event.date}
-                            userId={currentUserId}
-                            memberName={currentUserName}
-                            memberRole={userRole}
-                            checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
-                            guestCount={myGuests}
-                            registrationStatus={myStatus}
-                        />
+                        <button
+                            type="button"
+                            className="ps-ed-cta-btn"
+                            onClick={() => setShowQrModal(true)}
+                        >
+                            {t('events.detail_show_qr', { count: 1 + myGuests })}
+                        </button>
+                        <button
+                            type="button"
+                            className="ps-ed-cancel-btn"
+                            onClick={handleAttend}
+                        >
+                            {t('events.detail_cancel_rsvp')}
+                        </button>
                     </>
-                    );
-                })()}
-            </div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={handleAttend}
+                        className="ps-ed-cta-btn"
+                        disabled={isPastEvent}
+                    >
+                        {isAttending
+                            ? `${myStatus === 'waitlisted' ? t('events.waitlisted') : t('events.going')}${myGuests > 0 ? ` (+${myGuests})` : ''}`
+                            : isFull
+                            ? t('events.join_waitlist')
+                            : t('events.rsvp_cta')}
+                    </button>
+                )}
+
+                {token && isAttending && !isPastEvent && currentUserId && (
+                    <QrCheckInPassModal
+                        isOpen={showQrModal}
+                        onClose={() => setShowQrModal(false)}
+                        eventId={event.id}
+                        eventTitle={event.title}
+                        eventDate={event.date}
+                        userId={currentUserId}
+                        memberName={currentUserName}
+                        memberRole={userRole}
+                        checkedIn={checkInList.some(c => c.id === currentUserId && c.checked_in)}
+                        guestCount={myGuests}
+                        registrationStatus={myStatus}
+                    />
+                )}
+            </section>
+
+            {/* PWA 09 AboutCard */}
+            <section className="ps-ed-card" aria-label={t('events.detail_about')}>
+                <h2 className="ps-ed-card-title">{t('events.detail_about')}</h2>
+                <p className="ps-ed-about-text">{event.description || event.location || 'LCMS Balakong'}</p>
+            </section>
 
             {token && ['admin', 'editor', 'developer'].includes(userRole) && (
                 <div className="event-info-card" style={{ marginTop: '20px', padding: 0, overflow: 'hidden' }}>
@@ -669,97 +711,70 @@ function EventDetail({ token, BASE_URL }) {
                 </div>
             )}
 
-            <div className="event-info-card" style={{ marginTop: '20px', padding: 0, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 20px', borderBottom: '1px solid #eee', backgroundColor: '#fff' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#2c3e50' }}>Worship Setlist</h3>
-                    {token && ['admin', 'editor', 'developer'].includes(userRole) && !isPastEvent && (
-                        <button 
-                            onClick={() => { setShowSongModal(true); fetchAllSongs(); }}
-                            style={{ 
-                                padding: '6px 12px', 
-                                fontSize: '0.85rem', 
-                                cursor: 'pointer', 
-                                backgroundColor: '#e3f2fd', 
-                                color: '#1565c0', 
-                                border: 'none', 
-                                borderRadius: '4px',
-                                fontWeight: '500'
-                            }}
-                        >
-                            + Add Song
-                        </button>
-                    )}
+            {/* PWA 09 SetlistCard */}
+            <section className="ps-ed-card" aria-label={t('events.detail_setlist')}>
+                <div className="ps-ed-card-head">
+                    <h2 className="ps-ed-card-title">{t('events.detail_setlist')}</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {setlist.length > 0 && (
+                            <span className="ps-ed-setlist-count">
+                                {t('events.detail_songs_count', { count: setlist.length })}
+                            </span>
+                        )}
+                        {token && ['admin', 'editor', 'developer'].includes(userRole) && !isPastEvent && (
+                            <button
+                                type="button"
+                                className="ps-btn-outline"
+                                onClick={() => { setShowSongModal(true); fetchAllSongs(); }}
+                                style={{ padding: '4px 10px', fontSize: '11px' }}
+                            >
+                                + Add Song
+                            </button>
+                        )}
+                    </div>
                 </div>
                 {setlist.length === 0 ? (
-                    <div style={{ padding: '30px', textAlign: 'center', color: '#888', fontStyle: 'italic' }}>No songs added yet.</div>
+                    <p className="ps-ed-about-text">No songs added yet.</p>
                 ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className="ps-ed-setlist-rows">
                         {setlist.map((entry, index) => (
-                            <div key={entry.id} style={{ 
-                                display: 'flex', 
-                                alignItems: 'center', 
-                                padding: '12px 20px', 
-                                backgroundColor: 'white', 
-                                borderBottom: '1px solid #f0f0f0',
-                                transition: 'background-color 0.2s'
-                            }}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f8f9fa'}
-                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+                            <div
+                                key={entry.id}
+                                className="ps-ed-song-row"
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => navigate(`/worship/songs/${entry.song.id}`)}
                             >
-                                {token && ['admin', 'editor', 'developer'].includes(userRole) && (
-                                    <div style={{ display: 'flex', flexDirection: 'column', marginRight: '15px' }}>
-                                        <button onClick={() => handleReorder(index, -1)} disabled={index === 0} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '2px', color: index === 0 ? '#eee' : '#888', lineHeight: 1 }}>▲</button>
-                                        <button onClick={() => handleReorder(index, 1)} disabled={index === setlist.length - 1} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '2px', color: index === setlist.length - 1 ? '#eee' : '#888', lineHeight: 1 }}>▼</button>
-                                    </div>
-                                )}
-                                <div style={{ 
-                                    fontWeight: 'bold', 
-                                    color: '#555', 
-                                    marginRight: '20px', 
-                                    width: '24px', 
-                                    height: '24px', 
-                                    borderRadius: '50%', 
-                                    backgroundColor: '#eee', 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    justifyContent: 'center',
-                                    fontSize: '0.8rem'
-                                }}>{index + 1}</div>
-                                <div style={{ flex: 1, cursor: 'pointer' }} onClick={() => navigate(`/worship/songs/${entry.song.id}`)}>
-                                    <div style={{ fontWeight: '600', color: '#333', fontSize: '1rem' }}>{entry.song.title}</div>
-                                    <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '2px' }}>
-                                        {entry.song.author} 
-                                        <span 
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                if (token && ['admin', 'editor', 'developer'].includes(userRole)) {
-                                                    handleUpdateKey(entry.id, entry.key_note);
-                                                }
-                                            }}
-                                            title="Click to edit key"
-                                            style={{ 
-                                                cursor: token && ['admin', 'editor', 'developer'].includes(userRole) ? 'pointer' : 'default', 
-                                                marginLeft: '8px', 
-                                                color: entry.key_note ? '#fff' : '#999',
-                                                backgroundColor: entry.key_note ? '#007bff' : '#f0f0f0',
-                                                padding: '2px 8px',
-                                                borderRadius: '4px',
-                                                fontSize: '0.75rem',
-                                                fontWeight: 'bold'
-                                            }}
+                                <span style={{ fontSize: '12px', fontWeight: 600, color: '#18181b', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {index + 1}. {entry.song.title}
+                                </span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                                    <span
+                                        className="ps-ed-song-key"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (token && ['admin', 'editor', 'developer'].includes(userRole)) {
+                                                handleUpdateKey(entry.id, entry.key_note);
+                                            }
+                                        }}
+                                        title="Click to edit key"
+                                    >
+                                        {entry.key_note ? `Key ${entry.key_note}` : '+ Key'}
+                                    </span>
+                                    {token && ['admin', 'editor', 'developer'].includes(userRole) && (
+                                        <button
+                                            type="button"
+                                            onClick={(e) => { e.stopPropagation(); handleRemoveSong(entry.id); }}
+                                            style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer', fontSize: '1rem', padding: '0 2px', lineHeight: 1 }}
                                         >
-                                            {entry.key_note ? `Key: ${entry.key_note}` : '+ Add Key'}
-                                        </span>
-                                    </div>
+                                            ×
+                                        </button>
+                                    )}
                                 </div>
-                                {token && ['admin', 'editor', 'developer'].includes(userRole) && (
-                                    <button onClick={() => handleRemoveSong(entry.id)} style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer', fontSize: '1.2rem', padding: '0 10px', opacity: 0.6 }} onMouseEnter={e => e.target.style.opacity = 1} onMouseLeave={e => e.target.style.opacity = 0.6}>×</button>
-                                )}
                             </div>
                         ))}
                     </div>
                 )}
-            </div>
+            </section>
 
             {scheduledTeam.length > 0 && (
                 <div className="event-info-card" style={{ marginTop: '20px', padding: 0, overflow: 'hidden' }}>
@@ -773,8 +788,8 @@ function EventDetail({ token, BASE_URL }) {
                                     width: '60px', 
                                     height: '60px', 
                                     borderRadius: '50%', 
-                                    backgroundColor: '#e3f2fd', 
-                                    color: '#1565c0', 
+                                    backgroundColor: 'rgba(254, 87, 8, 0.12)', 
+                                    color: 'var(--ps-orange, #FE5708)', 
                                     display: 'flex', 
                                     alignItems: 'center', 
                                     justifyContent: 'center',
@@ -785,7 +800,7 @@ function EventDetail({ token, BASE_URL }) {
                                 }}>
                                      {entry.member.avatar_url ? <img src={entry.member.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : entry.member.name.charAt(0).toUpperCase()}
                                 </div>
-                                <div style={{ fontSize: '0.75rem', color: '#007bff', backgroundColor: '#e3f2fd', padding: '2px 8px', borderRadius: '10px' }}>{entry.role.name}</div>
+                                <div className="ps-role-pill">{entry.role.name}</div>
                             </div>
                         ))}
                     </div>
