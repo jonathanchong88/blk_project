@@ -44,6 +44,7 @@ export function isSafeExternalUrl(url) {
   if (typeof url !== 'string') return false;
   const trimmed = url.trim();
   if (!trimmed) return false;
+  if (trimmed.startsWith('/api/image')) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';

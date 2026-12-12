@@ -6,11 +6,13 @@ import { getTeachingResourceSummary } from '../utils/mediaUrls';
 const EMPTY_TEACHING_FORM = {
   id: null,
   title: '',
+  series_name: '',
   speaker: '',
   sermon_date: new Date().toISOString().slice(0, 10),
   duration: '',
   youtube_url: '',
   pdf_url: '',
+  pdf_label: '',
   linked_event_id: '',
   notes: '',
 };
@@ -39,6 +41,7 @@ function StudioCmsManager({ token, BASE_URL }) {
   const [events, setEvents] = useState([]);
   const [form, setForm] = useState(EMPTY_TEACHING_FORM);
   const [saving, setSaving] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   // News state
@@ -119,11 +122,13 @@ function StudioCmsManager({ token, BASE_URL }) {
     setForm({
       id: item.id,
       title: item.title || '',
+      series_name: item.series_name || '',
       speaker: item.speaker || '',
       sermon_date: item.sermon_date || new Date().toISOString().slice(0, 10),
       duration: item.duration || '',
       youtube_url: item.youtube_url || '',
       pdf_url: item.pdf_url || '',
+      pdf_label: item.pdf_label || '',
       linked_event_id: item.linked_event_id || '',
       notes: item.notes || '',
     });
@@ -140,6 +145,47 @@ function StudioCmsManager({ token, BASE_URL }) {
     } else {
       setForm({ ...EMPTY_TEACHING_FORM, sermon_date: new Date().toISOString().slice(0, 10) });
       setFeedback(null);
+    }
+  };
+
+  const handleStudyPdfUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPdf(true);
+    setFeedback(null);
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch(`${BASE_URL}/api/upload`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          file: base64,
+          filename: file.name,
+          folder: 'teaching',
+        }),
+      });
+      const uploaded = await res.json();
+      if (!res.ok) throw new Error(uploaded.message || uploaded.error || 'Upload failed');
+      setForm((f) => ({
+        ...f,
+        pdf_url: uploaded.url || f.pdf_url,
+        pdf_label: uploaded.name || file.name,
+      }));
+      setFeedback({ type: 'success', text: `${file.name} uploaded` });
+    } catch (err) {
+      console.error('Study PDF upload failed:', err);
+      setFeedback({ type: 'error', text: t('cms.save_error') });
+    } finally {
+      setUploadingPdf(false);
+      e.target.value = '';
     }
   };
 
@@ -476,6 +522,17 @@ function StudioCmsManager({ token, BASE_URL }) {
               />
             </div>
 
+            <div className="studio-cms-field">
+              <label htmlFor="cms-series">{t('cms.field_series')}</label>
+              <input
+                id="cms-series"
+                type="text"
+                value={form.series_name}
+                onChange={(e) => setForm((f) => ({ ...f, series_name: e.target.value }))}
+                placeholder={t('cms.field_series_placeholder')}
+              />
+            </div>
+
             <div className="studio-cms-row-2">
               <div className="studio-cms-field">
                 <label htmlFor="cms-speaker">{t('cms.field_speaker')}</label>
@@ -519,6 +576,22 @@ function StudioCmsManager({ token, BASE_URL }) {
                 onChange={(e) => setForm((f) => ({ ...f, pdf_url: e.target.value }))}
                 placeholder="https://drive.google.com/file/d/..."
               />
+              <div className="studio-cms-upload-row">
+                <label className="studio-cms-upload-btn">
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={handleStudyPdfUpload}
+                    disabled={uploadingPdf}
+                    style={{ display: 'none' }}
+                    aria-label={t('cms.upload_study_pdf')}
+                  />
+                  <span>{uploadingPdf ? t('cms.uploading_pdf') : t('cms.upload_study_pdf')}</span>
+                </label>
+                {form.pdf_label && (
+                  <span style={{ fontSize: '12px', color: '#475569' }}>{form.pdf_label}</span>
+                )}
+              </div>
             </div>
 
             <div className="studio-cms-field">

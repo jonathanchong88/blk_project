@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Play, FileText, Bookmark, ChevronDown, ChevronUp, Copy, Share2, Check } from 'lucide-react';
+import { Play, FileText, Bookmark, ChevronDown, ChevronUp, Copy, Share2, Check, Cloud } from 'lucide-react';
 import SongList from './SongList';
 import { getYouTubeEmbedUrl, isSafeExternalUrl } from '../utils/mediaUrls';
 
@@ -36,11 +36,14 @@ function TeachingHub({ token, BASE_URL }) {
   const [fallbackSongs, setFallbackSongs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [bookmarkFilter, setBookmarkFilter] = useState('all'); // 'all' | 'saved'
+  const [seriesFilter, setSeriesFilter] = useState('all');
   const [bookmarkedIds, setBookmarkedIds] = useState(() => readStoredBookmarks());
   const [notesOpen, setNotesOpen] = useState(true);
   const [personalNote, setPersonalNote] = useState('');
   const [noteSaved, setNoteSaved] = useState(false);
+  const [cloudSynced, setCloudSynced] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
+  const syncTimerRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -66,10 +69,58 @@ function TeachingHub({ token, BASE_URL }) {
     };
   }, [BASE_URL]);
 
-  const filteredTeachings =
-    bookmarkFilter === 'saved'
-      ? teachings.filter((item) => bookmarkedIds.includes(String(item.id)))
-      : teachings;
+  useEffect(() => {
+    let active = true;
+    if (!token) {
+      setCloudSynced(false);
+      return;
+    }
+
+    fetch(`${BASE_URL}/api/teachings/notes`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.bookmarks)) {
+          const normalized = data.bookmarks.map(String);
+          setBookmarkedIds(normalized);
+          try {
+            localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(normalized));
+          } catch {
+            // ignore storage errors
+          }
+        }
+        if (data.notes && typeof data.notes === 'object') {
+          for (const [tid, text] of Object.entries(data.notes)) {
+            try {
+              localStorage.setItem(`ps_sermon_notes_${tid}`, String(text || ''));
+            } catch {
+              // ignore storage errors
+            }
+          }
+          if (selectedId && data.notes[String(selectedId)] !== undefined) {
+            setPersonalNote(String(data.notes[String(selectedId)] || ''));
+          }
+        }
+        setCloudSynced(true);
+      })
+      .catch(() => {
+        if (active) setCloudSynced(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token, BASE_URL]);
+
+  const seriesList = [...new Set(teachings.map((item) => (item.series_name || '').trim()).filter(Boolean))];
+
+  const filteredTeachings = teachings.filter((item) => {
+    if (bookmarkFilter === 'saved' && !bookmarkedIds.includes(String(item.id))) return false;
+    if (seriesFilter !== 'all' && (item.series_name || '').trim() !== seriesFilter) return false;
+    return true;
+  });
 
   const activeTeaching =
     filteredTeachings.find((item) => String(item.id) === String(selectedId)) ||
@@ -91,6 +142,20 @@ function TeachingHub({ token, BASE_URL }) {
       } catch {
         // ignore storage errors
       }
+      if (token) {
+        fetch(`${BASE_URL}/api/teachings/notes`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ bookmarks: next }),
+        })
+          .then((res) => {
+            if (res.ok) setCloudSynced(true);
+          })
+          .catch(() => {});
+      }
       return next;
     });
   };
@@ -98,11 +163,29 @@ function TeachingHub({ token, BASE_URL }) {
   const handlePersonalNoteChange = (value) => {
     setPersonalNote(value);
     if (!activeTeaching?.id) return;
+    const tid = activeTeaching.id;
     try {
-      localStorage.setItem(`ps_sermon_notes_${activeTeaching.id}`, value);
+      localStorage.setItem(`ps_sermon_notes_${tid}`, value);
       setNoteSaved(true);
     } catch {
       // ignore storage errors
+    }
+    if (token) {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = setTimeout(() => {
+        fetch(`${BASE_URL}/api/teachings/notes`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ teaching_id: tid, note: value }),
+        })
+          .then((res) => {
+            if (res.ok) setCloudSynced(true);
+          })
+          .catch(() => {});
+      }, 300);
     }
   };
 
@@ -160,7 +243,11 @@ function TeachingHub({ token, BASE_URL }) {
 
   const embedUrl = activeTeaching ? getYouTubeEmbedUrl(activeTeaching.youtube_url) : null;
   const safePdfUrl =
-    activeTeaching && isSafeExternalUrl(activeTeaching.pdf_url) ? activeTeaching.pdf_url : null;
+    activeTeaching && isSafeExternalUrl(activeTeaching.pdf_url)
+      ? activeTeaching.pdf_url.startsWith('/')
+        ? `${BASE_URL}${activeTeaching.pdf_url}`
+        : activeTeaching.pdf_url
+      : null;
 
   const displayedSongs =
     setlistSongs.length > 0
@@ -256,6 +343,28 @@ function TeachingHub({ token, BASE_URL }) {
               </button>
             )}
           </div>
+
+            {seriesList.length > 0 && (
+              <div className="teaching-series-bar" role="group" aria-label={t('teaching.series_all')}>
+                <button
+                  type="button"
+                  className={`teaching-series-pill ${seriesFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setSeriesFilter('all')}
+                >
+                  {t('teaching.series_all')}
+                </button>
+                {seriesList.map((series) => (
+                  <button
+                    key={series}
+                    type="button"
+                    className={`teaching-series-pill ${seriesFilter === series ? 'active' : ''}`}
+                    onClick={() => setSeriesFilter(series)}
+                  >
+                    {series}
+                  </button>
+                ))}
+              </div>
+            )}
 
           {!activeTeaching ? (
             <div className="teaching-card" style={{ textAlign: 'center', color: 'var(--ps-text-muted)' }}>
@@ -365,6 +474,12 @@ function TeachingHub({ token, BASE_URL }) {
                 {t('teaching.my_notes_title')}
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                {token && cloudSynced && (
+                  <span className="teaching-sync-pill" data-testid="cloud-sync-badge">
+                    <Cloud size={11} aria-hidden="true" />
+                    {t('teaching.cloud_synced')}
+                  </span>
+                )}
                 {noteSaved && (
                   <span className="teaching-saved-indicator">
                     <Check size={12} aria-hidden="true" />
