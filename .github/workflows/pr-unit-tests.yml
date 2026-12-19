@@ -90,7 +90,6 @@ jobs:
     name: Call Backend API (POC)
     needs: [frontend-tests, backend-tests]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    continue-on-error: true
     runs-on: ubuntu-latest
 
     steps:
@@ -103,8 +102,8 @@ jobs:
           BACKEND_RESULT: ${{ needs.backend-tests.result }}
         run: |
           if [ -z "$BACKEND_API_URL" ]; then
-            echo "::warning::Skipping backend API callback — missing GitHub secret: BACKEND_API_URL (e.g. https://<your-backend>.onrender.com)"
-            exit 0
+            echo "::error::Missing GitHub secret: BACKEND_API_URL (e.g. https://<your-backend>.onrender.com)"
+            exit 1
           fi
 
           base_url="${BACKEND_API_URL%/}"
@@ -128,9 +127,9 @@ jobs:
           body=$(head -c 500 "$resp_file")
           echo "HTTP ${http_code} response: ${body}"
 
-          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
-            echo "::error::Backend API returned HTTP ${http_code} for ${target_url}: ${body}"
+          if [ "$http_code" -ne 200 ]; then
+            echo "::error::Expected HTTP 200 but backend API returned HTTP ${http_code} for ${target_url}: ${body}"
             exit 1
           fi
 
-          echo "Backend API callback succeeded (HTTP ${http_code})."
+          echo "Backend API callback succeeded (HTTP 200)."
