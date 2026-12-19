@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import i18n from '../i18n';
 import { StudioOverview } from '../components/StudioPages';
+import UserList from '../components/UserList';
 import ProtectedRoute from '../components/ProtectedRoute';
 
 const initialUsers = [
@@ -44,7 +45,7 @@ describe('PS-205: Studio Overview Approvals Polish & PWA QA', () => {
     vi.restoreAllMocks();
   });
 
-  it('filters Pending Member Approvals Queue, assigns role, and updates KPI on 1-click Approve/Reject', async () => {
+  it('filters Pending Member Approvals Queue, assigns role, and updates pending count on 1-click Approve/Reject', async () => {
     const user = userEvent.setup();
     let usersState = [...initialUsers];
 
@@ -68,14 +69,13 @@ describe('PS-205: Studio Overview Approvals Polish & PWA QA', () => {
 
     render(
       <MemoryRouter>
-        <StudioOverview token="admin-jwt" BASE_URL="" userRole="admin" currentUserId={103} />
+        <UserList token="admin-jwt" BASE_URL="" userRole="admin" currentUserId={103} />
       </MemoryRouter>
     );
 
     await waitFor(() => {
       expect(screen.getByText('Pending Member Approvals Queue (2)')).toBeInTheDocument();
     });
-    expect(screen.getByTestId('kpi-pending')).toHaveTextContent('2');
 
     // Filter by name/email
     const queue = screen.getByRole('region', { name: 'Pending Member Approvals Queue' });
@@ -89,7 +89,7 @@ describe('PS-205: Studio Overview Approvals Polish & PWA QA', () => {
     await user.click(within(queue).getByRole('button', { name: 'Approve' }));
 
     await waitFor(() => {
-      expect(screen.getByTestId('kpi-pending')).toHaveTextContent('1');
+      expect(screen.getByText('Pending Member Approvals Queue (1)')).toBeInTheDocument();
     });
 
     const approveCall = fetchMock.mock.calls.find(
@@ -110,7 +110,7 @@ describe('PS-205: Studio Overview Approvals Polish & PWA QA', () => {
     await user.click(within(queue).getByRole('button', { name: 'Reject' }));
 
     await waitFor(() => {
-      expect(screen.getByTestId('kpi-pending')).toHaveTextContent('0');
+      expect(screen.getByText('Pending Member Approvals Queue (0)')).toBeInTheDocument();
     });
   });
 
@@ -164,6 +164,7 @@ describe('PS-205: Studio Overview Approvals Polish & PWA QA', () => {
     render(
       <MemoryRouter>
         <StudioOverview token="admin-jwt" BASE_URL="" userRole="admin" currentUserId={103} />
+        <UserList token="admin-jwt" BASE_URL="" userRole="admin" currentUserId={103} />
       </MemoryRouter>
     );
 

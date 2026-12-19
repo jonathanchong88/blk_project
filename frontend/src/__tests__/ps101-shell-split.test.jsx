@@ -258,7 +258,7 @@ describe('PS-101: Two-Mode Shell Split', () => {
       }
     );
 
-    it('renders StudioShell with 5 Studio nav links and Open Client PWA switcher', () => {
+    it('renders StudioShell with Studio nav links and Open Client PWA switcher', () => {
       render(
         <MemoryRouter initialEntries={['/studio/overview']}>
           <Routes>
@@ -283,6 +283,7 @@ describe('PS-101: Two-Mode Shell Split', () => {
       expect(screen.getByRole('link', { name: 'QR Scanner' })).toHaveAttribute('href', '/studio/scanner');
       expect(screen.getByRole('link', { name: 'CMS' })).toHaveAttribute('href', '/studio/cms');
       expect(screen.getByRole('link', { name: 'CRM & Push' })).toHaveAttribute('href', '/studio/crm');
+      expect(screen.getByRole('link', { name: 'Welcome Manager' })).toHaveAttribute('href', '/studio/welcome');
       expect(screen.getByRole('link', { name: /Open Client PWA/i })).toHaveAttribute('href', '/');
       expect(screen.getByText('Ps. Daniel Tan (admin)')).toBeInTheDocument();
       expect(screen.getByText('/studio/overview')).toBeInTheDocument();
@@ -339,7 +340,7 @@ describe('PS-101: Two-Mode Shell Split', () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByTestId('studio-users')).toBeInTheDocument();
+        expect(screen.getByTestId('kpi-pending')).toBeInTheDocument();
       });
       expect(screen.getByTestId('location-path')).toHaveTextContent('/studio/overview');
       expect(screen.getByRole('link', { name: /Open Client PWA/i })).toBeInTheDocument();

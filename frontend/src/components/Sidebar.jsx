@@ -7,6 +7,7 @@ import {
   QrCode,
   FileText,
   HeartHandshake,
+  Sparkles,
   ExternalLink,
 } from 'lucide-react';
 
@@ -16,6 +17,7 @@ const STUDIO_NAV_ITEMS = [
   { to: '/studio/scanner', labelKey: 'studio.scanner', icon: QrCode },
   { to: '/studio/cms', labelKey: 'studio.cms', icon: FileText },
   { to: '/studio/crm', labelKey: 'studio.crm', icon: HeartHandshake },
+  { to: '/studio/welcome', labelKey: 'studio.welcome', icon: Sparkles },
 ];
 
 function Sidebar({ userRole, isOpen = false, onClose = () => {} }) {

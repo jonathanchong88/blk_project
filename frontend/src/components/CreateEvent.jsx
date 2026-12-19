@@ -11,7 +11,7 @@ function CreateEvent({ token, BASE_URL }) {
     description: '',
     location: '',
     max_capacity: '',
-    image_url: ''
+    image_url: '',
   });
   const [imageType, setImageType] = useState('url');
   const [uploading, setUploading] = useState(false);
@@ -19,6 +19,7 @@ function CreateEvent({ token, BASE_URL }) {
   const [notifySubscribers, setNotifySubscribers] = useState(true);
   const [storageImages, setStorageImages] = useState([]);
   const [loadingImages, setLoadingImages] = useState(false);
+  const [statusBanner, setStatusBanner] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,11 +29,11 @@ function CreateEvent({ token, BASE_URL }) {
         setLoadingImages(true);
         try {
           const response = await fetch(`${BASE_URL}/api/upload`, {
-            headers: { 'Authorization': `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` },
           });
           if (response.ok) {
             const data = await response.json();
-            setStorageImages(data);
+            setStorageImages(Array.isArray(data) ? data : []);
           }
         } catch (error) {
           console.error('Error fetching images:', error);
@@ -49,6 +50,7 @@ function CreateEvent({ token, BASE_URL }) {
     if (!file) return;
 
     setUploading(true);
+    setStatusBanner(null);
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onloadend = async () => {
@@ -57,29 +59,31 @@ function CreateEvent({ token, BASE_URL }) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             image: reader.result,
-            filename: file.name
+            filename: file.name,
+            folder: 'events',
           }),
         });
-        
+
         let data;
         try {
-            data = await response.json();
-        } catch (e) {
-            throw new Error('Server returned invalid response');
+          data = await response.json();
+        } catch {
+          throw new Error('Server returned invalid response');
         }
 
         if (response.ok) {
-          setFormData(prev => ({ ...prev, image_url: data.url }));
+          setFormData((prev) => ({ ...prev, image_url: data.url }));
+          setStatusBanner({ type: 'success', text: 'Cover image uploaded to Google Drive.' });
         } else {
-          alert(data.error || 'Upload failed');
+          setStatusBanner({ type: 'error', text: data.error || 'Upload failed' });
         }
       } catch (error) {
         console.error(error);
-        alert('Upload error: ' + error.message);
+        setStatusBanner({ type: 'error', text: `Upload error: ${error.message}` });
       } finally {
         setUploading(false);
       }
@@ -88,24 +92,25 @@ function CreateEvent({ token, BASE_URL }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatusBanner(null);
     try {
       const payload = {
         ...formData,
         date: new Date(formData.date).toISOString(),
         end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
         max_capacity: formData.max_capacity ? parseInt(formData.max_capacity, 10) : null,
-        notify_subscribers: notifySubscribers
+        notify_subscribers: notifySubscribers,
       };
 
       const response = await fetch(`${BASE_URL}/api/events`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         if (location.state?.from === 'worship') {
@@ -114,90 +119,234 @@ function CreateEvent({ token, BASE_URL }) {
           navigate('/events');
         }
       } else {
-        const data = await response.json();
-        alert(data.message || 'Failed to create event');
+        const data = await response.json().catch(() => ({}));
+        setStatusBanner({ type: 'error', text: data.message || 'Failed to create event' });
       }
     } catch (error) {
       console.error('Error creating event:', error);
+      setStatusBanner({ type: 'error', text: 'Failed to create event' });
     }
   };
 
   return (
-    <div className="events-container">
-      <h2>Create New Event</h2>
-      <form onSubmit={handleSubmit} className="event-form">
-        <input type="text" placeholder="Event Title" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} required />
-        
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input type="datetime-local" value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} required style={{ flex: 1 }} />
-          <label style={{ display: 'flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}>
-            <input type="checkbox" checked={hasEndDate} onChange={e => { setHasEndDate(e.target.checked); if (!e.target.checked) setFormData(prev => ({...prev, end_date: ''})); }} /> End Date?
-          </label>
+    <form onSubmit={handleSubmit} className="ps-studio-editor">
+      <div className="ps-studio-editor-header">
+        <div>
+          <h2 className="ps-studio-editor-title">Create New Event</h2>
+          <p className="ps-studio-editor-sub">
+            Power Station Studio • Google Drive media upload & Web Push toggle
+          </p>
         </div>
-        
-        {hasEndDate && (
-          <input type="datetime-local" value={formData.end_date} onChange={e => setFormData({...formData, end_date: e.target.value})} required={hasEndDate} />
-        )}
-        
-        <input type="text" placeholder="Location" value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})} />
-        <input
-          type="number"
-          min="1"
-          placeholder="Max Capacity (Optional)"
-          aria-label="Max Capacity"
-          value={formData.max_capacity}
-          onChange={e => setFormData({...formData, max_capacity: e.target.value})}
-        />
-        
-        <div style={{ marginBottom: '10px' }}>
-          <label style={{ marginRight: '10px' }}><input type="radio" name="imageType" value="url" checked={imageType === 'url'} onChange={() => setImageType('url')} /> Image URL</label>
-          <label style={{ marginRight: '10px' }}><input type="radio" name="imageType" value="upload" checked={imageType === 'upload'} onChange={() => setImageType('upload')} /> Upload Image</label>
-          <label><input type="radio" name="imageType" value="storage" checked={imageType === 'storage'} onChange={() => setImageType('storage')} /> Select from Storage</label>
+        <div className="ps-studio-header-actions">
+          <button
+            type="button"
+            className="ps-studio-pill-secondary"
+            onClick={() => navigate('/events')}
+          >
+            Cancel
+          </button>
+          <button type="submit" className="ps-studio-pill-primary" disabled={uploading}>
+            Create Event
+          </button>
         </div>
+      </div>
 
-        {imageType === 'url' && (
-          <input type="text" placeholder="Image URL (Optional)" value={formData.image_url} onChange={e => setFormData({...formData, image_url: e.target.value})} />
-        )}
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
+        </div>
+      )}
 
-        {imageType === 'upload' && (
-          <div style={{ marginBottom: '10px' }}>
-            <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
-            {uploading && <p style={{ margin: '5px 0', fontSize: '0.9rem' }}>Uploading...</p>}
-            {formData.image_url && !uploading && <p style={{ margin: '5px 0', fontSize: '0.9rem', color: 'green' }}>Image uploaded!</p>}
+      <div className="ps-studio-form-grid">
+        {/* Left: Event Details */}
+        <section className="ps-studio-card">
+          <h3 className="ps-studio-card-title">Event Details</h3>
+
+          <div className="ps-studio-field">
+            <label htmlFor="create-event-title">Event Title</label>
+            <input
+              id="create-event-title"
+              type="text"
+              placeholder="Event Title"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              required
+            />
           </div>
-        )}
 
-        {imageType === 'storage' && (
-          <div style={{ marginBottom: '10px' }}>
-            {loadingImages ? <p>Loading images...</p> : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' }}>
-                {storageImages.length === 0 && <p>No images found in storage.</p>}
-                {storageImages.map(img => (
-                  <img key={img.name} src={img.url} alt={img.name} title={img.name} style={{ width: '80px', height: '80px', objectFit: 'cover', cursor: 'pointer', border: formData.image_url === img.url ? '3px solid #007bff' : '1px solid #ddd', borderRadius: '4px' }} onClick={() => setFormData({ ...formData, image_url: img.url })} />
-                ))}
+          <div className="ps-studio-row-2">
+            <div className="ps-studio-field">
+              <label htmlFor="create-event-date">Date & Time</label>
+              <input
+                id="create-event-date"
+                type="datetime-local"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                required
+              />
+            </div>
+            <div className="ps-studio-field">
+              <label htmlFor="create-event-location">Venue / Location</label>
+              <input
+                id="create-event-location"
+                type="text"
+                placeholder="Location"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="ps-studio-row-2">
+            <div className="ps-studio-field">
+              <label htmlFor="create-event-capacity">{t('events.max_capacity_label')}</label>
+              <input
+                id="create-event-capacity"
+                type="number"
+                min="1"
+                placeholder="Max Capacity (Optional)"
+                aria-label="Max Capacity"
+                value={formData.max_capacity}
+                onChange={(e) => setFormData({ ...formData, max_capacity: e.target.value })}
+              />
+            </div>
+            <div className="ps-studio-field" style={{ justifyContent: 'flex-end' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', padding: '10px 0' }}>
+                <input
+                  type="checkbox"
+                  style={{ width: 'auto' }}
+                  checked={hasEndDate}
+                  onChange={(e) => {
+                    setHasEndDate(e.target.checked);
+                    if (!e.target.checked) setFormData((prev) => ({ ...prev, end_date: '' }));
+                  }}
+                />
+                <span>End Date?</span>
+              </label>
+            </div>
+          </div>
+
+          {hasEndDate && (
+            <div className="ps-studio-field">
+              <label htmlFor="create-event-end-date">End Date & Time</label>
+              <input
+                id="create-event-end-date"
+                type="datetime-local"
+                value={formData.end_date}
+                onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
+                required={hasEndDate}
+              />
+            </div>
+          )}
+
+          <div className="ps-studio-field">
+            <label htmlFor="create-event-desc">Description</label>
+            <textarea
+              id="create-event-desc"
+              placeholder="Description"
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
+          </div>
+        </section>
+
+        {/* Right: Media & Push */}
+        <div className="ps-studio-side-col">
+          <section className="ps-studio-card">
+            <h3 className="ps-studio-card-title">{t('studio_form.media_card')}</h3>
+            <div className="ps-studio-mode-tabs">
+              {['url', 'upload', 'storage'].map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`ps-studio-mode-tab ${imageType === mode ? 'active' : ''}`}
+                  onClick={() => setImageType(mode)}
+                >
+                  {mode === 'url' ? 'Image URL' : mode === 'upload' ? 'Upload' : 'Storage'}
+                </button>
+              ))}
+            </div>
+
+            {imageType === 'url' && (
+              <div className="ps-studio-field">
+                <input
+                  type="text"
+                  placeholder="Image URL (Optional)"
+                  value={formData.image_url}
+                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                />
               </div>
             )}
-            {formData.image_url && <p style={{ fontSize: '0.8rem', color: '#666', marginTop: '5px' }}>Selected: {formData.image_url.split('/').pop()}</p>}
-          </div>
-        )}
 
-        <textarea placeholder="Description" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
+            {imageType === 'upload' && (
+              <div className="ps-studio-dropzone">
+                <span className="ps-studio-dropzone-pill">GOOGLE DRIVE PROXY (/Events)</span>
+                <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
+                {uploading && <span style={{ fontSize: '12px', color: '#71717a' }}>Uploading...</span>}
+              </div>
+            )}
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0', fontSize: '0.92rem', fontWeight: 600 }}>
-          <input
-            type="checkbox"
-            checked={notifySubscribers}
-            onChange={(e) => setNotifySubscribers(e.target.checked)}
-          />
-          <span>{t('cms.notify_push_label')}</span>
-        </label>
-        
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button type="button" onClick={() => navigate('/events')} style={{ backgroundColor: '#6c757d' }}>Cancel</button>
-          <button type="submit">Create Event</button>
+            {imageType === 'storage' && (
+              <div>
+                {loadingImages ? (
+                  <p style={{ fontSize: '12px', color: '#71717a' }}>Loading images...</p>
+                ) : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', maxHeight: '180px', overflowY: 'auto' }}>
+                    {storageImages.length === 0 && (
+                      <p style={{ fontSize: '12px', color: '#71717a' }}>No images found in storage.</p>
+                    )}
+                    {storageImages.map((img) => (
+                      <img
+                        key={img.name}
+                        src={img.url}
+                        alt={img.name}
+                        title={img.name}
+                        style={{
+                          width: '68px',
+                          height: '68px',
+                          objectFit: 'cover',
+                          cursor: 'pointer',
+                          border:
+                            formData.image_url === img.url
+                              ? '3px solid var(--ps-orange, #FE5708)'
+                              : '1px solid #e4e4e7',
+                          borderRadius: '8px',
+                        }}
+                        onClick={() => setFormData({ ...formData, image_url: img.url })}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          <section className="ps-studio-card">
+            <h3 className="ps-studio-card-title">{t('studio_form.push_card')}</h3>
+            <label className="ps-studio-push-row">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <input
+                  type="checkbox"
+                  aria-label={t('cms.notify_push_label')}
+                  checked={notifySubscribers}
+                  onChange={(e) => setNotifySubscribers(e.target.checked)}
+                />
+                <span>{t('cms.notify_push_label')}</span>
+              </span>
+              <span className={`ps-studio-push-pill ${notifySubscribers ? '' : 'off'}`} aria-hidden="true">
+                {notifySubscribers ? 'ON' : 'OFF'}
+              </span>
+            </label>
+            <p style={{ margin: 0, fontSize: '11.5px', color: '#71717a', lineHeight: 1.45 }}>
+              {t('studio_form.push_hint')}
+            </p>
+          </section>
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }
 

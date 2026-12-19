@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
-// Default empty language block
 const emptyLang = () => ({
   welcome_subtitle: '',
   welcome_title: '',
@@ -10,6 +10,7 @@ const emptyLang = () => ({
 });
 
 function EditWelcome({ token, BASE_URL }) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     en: emptyLang(),
     zh: emptyLang(),
@@ -19,8 +20,7 @@ function EditWelcome({ token, BASE_URL }) {
   const [imageUploading, setImageUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
+  const [statusBanner, setStatusBanner] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,8 +29,6 @@ function EditWelcome({ token, BASE_URL }) {
         const res = await fetch(`${BASE_URL}/api/settings?key=welcome_section`);
         if (res.ok) {
           const data = await res.json();
-
-          // Detect old flat format (no 'en' sub-key) and migrate
           if (data && !data.en) {
             setFormData({
               en: {
@@ -70,7 +68,7 @@ function EditWelcome({ token, BASE_URL }) {
   }, [BASE_URL]);
 
   const handleLangChange = (field, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [activeTab]: { ...prev[activeTab], [field]: value },
     }));
@@ -80,29 +78,26 @@ function EditWelcome({ token, BASE_URL }) {
     const file = e.target.files[0];
     if (!file) return;
     setImageUploading(true);
+    setStatusBanner(null);
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onloadend = async () => {
       try {
         const res = await fetch(`${BASE_URL}/api/upload`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({
-            file: reader.result,
-            filename: file.name,
-            folder: 'profile',
-            newsTitle: 'Welcome Image',
-          }),
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ file: reader.result, filename: file.name, folder: 'home' }),
         });
+        const data = await res.json();
         if (res.ok) {
-          const data = await res.json();
-          setFormData(prev => ({ ...prev, image_url: data.url }));
+          setFormData((prev) => ({ ...prev, image_url: data.url }));
+          setStatusBanner({ type: 'success', text: 'Welcome hero image uploaded.' });
         } else {
-          alert('Image upload failed');
+          setStatusBanner({ type: 'error', text: data.error || 'Image upload failed' });
         }
       } catch (err) {
         console.error(err);
-        alert('Image upload failed');
+        setStatusBanner({ type: 'error', text: 'Image upload failed' });
       } finally {
         setImageUploading(false);
       }
@@ -111,161 +106,136 @@ function EditWelcome({ token, BASE_URL }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatusBanner(null);
     setSubmitting(true);
-    setError(null);
     try {
       const res = await fetch(`${BASE_URL}/api/settings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({
-          key: 'welcome_section',
-          value: formData,
-        }),
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ key_name: 'welcome_section', value: formData }),
       });
-
       if (res.ok) {
-        alert('Welcome section updated successfully!');
-        navigate('/');
+        setStatusBanner({ type: 'success', text: 'Welcome section updated.' });
       } else {
-        const errData = await res.json();
-        setError(errData.message || 'Failed to update');
+        const err = await res.json().catch(() => ({}));
+        setStatusBanner({ type: 'error', text: err.error || 'Failed to update welcome section' });
       }
     } catch (err) {
-      console.error('Error saving welcome settings:', err);
-      setError('An error occurred while saving.');
+      console.error(err);
+      setStatusBanner({ type: 'error', text: 'Failed to update welcome section' });
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) return <div style={{ padding: '2rem' }}>Loading Settings...</div>;
+  if (loading) return <div style={{ padding: '24px' }}>Loading...</div>;
 
-  const tabStyles = {
-    tab: (active) => ({
-      padding: '8px 24px',
-      border: 'none',
-      borderBottom: active ? '3px solid #007bff' : '3px solid transparent',
-      background: 'none',
-      fontWeight: active ? '700' : '400',
-      color: active ? '#007bff' : '#555',
-      cursor: 'pointer',
-      fontSize: '1rem',
-      transition: 'all 0.2s',
-    }),
-    tabBar: {
-      display: 'flex',
-      gap: '4px',
-      borderBottom: '1px solid #ddd',
-      marginBottom: '24px',
-    },
-  };
-
-  const lang = formData[activeTab];
+  const currentLang = formData[activeTab];
 
   return (
-    <div className="events-container">
-      <h2>Edit Welcome Section</h2>
-
-      {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
-
-      {/* Language Tabs */}
-      <div style={tabStyles.tabBar}>
-        <button
-          id="welcome-tab-en"
-          type="button"
-          style={tabStyles.tab(activeTab === 'en')}
-          onClick={() => setActiveTab('en')}
-        >
-          🇬🇧 English
-        </button>
-        <button
-          id="welcome-tab-zh"
-          type="button"
-          style={tabStyles.tab(activeTab === 'zh')}
-          onClick={() => setActiveTab('zh')}
-        >
-          🇨🇳 中文
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="event-form">
-
-        {/* --- Language-specific fields --- */}
-        <label style={{ fontWeight: 'bold' }}>
-          Subtitle <span style={{ color: '#888', fontWeight: 400 }}>({activeTab === 'en' ? 'English' : '中文'})</span>
-        </label>
-        <input
-          id={`welcome-subtitle-${activeTab}`}
-          type="text"
-          placeholder={activeTab === 'en' ? 'e.g. A Word From Our Senior Pastor' : '例：主任牧师的话'}
-          value={lang.welcome_subtitle}
-          onChange={e => handleLangChange('welcome_subtitle', e.target.value)}
-        />
-
-        <label style={{ fontWeight: 'bold' }}>
-          Title <span style={{ color: '#888', fontWeight: 400 }}>({activeTab === 'en' ? 'English' : '中文'})</span>
-        </label>
-        <input
-          id={`welcome-title-${activeTab}`}
-          type="text"
-          placeholder={activeTab === 'en' ? 'e.g. Welcome to Mega Chinese Methodist Church' : '例：欢迎来到美佳卫理公会'}
-          value={lang.welcome_title}
-          onChange={e => handleLangChange('welcome_title', e.target.value)}
-          required={activeTab === 'en'}
-        />
-
-        <label style={{ fontWeight: 'bold' }}>
-          Welcome Text <span style={{ color: '#888', fontWeight: 400 }}>({activeTab === 'en' ? 'English' : '中文'})</span>
-        </label>
-        <textarea
-          id={`welcome-text-${activeTab}`}
-          placeholder={activeTab === 'en' ? 'e.g. Our mission is to establish a healthy church...' : '例：美佳卫理公会的使命…'}
-          value={lang.welcome_text}
-          onChange={e => handleLangChange('welcome_text', e.target.value)}
-          style={{ minHeight: '150px' }}
-          required={activeTab === 'en'}
-        />
-
-        <label style={{ fontWeight: 'bold' }}>
-          Author <span style={{ color: '#888', fontWeight: 400 }}>({activeTab === 'en' ? 'English' : '中文'})</span>
-        </label>
-        <input
-          id={`welcome-author-${activeTab}`}
-          type="text"
-          placeholder={activeTab === 'en' ? 'e.g. -- Rev. Low Jia Shen' : '例：-- 刘家深牧师'}
-          value={lang.welcome_author}
-          onChange={e => handleLangChange('welcome_author', e.target.value)}
-        />
-
-        {/* --- Shared: Image --- */}
-        <label style={{ fontWeight: 'bold', display: 'block', marginBottom: '10px', marginTop: '8px' }}>
-          Welcome Image <span style={{ color: '#888', fontWeight: 400 }}>(shared across languages)</span>
-        </label>
-        <div style={{ marginBottom: '20px' }}>
-          <input type="file" accept="image/*" onChange={handleImageUpload} disabled={imageUploading} />
-          {imageUploading && <p style={{ margin: '5px 0', fontSize: '0.9rem' }}>Uploading Image...</p>}
-          {formData.image_url && !imageUploading && (
-            <div style={{ marginTop: '10px' }}>
-              <img
-                src={`${BASE_URL}${formData.image_url}`}
-                alt="Preview"
-                style={{ height: '100px', objectFit: 'cover', borderRadius: '4px' }}
-              />
-              <p style={{ margin: '5px 0', fontSize: '0.9rem', color: 'green' }}>Current Image Set.</p>
-            </div>
-          )}
+    <form onSubmit={handleSubmit} className="ps-studio-editor">
+      <div className="ps-studio-editor-header">
+        <div>
+          <h2 className="ps-studio-editor-title">Edit Welcome Section</h2>
+          <p className="ps-studio-editor-sub">Power Station Studio • Bilingual home hero settings</p>
         </div>
-
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button type="button" onClick={() => navigate('/')} style={{ backgroundColor: '#6c757d' }}>
+        <div className="ps-studio-header-actions">
+          <button type="button" className="ps-studio-pill-secondary" onClick={() => navigate(-1)}>
             Cancel
           </button>
-          <button type="submit" disabled={submitting || imageUploading}>
-            {submitting ? 'Saving...' : 'Update Welcome Section'}
+          <button type="submit" className="ps-studio-pill-primary" disabled={submitting || imageUploading}>
+            {submitting ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
-      </form>
-    </div>
+      </div>
+
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
+        </div>
+      )}
+
+      <div className="ps-studio-form-grid">
+        <section className="ps-studio-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 className="ps-studio-card-title">Welcome Content</h3>
+            <div className="ps-studio-mode-tabs">
+              <button
+                type="button"
+                className={`ps-studio-mode-tab ${activeTab === 'en' ? 'active' : ''}`}
+                onClick={() => setActiveTab('en')}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`ps-studio-mode-tab ${activeTab === 'zh' ? 'active' : ''}`}
+                onClick={() => setActiveTab('zh')}
+              >
+                中文
+              </button>
+            </div>
+          </div>
+
+          <div className="ps-studio-field">
+            <label>Subtitle</label>
+            <input
+              type="text"
+              value={currentLang.welcome_subtitle}
+              onChange={(e) => handleLangChange('welcome_subtitle', e.target.value)}
+            />
+          </div>
+          <div className="ps-studio-field">
+            <label>Title</label>
+            <input
+              type="text"
+              value={currentLang.welcome_title}
+              onChange={(e) => handleLangChange('welcome_title', e.target.value)}
+            />
+          </div>
+          <div className="ps-studio-field">
+            <label>Message</label>
+            <textarea
+              value={currentLang.welcome_text}
+              onChange={(e) => handleLangChange('welcome_text', e.target.value)}
+              rows={5}
+            />
+          </div>
+          <div className="ps-studio-field">
+            <label>Author</label>
+            <input
+              type="text"
+              value={currentLang.welcome_author}
+              onChange={(e) => handleLangChange('welcome_author', e.target.value)}
+            />
+          </div>
+        </section>
+
+        <div className="ps-studio-side-col">
+          <section className="ps-welcome-preview-card">
+            <span className="ps-welcome-preview-eyebrow">{t('studio_form.live_preview')}</span>
+            <h3 className="ps-welcome-preview-title">
+              {currentLang.welcome_title || 'Welcome Home to Power Station 活力站'}
+            </h3>
+            <p className="ps-welcome-preview-sub">
+              {currentLang.welcome_text || 'Sundays at 10:00 AM • LCMS Balakong'}
+            </p>
+          </section>
+
+          <section className="ps-studio-card">
+            <h3 className="ps-studio-card-title">{t('studio_form.media_card')}</h3>
+            <div className="ps-studio-dropzone">
+              <span className="ps-studio-dropzone-pill">GOOGLE DRIVE PROXY (/Home)</span>
+              <input type="file" accept="image/*" onChange={handleImageUpload} disabled={imageUploading} />
+              {imageUploading && <span style={{ fontSize: '12px', color: '#71717a' }}>Uploading...</span>}
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
   );
 }
 

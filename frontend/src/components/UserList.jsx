@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) {
+function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged, showPendingQueue = true }) {
   const { t } = useTranslation();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,6 +12,8 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
   const [pendingRoles, setPendingRoles] = useState({});
   const [approvalSavingId, setApprovalSavingId] = useState(null);
   const [approvalError, setApprovalError] = useState('');
+  const [statusBanner, setStatusBanner] = useState(null);
+  const [dirFilter, setDirFilter] = useState('all'); // 'all' | 'pending' | 'leaders'
   const [minAge, setMinAge] = useState('');
   const [maxAge, setMaxAge] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -59,7 +61,7 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
       if (response.ok) {
         setUsers(users.map(u => u.id === userId ? { ...u, is_active: newStatus } : u));
       } else {
-        alert(t('users.alert.status_fail'));
+        setStatusBanner({ type: 'error', text: t('users.alert.status_fail') });
       }
     } catch (error) {
       console.error('Error updating status:', error);
@@ -67,7 +69,10 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
   };
 
   const handleResetPassword = async (email) => {
-    if (!email) return alert(t('users.alert.no_email'));
+    if (!email) {
+      setStatusBanner({ type: 'error', text: t('users.alert.no_email') });
+      return;
+    }
     if (!window.confirm(t('users.confirm.reset', { email }))) return;
 
     try {
@@ -80,10 +85,10 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
       const data = await response.json();
 
       if (response.ok) {
-        alert(t('users.alert.reset_success'));
+        setStatusBanner({ type: 'success', text: t('users.alert.reset_success') });
         if (data.testLink) console.log("Reset Link:", data.testLink);
       } else {
-        alert(data.message || t('users.alert.reset_fail'));
+        setStatusBanner({ type: 'error', text: data.message || t('users.alert.reset_fail') });
       }
     } catch (error) {
       console.error('Error sending reset link:', error);
@@ -110,7 +115,14 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
         if (age === null || age > max) matchesAge = false;
     }
 
-    return matchesSearch && matchesAge;
+    const matchesDir =
+      dirFilter === 'pending'
+        ? user.is_active === false
+        : dirFilter === 'leaders'
+        ? ['admin', 'editor', 'developer', 'pastor', 'worship_leader', 'usher'].includes(user.role)
+        : true;
+
+    return matchesSearch && matchesAge && matchesDir;
   });
 
   const isAdmin = ['admin', 'developer'].includes(userRole);
@@ -170,7 +182,16 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
 
   return (
     <div className="user-list-container">
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status" data-testid="userlist-banner">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
+        </div>
+      )}
       {/* Pending Member Approvals Queue (02a) */}
+      {showPendingQueue && (
       <section className="studio-approvals-queue" aria-label={t('overview.pending_queue_title')}>
         <div className="studio-approvals-head">
           <h3>
@@ -261,26 +282,48 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
           </ul>
         )}
       </section>
+      )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2>{t('users.title')}</h2>
-        <button 
-          onClick={() => setIsFilterOpen(true)} 
-          style={{ 
-            padding: '8px 16px', 
-            backgroundColor: '#007bff', 
-            color: 'white', 
-            border: 'none', 
-            borderRadius: '4px', 
-            cursor: 'pointer', 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '8px' 
-          }}
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-          {t('users.button.filters')}
-        </button>
+      <div className="ps-user-dir-head" style={{ marginBottom: '14px' }}>
+        <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#18181b' }}>
+          {t('studio_form.member_directory')}
+        </h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="ps-user-dir-pills" role="group" aria-label={t('studio_form.member_directory')}>
+            <button
+              type="button"
+              className={`ps-user-dir-pill ${dirFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setDirFilter('all')}
+            >
+              {t('studio_form.filter_all')} ({users.length})
+            </button>
+            <button
+              type="button"
+              className={`ps-user-dir-pill pending ${dirFilter === 'pending' ? 'active' : ''}`}
+              onClick={() => setDirFilter('pending')}
+            >
+              {t('studio_form.filter_pending')} ({pendingUsers.length})
+            </button>
+            <button
+              type="button"
+              className={`ps-user-dir-pill leaders ${dirFilter === 'leaders' ? 'active' : ''}`}
+              onClick={() => setDirFilter('leaders')}
+            >
+              {t('studio_form.filter_leaders')} (
+              {users.filter((u) => ['admin', 'editor', 'developer', 'pastor', 'worship_leader', 'usher'].includes(u.role)).length}
+              )
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen(true)}
+            className="ps-studio-pill-secondary"
+            style={{ padding: '5px 12px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            {t('users.button.filters')}
+          </button>
+        </div>
       </div>
 
       <div style={{ marginBottom: '15px' }}>
@@ -342,7 +385,8 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
                 </button>
                 <button 
                 onClick={() => setIsFilterOpen(false)}
-                style={{ flex: 1, padding: '10px', backgroundColor: '#007bff', border: 'none', borderRadius: '4px', cursor: 'pointer', color: 'white' }}
+                className="ps-btn-primary"
+                style={{ flex: 1, padding: '10px' }}
                 >
                 {t('users.filters.done')}
                 </button>
@@ -351,121 +395,94 @@ function UserList({ token, BASE_URL, userRole, currentUserId, onUsersChanged }) 
         </>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-        {filteredUsers.map(user => (
-          <div key={user.id} style={{ 
-            backgroundColor: 'white', 
-            borderRadius: '8px', 
-            padding: '20px', 
-            boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-            border: '1px solid #eee',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '15px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-              <div style={{ width: '60px', height: '60px', borderRadius: '50%', overflow: 'hidden', backgroundColor: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#666', fontSize: '1.2rem', flexShrink: 0 }}>
-                    {user.avatar_url ? (
-                      <img src={user.avatar_url} alt={user.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      (user.name || user.username || '?').charAt(0).toUpperCase()
-                    )}
-              </div>
-              <div style={{ flex: 1, overflow: 'hidden' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.1rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.name || user.username}</div>
-                    {isAdmin ? (
-                      <button 
-                          onClick={() => toggleStatus(user.id, user.is_active)}
-                          style={{
-                              padding: '2px 8px',
-                              borderRadius: '10px',
-                              border: 'none',
-                              cursor: 'pointer',
-                              backgroundColor: user.is_active !== false ? '#d4edda' : '#f8d7da',
-                              color: user.is_active !== false ? '#155724' : '#721c24',
-                              fontSize: '0.7rem',
-                              fontWeight: '600',
-                              whiteSpace: 'nowrap'
-                          }}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }} data-testid="member-directory-list">
+        {filteredUsers.map((user) => {
+          const isPending = user.is_active === false;
+          const roleLabel = (user.role || 'member')
+            .split('_')
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ');
+          return (
+            <div key={user.id} className="ps-user-row">
+              <div className="ps-user-row-meta">
+                <div className="ps-user-row-name">{user.name || user.username}</div>
+                <div className="ps-user-row-sub">
+                  {user.email || `@${user.username}`}
+                  {user.phone && (
+                    <>
+                      {' · '}
+                      <a
+                        href={`https://wa.me/${user.phone.replace(/\D/g, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: '#16a34a', textDecoration: 'none', fontWeight: 600 }}
+                        title="Chat on WhatsApp"
                       >
-                          {user.is_active !== false ? t('users.status.active') : t('users.status.inactive')}
-                      </button>
-                    ) : (
-                      <span
-                          style={{
-                              padding: '2px 8px',
-                              borderRadius: '10px',
-                              backgroundColor: user.is_active !== false ? '#d4edda' : '#f8d7da',
-                              color: user.is_active !== false ? '#155724' : '#721c24',
-                              fontSize: '0.7rem',
-                              fontWeight: '600',
-                              whiteSpace: 'nowrap'
-                          }}
-                      >
-                          {user.is_active !== false ? t('users.status.active') : t('users.status.inactive')}
-                      </span>
-                    )}
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
                 </div>
-                <div style={{ color: '#666', fontSize: '0.9rem' }}>@{user.username}</div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                  {canEditUser(user.id) && (
-                    <button 
-                      className="edit-icon-btn" 
-                      onClick={() => navigate(`/users/${user.id}/edit`)}
+
+              <div className="ps-user-row-actions">
+                <span className="ps-user-role-badge">
+                  {isPending ? `Requested: ${roleLabel}` : roleLabel}
+                </span>
+
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleStatus(user.id, user.is_active)}
+                    className={`ps-user-status-badge ${isPending ? 'pending' : 'active'}`}
+                    style={{ border: 'none', cursor: 'pointer' }}
+                  >
+                    {isPending ? t('studio_form.filter_pending') : t('users.status.active')}
+                  </button>
+                ) : (
+                  <span className={`ps-user-status-badge ${isPending ? 'pending' : 'active'}`}>
+                    {isPending ? t('studio_form.filter_pending') : t('users.status.active')}
+                  </span>
+                )}
+
+                {isPending && isAdmin ? (
+                  <button
+                    type="button"
+                    className="ps-user-approve-btn"
+                    disabled={approvalSavingId === user.id}
+                    onClick={() => handlePendingDecision(user, true)}
+                  >
+                    {t('studio_form.approve')}
+                  </button>
+                ) : (
+                  canEditUser(user.id) && (
+                    <button
+                      type="button"
+                      className="ps-user-edit-btn"
+                      onClick={() => navigate(`/studio/users/${user.id}/edit`)}
                       title={t('users.button.edit')}
                       aria-label="Edit User"
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#007bff', padding: '5px' }}
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                      {t('studio_form.edit_role')}
                     </button>
-                  )}
-                  {isAdmin && (
-                    <button 
-                      onClick={() => handleResetPassword(user.email)}
-                      title={t('users.button.reset')}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6c757d', padding: '5px' }}
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                    </button>
-                  )}
+                  )
+                )}
+
+                {isAdmin && user.email && (
+                  <button
+                    type="button"
+                    onClick={() => handleResetPassword(user.email)}
+                    title={t('users.button.reset')}
+                    aria-label={t('users.button.reset')}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#71717a', padding: '4px' }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  </button>
+                )}
               </div>
             </div>
-            
-            <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '15px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.95rem', color: '#444' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>{t('users.label.id')}</span>
-                <span>{user.id}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>{t('users.label.age')}</span>
-                <span>{user.age || '-'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#888' }}>{t('users.label.phone')}</span>
-                {user.phone ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>{user.phone.length > 4 ? `****${user.phone.slice(-4)}` : user.phone}</span>
-                      <a 
-                          href={`https://wa.me/${user.phone.replace(/\D/g, '')}`} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          style={{ color: '#25D366', display: 'flex', alignItems: 'center' }}
-                          title="Chat on WhatsApp"
-                      >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                      </a>
-                  </div>
-                ) : '-'}
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#888' }}>{t('users.label.address')}</span>
-                <span style={{ textAlign: 'right', maxWidth: '60%', wordBreak: 'break-word' }}>{user.address || '-'}</span>
-              </div>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
