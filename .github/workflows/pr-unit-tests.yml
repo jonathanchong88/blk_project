@@ -9,6 +9,12 @@ on:
     branches:
       - develop
   workflow_dispatch:
+    inputs:
+      simulate_fail:
+        description: "Simulate a [FAIL] status in the Trello notification (POC test)"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -90,6 +96,7 @@ jobs:
           TRELLO_CARD_ID: ${{ secrets.TRELLO_CARD_ID }}
           FRONTEND_RESULT: ${{ needs.frontend-tests.result }}
           BACKEND_RESULT: ${{ needs.backend-tests.result }}
+          SIMULATE_FAIL: ${{ github.event.inputs.simulate_fail || 'false' }}
           REPO_NAME: ${{ github.repository }}
           REF_NAME: ${{ github.ref_name }}
           COMMIT_SHA: ${{ github.sha }}
@@ -104,18 +111,44 @@ jobs:
             exit 0
           fi
 
-          STATUS="PASS"
-          if [ "$FRONTEND_RESULT" != "success" ] || [ "$BACKEND_RESULT" != "success" ]; then
-            STATUS="FAIL"
+          if [ "$SIMULATE_FAIL" = "true" ]; then
+            FRONTEND_RESULT="failure"
+            BACKEND_RESULT="success"
           fi
 
-          SHORT_SHA="${COMMIT_SHA:0:7}"
-          MSG="[${STATUS}] CI run for \`${REF_NAME}\` (\`${SHORT_SHA}\`) on ${REPO_NAME}: frontend=${FRONTEND_RESULT}, backend=${BACKEND_RESULT} — ${RUN_URL}"
+          failed_jobs=""
+          [ "$FRONTEND_RESULT" != "success" ] && failed_jobs="$failed_jobs frontend(${FRONTEND_RESULT})"
+          [ "$BACKEND_RESULT" != "success" ] && failed_jobs="$failed_jobs backend(${BACKEND_RESULT})"
 
-          curl --fail-with-body -sS -X POST \
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          if [ -n "$failed_jobs" ]; then
+            STATUS="FAIL"
+            MSG="[FAIL] CI run for \`${REF_NAME}\` (\`${SHORT_SHA}\`) on ${REPO_NAME} — Failed:${failed_jobs}. Inspect logs: ${RUN_URL}"
+          else
+            STATUS="PASS"
+            MSG="[PASS] CI run for \`${REF_NAME}\` (\`${SHORT_SHA}\`) on ${REPO_NAME}: frontend=${FRONTEND_RESULT}, backend=${BACKEND_RESULT} — ${RUN_URL}"
+          fi
+
+          if [ "$SIMULATE_FAIL" = "true" ]; then
+            MSG="[SIMULATED] ${MSG}"
+          fi
+
+          resp_file=$(mktemp)
+          trap 'rm -f "$resp_file"' EXIT
+
+          http_code=$(curl -sS --max-time 15 -o "$resp_file" -w "%{http_code}" -X POST \
             "https://api.trello.com/1/cards/${TRELLO_CARD_ID}/actions/comments" \
             --data-urlencode "key=${TRELLO_KEY}" \
             --data-urlencode "token=${TRELLO_TOKEN}" \
-            --data-urlencode "text=${MSG}"
-          echo ""
-          echo "Posted ${STATUS} comment to Trello card ${TRELLO_CARD_ID}."
+            --data-urlencode "text=${MSG}") || {
+              echo "::error::Trello API request failed (network error or timeout)"
+              exit 1
+            }
+
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            body=$(head -c 300 "$resp_file")
+            echo "::error::Trello API returned HTTP ${http_code} for card ${TRELLO_CARD_ID}: ${body}"
+            exit 1
+          fi
+
+          echo "Posted ${STATUS} comment to Trello card ${TRELLO_CARD_ID} (HTTP ${http_code})."
