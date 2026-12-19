@@ -254,9 +254,8 @@ describe('PS-203: Worship & Rehearsal Planner + Serving RSVP', () => {
 
     await waitFor(() => {
       expect(screen.getByText('My Worship Schedule')).toBeInTheDocument();
+      expect(screen.getByText('Acoustic Guitar')).toBeInTheDocument();
     });
-
-    expect(screen.getByText('Acoustic Guitar')).toBeInTheDocument();
     expect(screen.getByText('Awaiting RSVP')).toBeInTheDocument();
     expect(
       screen.getByText(/Acoustic starts solo on Verse 1 of Goodness of God\./)
