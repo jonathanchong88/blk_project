@@ -41,7 +41,7 @@ describe('PS-105: Mount Existing Admin Tools in /studio/*', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders 4 KPI summary counts and UserList inside StudioOverview', async () => {
+  it('renders 4 KPI summary counts inside StudioOverview', async () => {
     vi.spyOn(window, 'fetch').mockImplementation(async (url) => {
       if (String(url).includes('/api/users')) {
         return {
@@ -91,7 +91,6 @@ describe('PS-105: Mount Existing Admin Tools in /studio/*', () => {
     expect(screen.getByTestId('kpi-events')).toHaveTextContent('2');
     expect(screen.getByTestId('kpi-worship')).toHaveTextContent('4');
     expect(screen.getByTestId('kpi-salvation')).toHaveTextContent('5');
-    expect(screen.getByTestId('studio-user-list')).toBeInTheDocument();
   });
 
   it.each([

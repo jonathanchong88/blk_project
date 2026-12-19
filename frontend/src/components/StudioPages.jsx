@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import UserList from './UserList';
 import WorshipSchedule from './WorshipSchedule';
 import SalvationList from './SalvationList';
 import StudioQrScanner from './StudioQrScanner';
@@ -289,16 +288,6 @@ export function StudioOverview({ token, BASE_URL, userRole, currentUserId }) {
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="studio-card">
-        <UserList
-          token={token}
-          BASE_URL={BASE_URL}
-          userRole={userRole}
-          currentUserId={currentUserId}
-          onUsersChanged={() => setRefreshTick((n) => n + 1)}
-        />
       </div>
 
       {showInviteModal && (

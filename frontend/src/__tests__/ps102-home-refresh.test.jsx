@@ -116,8 +116,8 @@ describe('PS-102: Client PWA Home (/) Refresh', () => {
 
     await waitFor(() => {
       expect(screen.getByText('My Worship Schedule')).toBeInTheDocument();
+      expect(screen.getByText('Acoustic Guitar')).toBeInTheDocument();
     });
-    expect(screen.getByText('Acoustic Guitar')).toBeInTheDocument();
   });
 
   it('renders empty states cleanly and supports 中文 labels', async () => {

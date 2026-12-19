@@ -1,80 +1,83 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+import { useTranslation } from 'react-i18next';
 
 const emptyForm = () => ({
   order_index: 0,
   image_url: '',
-  en_subtitle: '', en_title: '', en_text: '', en_author: '',
-  zh_subtitle: '', zh_title: '', zh_text: '', zh_author: '',
+  en_subtitle: '',
+  en_title: '',
+  en_text: '',
+  en_author: '',
+  zh_subtitle: '',
+  zh_title: '',
+  zh_text: '',
+  zh_author: '',
   is_active: true,
 });
-
-// ─── Sub-components ───────────────────────────────────────────────────────────
 
 function LangFields({ form, lang, onChange }) {
   const isZh = lang === 'zh';
   const prefix = lang;
   const ph = isZh
-    ? { subtitle: '例：主任牧师的话', title: '例：欢迎来到美佳卫理公会', text: '例：美佳卫理公会的使命…', author: '例：-- 刘家深牧师' }
-    : { subtitle: 'e.g. A Word From Our Senior Pastor', title: 'e.g. Welcome to Mega Chinese Methodist Church', text: 'e.g. Our mission is to establish a healthy church...', author: 'e.g. -- Rev. Low Jia Shen' };
+    ? {
+        subtitle: '例：主任牧师的话',
+        title: '例：欢迎来到 Power Station 活力站',
+        text: '例：欢迎您加入我们的主日崇拜与小组生活...',
+        author: '例：-- 牧师团队',
+      }
+    : {
+        subtitle: 'e.g. A Word From Our Senior Pastor',
+        title: 'e.g. Welcome Home to Power Station',
+        text: 'e.g. Join us Sundays at 10:00 AM at LCMS Balakong...',
+        author: 'e.g. -- Pastoral Team',
+      };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <div>
-        <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: 4 }}>
-          Subtitle <span style={{ color: '#999', fontWeight: 400 }}>(optional)</span>
-        </label>
+      <div className="ps-studio-field">
+        <label>Subtitle (optional)</label>
         <input
           type="text"
           placeholder={ph.subtitle}
           value={form[`${prefix}_subtitle`]}
-          onChange={e => onChange(`${prefix}_subtitle`, e.target.value)}
+          onChange={(e) => onChange(`${prefix}_subtitle`, e.target.value)}
         />
       </div>
-      <div>
-        <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: 4 }}>
-          Title {!isZh && <span style={{ color: '#dc3545' }}>*</span>}
-        </label>
+      <div className="ps-studio-field">
+        <label>Title {!isZh && '*'}</label>
         <input
           type="text"
           placeholder={ph.title}
           value={form[`${prefix}_title`]}
-          onChange={e => onChange(`${prefix}_title`, e.target.value)}
+          onChange={(e) => onChange(`${prefix}_title`, e.target.value)}
           required={!isZh}
         />
       </div>
-      <div>
-        <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: 4 }}>
-          Welcome Text {!isZh && <span style={{ color: '#dc3545' }}>*</span>}
-        </label>
+      <div className="ps-studio-field">
+        <label>Welcome Text {!isZh && '*'}</label>
         <textarea
           placeholder={ph.text}
           value={form[`${prefix}_text`]}
-          onChange={e => onChange(`${prefix}_text`, e.target.value)}
-          style={{ minHeight: '120px' }}
+          onChange={(e) => onChange(`${prefix}_text`, e.target.value)}
           required={!isZh}
         />
       </div>
-      <div>
-        <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: 4 }}>
-          Author <span style={{ color: '#999', fontWeight: 400 }}>(optional)</span>
-        </label>
+      <div className="ps-studio-field">
+        <label>Author (optional)</label>
         <input
           type="text"
           placeholder={ph.author}
           value={form[`${prefix}_author`]}
-          onChange={e => onChange(`${prefix}_author`, e.target.value)}
+          onChange={(e) => onChange(`${prefix}_author`, e.target.value)}
         />
       </div>
     </div>
   );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
 function WelcomeManager({ token, BASE_URL }) {
+  const { t, i18n } = useTranslation();
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -83,20 +86,18 @@ function WelcomeManager({ token, BASE_URL }) {
   const [activeTab, setActiveTab] = useState('en');
   const [imageUploading, setImageUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
+  const [statusBanner, setStatusBanner] = useState(null);
   const navigate = useNavigate();
 
-  // ── Fetch all entries (admin view: no is_active filter) ──────────────────
   const fetchEntries = useCallback(async () => {
+    setLoading(true);
     try {
-      // Use the public endpoint; admin sees all via the list
-      const res = await fetch(`${BASE_URL}/api/welcome-entries`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await fetch(`${BASE_URL}/api/welcome-entries?all=1`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
         const data = await res.json();
-        // Fetch all including inactive by not filtering client-side
-        setEntries(data);
+        setEntries(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Error fetching welcome entries:', err);
@@ -105,22 +106,24 @@ function WelcomeManager({ token, BASE_URL }) {
     }
   }, [BASE_URL, token]);
 
-  useEffect(() => { fetchEntries(); }, [fetchEntries]);
+  useEffect(() => {
+    fetchEntries();
+  }, [fetchEntries]);
 
-  // ── Form helpers ─────────────────────────────────────────────────────────
   const handleFieldChange = (field, value) => {
-    setForm(prev => ({ ...prev, [field]: value }));
+    setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const openCreate = () => {
-    setForm(emptyForm());
+  const openAdd = () => {
     setEditingId(null);
+    setForm({ ...emptyForm(), order_index: entries.length });
     setActiveTab('en');
-    setError(null);
     setShowForm(true);
+    setStatusBanner(null);
   };
 
   const openEdit = (entry) => {
+    setEditingId(entry.id);
     setForm({
       order_index: entry.order_index ?? 0,
       image_url: entry.image_url || '',
@@ -134,23 +137,16 @@ function WelcomeManager({ token, BASE_URL }) {
       zh_author: entry.zh_author || '',
       is_active: entry.is_active !== false,
     });
-    setEditingId(entry.id);
     setActiveTab('en');
-    setError(null);
     setShowForm(true);
+    setStatusBanner(null);
   };
 
-  const closeForm = () => {
-    setShowForm(false);
-    setEditingId(null);
-    setError(null);
-  };
-
-  // ── Image upload ─────────────────────────────────────────────────────────
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     setImageUploading(true);
+    setStatusBanner(null);
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onloadend = async () => {
@@ -158,57 +154,61 @@ function WelcomeManager({ token, BASE_URL }) {
         const res = await fetch(`${BASE_URL}/api/upload`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ file: reader.result, filename: file.name, folder: 'profile', newsTitle: 'Welcome Image' }),
+          body: JSON.stringify({ file: reader.result, filename: file.name, folder: 'home' }),
         });
+        const data = await res.json();
         if (res.ok) {
-          const data = await res.json();
-          setForm(prev => ({ ...prev, image_url: data.url }));
+          setForm((prev) => ({ ...prev, image_url: data.url }));
+          setStatusBanner({ type: 'success', text: 'Image uploaded.' });
         } else {
-          alert('Image upload failed');
+          setStatusBanner({ type: 'error', text: data.error || 'Image upload failed' });
         }
       } catch (err) {
         console.error(err);
-        alert('Image upload failed');
+        setStatusBanner({ type: 'error', text: 'Image upload failed' });
       } finally {
         setImageUploading(false);
       }
     };
   };
 
-  // ── Save (create or update) ───────────────────────────────────────────────
-  const handleSubmit = async (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    setStatusBanner(null);
     if (!form.en_title.trim() || !form.en_text.trim()) {
-      setError('English title and text are required.');
+      setStatusBanner({ type: 'error', text: 'English title and welcome text are required.' });
       return;
     }
     setSubmitting(true);
-    setError(null);
     try {
       const url = editingId
         ? `${BASE_URL}/api/welcome-entries/${editingId}`
         : `${BASE_URL}/api/welcome-entries`;
       const method = editingId ? 'PUT' : 'POST';
+
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form),
       });
+
       if (res.ok) {
+        setShowForm(false);
+        setEditingId(null);
+        setStatusBanner({ type: 'success', text: 'Welcome block saved.' });
         await fetchEntries();
-        closeForm();
       } else {
-        const err = await res.json();
-        setError(err.message || 'Failed to save entry.');
+        const err = await res.json().catch(() => ({}));
+        setStatusBanner({ type: 'error', text: err.error || err.message || 'Failed to save entry' });
       }
     } catch (err) {
-      setError('An error occurred while saving.');
+      console.error(err);
+      setStatusBanner({ type: 'error', text: 'Failed to save entry' });
     } finally {
       setSubmitting(false);
     }
   };
 
-  // ── Delete ────────────────────────────────────────────────────────────────
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this welcome entry?')) return;
     try {
@@ -217,284 +217,207 @@ function WelcomeManager({ token, BASE_URL }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        setEntries(prev => prev.filter(e => e.id !== id));
+        setEntries((prev) => prev.filter((item) => item.id !== id));
+        setStatusBanner({ type: 'success', text: 'Welcome entry deleted.' });
       } else {
-        alert('Failed to delete entry.');
+        setStatusBanner({ type: 'error', text: 'Failed to delete entry' });
       }
     } catch (err) {
-      alert('Error deleting entry.');
+      console.error(err);
+      setStatusBanner({ type: 'error', text: 'Failed to delete entry' });
     }
   };
 
-  // ── Reorder (move up / down) ──────────────────────────────────────────────
-  const handleReorder = async (entry, direction) => {
-    const sorted = [...entries].sort((a, b) => a.order_index - b.order_index);
-    const idx = sorted.findIndex(e => e.id === entry.id);
-    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= sorted.length) return;
-
-    const swapEntry = sorted[swapIdx];
-    const newOrderA = swapEntry.order_index;
-    const newOrderB = entry.order_index;
-
-    // Optimistic UI
-    setEntries(prev => prev.map(e => {
-      if (e.id === entry.id) return { ...e, order_index: newOrderA };
-      if (e.id === swapEntry.id) return { ...e, order_index: newOrderB };
-      return e;
-    }));
-
-    try {
-      await Promise.all([
-        fetch(`${BASE_URL}/api/welcome-entries/${entry.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ ...entry, order_index: newOrderA }),
-        }),
-        fetch(`${BASE_URL}/api/welcome-entries/${swapEntry.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ ...swapEntry, order_index: newOrderB }),
-        }),
-      ]);
-    } catch (err) {
-      console.error('Reorder failed:', err);
-      fetchEntries(); // revert
-    }
-  };
-
-  // ── Toggle active ─────────────────────────────────────────────────────────
   const handleToggleActive = async (entry) => {
-    const updated = { ...entry, is_active: !entry.is_active };
-    setEntries(prev => prev.map(e => e.id === entry.id ? updated : e));
     try {
-      await fetch(`${BASE_URL}/api/welcome-entries/${entry.id}`, {
+      const res = await fetch(`${BASE_URL}/api/welcome-entries/${entry.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(updated),
+        body: JSON.stringify({ ...entry, is_active: !entry.is_active }),
       });
+      if (res.ok) {
+        setEntries((prev) =>
+          prev.map((item) => (item.id === entry.id ? { ...item, is_active: !entry.is_active } : item))
+        );
+      } else {
+        setStatusBanner({ type: 'error', text: 'Failed to update status' });
+      }
     } catch (err) {
-      console.error('Toggle active failed:', err);
-      fetchEntries();
+      console.error(err);
     }
   };
 
-  // ── Styles ────────────────────────────────────────────────────────────────
-  const S = {
-    tabBtn: (active) => ({
-      padding: '8px 24px',
-      border: 'none',
-      borderBottom: active ? '3px solid #f0a500' : '3px solid transparent',
-      background: 'none',
-      fontWeight: active ? '700' : '400',
-      color: active ? '#f0a500' : '#555',
-      cursor: 'pointer',
-      fontSize: '1rem',
-      transition: 'all 0.2s',
-    }),
-    card: {
-      background: '#fff',
-      border: '1px solid #e9ecef',
-      borderRadius: '10px',
-      padding: '16px',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '16px',
-      marginBottom: '12px',
-      boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
-    },
-    badge: (active) => ({
-      display: 'inline-block',
-      padding: '2px 10px',
-      borderRadius: '20px',
-      fontSize: '0.75rem',
-      fontWeight: 700,
-      background: active ? '#d4edda' : '#f8d7da',
-      color: active ? '#155724' : '#721c24',
-    }),
-  };
+  const previewEntry = entries.find((e) => e.is_active !== false) || entries[0] || null;
 
-  const sortedEntries = [...entries].sort((a, b) => a.order_index - b.order_index);
-
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="events-container">
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-        <h2 style={{ margin: 0 }}>Welcome Section Manager</h2>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button type="button" onClick={() => navigate('/')} style={{ backgroundColor: '#6c757d' }}>
-            ← Back to Home
+    <div className="ps-studio-editor">
+      <div className="ps-studio-editor-header">
+        <div>
+          <h2 className="ps-studio-editor-title">{t('studio_form.welcome_title')}</h2>
+          <p className="ps-studio-editor-sub">
+            {t('studio_form.welcome_sub')}
+          </p>
+        </div>
+        <div className="ps-studio-header-actions">
+          <button
+            type="button"
+            className="ps-studio-pill-secondary"
+            onClick={() => i18n.changeLanguage(i18n.language === 'zh' ? 'en' : 'zh')}
+          >
+            EN / 简体中文
           </button>
-          <button type="button" onClick={openCreate} style={{ backgroundColor: '#f0a500' }}>
-            + Add Entry
+          <button type="button" className="ps-studio-pill-primary" onClick={openAdd}>
+            + Add Welcome Block
           </button>
         </div>
       </div>
 
-      {/* Entry List */}
-      {loading ? (
-        <p style={{ color: '#888' }}>Loading entries...</p>
-      ) : sortedEntries.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem', color: '#aaa', border: '2px dashed #ddd', borderRadius: '10px' }}>
-          <p style={{ fontSize: '1.1rem', marginBottom: '12px' }}>No welcome entries yet.</p>
-          <button type="button" onClick={openCreate} style={{ backgroundColor: '#f0a500' }}>+ Create First Entry</button>
-        </div>
-      ) : (
-        <div>
-          {sortedEntries.map((entry, i) => (
-            <div key={entry.id} style={S.card}>
-              {/* Avatar */}
-              <div style={{ flexShrink: 0 }}>
-                {entry.image_url ? (
-                  <img
-                    src={`${BASE_URL}${entry.image_url}`}
-                    alt="Avatar"
-                    style={{ width: 60, height: 60, borderRadius: '50%', objectFit: 'cover', border: '2px solid #f0a500' }}
-                  />
-                ) : (
-                  <div style={{ width: 60, height: 60, borderRadius: '50%', background: '#f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', color: '#ccc' }}>👤</div>
-                )}
-              </div>
-
-              {/* Info */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                  <strong style={{ fontSize: '1rem' }}>{entry.en_title}</strong>
-                  <span style={S.badge(entry.is_active)}>{entry.is_active ? 'Active' : 'Hidden'}</span>
-                  <span style={{ fontSize: '0.78rem', color: '#aaa' }}>Order: {entry.order_index}</span>
-                </div>
-                {entry.en_author && <p style={{ margin: 0, fontSize: '0.85rem', color: '#888', fontStyle: 'italic' }}>{entry.en_author}</p>}
-                {entry.zh_title && <p style={{ margin: 0, fontSize: '0.78rem', color: '#aaa' }}>中文: {entry.zh_title}</p>}
-              </div>
-
-              {/* Actions */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flexShrink: 0 }}>
-                <div style={{ display: 'flex', gap: '4px' }}>
-                  <button
-                    type="button"
-                    onClick={() => handleReorder(entry, 'up')}
-                    disabled={i === 0}
-                    style={{ padding: '4px 10px', fontSize: '0.8rem', background: '#e9ecef', color: '#333', border: 'none', borderRadius: '4px', cursor: i === 0 ? 'not-allowed' : 'pointer', opacity: i === 0 ? 0.4 : 1 }}
-                  >↑</button>
-                  <button
-                    type="button"
-                    onClick={() => handleReorder(entry, 'down')}
-                    disabled={i === sortedEntries.length - 1}
-                    style={{ padding: '4px 10px', fontSize: '0.8rem', background: '#e9ecef', color: '#333', border: 'none', borderRadius: '4px', cursor: i === sortedEntries.length - 1 ? 'not-allowed' : 'pointer', opacity: i === sortedEntries.length - 1 ? 0.4 : 1 }}
-                  >↓</button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(entry)}
-                  style={{ padding: '4px 10px', fontSize: '0.8rem', background: entry.is_active ? '#fff3cd' : '#d4edda', color: entry.is_active ? '#856404' : '#155724', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                >
-                  {entry.is_active ? 'Hide' : 'Show'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(entry)}
-                  style={{ padding: '4px 10px', fontSize: '0.8rem', background: '#cce5ff', color: '#004085', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                >Edit</button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(entry.id)}
-                  style={{ padding: '4px 10px', fontSize: '0.8rem', background: '#f8d7da', color: '#721c24', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                >Delete</button>
-              </div>
-            </div>
-          ))}
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
         </div>
       )}
 
-      {/* Create / Edit Modal */}
+      {/* Studio 10 Top Grid: Live Preview + Ordered Entries */}
+      <div className="ps-welcome-studio-grid">
+        <section className="ps-welcome-preview-card" data-testid="welcome-live-preview">
+          <span className="ps-welcome-preview-eyebrow">{t('studio_form.live_preview')}</span>
+          <h3 className="ps-welcome-preview-title">
+            {previewEntry?.en_title || 'Welcome Home to Power Station 活力站'}
+          </h3>
+          <p className="ps-welcome-preview-sub">
+            {previewEntry?.en_text ||
+              'Sundays at 10:00 AM • LCMS Balakong • Bilingual Worship & Teaching'}
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+            <span className="ps-studio-pill-primary" style={{ padding: '7px 14px', fontSize: '12px', cursor: 'default' }}>
+              Plan Your Visit →
+            </span>
+            <span
+              style={{
+                background: '#27272a',
+                color: '#ffffff',
+                borderRadius: '999px',
+                padding: '7px 14px',
+                fontSize: '12px',
+                fontWeight: 600,
+              }}
+            >
+              Watch Latest Sermon
+            </span>
+          </div>
+        </section>
+
+        <section className="ps-studio-card">
+          <h3 className="ps-studio-card-title">{t('studio_form.ordered_entries')}</h3>
+          {loading ? (
+            <p style={{ margin: 0, fontSize: '13px', color: '#71717a' }}>Loading...</p>
+          ) : entries.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '20px 10px', color: '#71717a', fontSize: '13px' }}>
+              <p style={{ margin: '0 0 10px' }}>No welcome entries yet.</p>
+              <button type="button" className="ps-studio-pill-primary" onClick={openAdd}>
+                + Create First Entry
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {entries.map((entry, idx) => (
+                <div key={entry.id} className="ps-welcome-entry-row">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <span className="ps-welcome-entry-num">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#18181b' }}>
+                        {entry.en_title || entry.zh_title || 'Untitled Block'}
+                      </div>
+                      {entry.en_subtitle && (
+                        <div style={{ fontSize: '11px', color: '#71717a' }}>{entry.en_subtitle}</div>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className={`ps-user-status-badge ${entry.is_active !== false ? 'active' : 'pending'}`}
+                      style={{ border: 'none', cursor: 'pointer' }}
+                      onClick={() => handleToggleActive(entry)}
+                    >
+                      {entry.is_active !== false ? 'Active' : 'Hidden'}
+                    </button>
+                    <button
+                      type="button"
+                      className="ps-btn-ghost"
+                      style={{ fontSize: '12px' }}
+                      onClick={() => openEdit(entry)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(entry.id)}
+                      style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer', fontSize: '15px' }}
+                      aria-label="Delete entry"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Add / Edit Welcome Form */}
       {showForm && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-          padding: '40px 16px', overflowY: 'auto',
-        }}>
-          <div style={{
-            background: '#fff', borderRadius: '12px', width: '100%', maxWidth: '680px',
-            padding: '28px', boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
-            animation: 'modal-in 0.2s ease',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h3 style={{ margin: 0 }}>{editingId ? 'Edit Entry' : 'New Welcome Entry'}</h3>
+        <form onSubmit={handleSave} className="ps-studio-card" style={{ marginTop: '4px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <h3 className="ps-studio-card-title">
+              {editingId ? 'Edit Welcome Block' : 'New Welcome Block'}
+            </h3>
+            <div className="ps-studio-mode-tabs">
               <button
                 type="button"
-                onClick={closeForm}
-                style={{ background: '#f1f3f5', border: 'none', borderRadius: '50%', width: 32, height: 32, cursor: 'pointer', fontSize: '1rem' }}
-              >✕</button>
+                className={`ps-studio-mode-tab ${activeTab === 'en' ? 'active' : ''}`}
+                onClick={() => setActiveTab('en')}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`ps-studio-mode-tab ${activeTab === 'zh' ? 'active' : ''}`}
+                onClick={() => setActiveTab('zh')}
+              >
+                中文
+              </button>
             </div>
-
-            {error && <div style={{ background: '#f8d7da', color: '#721c24', padding: '10px 14px', borderRadius: '6px', marginBottom: '16px', fontSize: '0.9rem' }}>{error}</div>}
-
-            {/* Language Tabs */}
-            <div style={{ display: 'flex', borderBottom: '1px solid #dee2e6', marginBottom: '20px' }}>
-              <button type="button" style={S.tabBtn(activeTab === 'en')} onClick={() => setActiveTab('en')}>🇬🇧 English</button>
-              <button type="button" style={S.tabBtn(activeTab === 'zh')} onClick={() => setActiveTab('zh')}>🇨🇳 中文</button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="event-form" style={{ gap: '0' }}>
-              {/* Language-specific fields */}
-              <LangFields form={form} lang={activeTab} onChange={handleFieldChange} />
-
-              {/* Shared fields (shown below tabs) */}
-              <div style={{ marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #dee2e6' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: 8 }}>
-                  Pastor Photo <span style={{ color: '#999', fontWeight: 400 }}>(shared across languages)</span>
-                </label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-                  {form.image_url && (
-                    <img
-                      src={`${BASE_URL}${form.image_url}`}
-                      alt="Preview"
-                      style={{ width: 70, height: 70, borderRadius: '50%', objectFit: 'cover', border: '2px solid #f0a500' }}
-                    />
-                  )}
-                  <div>
-                    <input type="file" accept="image/*" onChange={handleImageUpload} disabled={imageUploading} />
-                    {imageUploading && <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#888' }}>Uploading...</p>}
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: '16px', marginTop: '16px', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: 120 }}>
-                    <label style={{ fontWeight: 600, fontSize: '0.85rem', display: 'block', marginBottom: 4 }}>Display Order</label>
-                    <input
-                      type="number"
-                      value={form.order_index}
-                      onChange={e => handleFieldChange('order_index', Number(e.target.value))}
-                      style={{ width: '100%' }}
-                      min={0}
-                    />
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '22px' }}>
-                    <input
-                      type="checkbox"
-                      id="is-active-check"
-                      checked={form.is_active}
-                      onChange={e => handleFieldChange('is_active', e.target.checked)}
-                      style={{ width: 18, height: 18, cursor: 'pointer' }}
-                    />
-                    <label htmlFor="is-active-check" style={{ fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer' }}>
-                      Active (visible on home page)
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              {/* Form Actions */}
-              <div style={{ display: 'flex', gap: '10px', marginTop: '24px', justifyContent: 'flex-end' }}>
-                <button type="button" onClick={closeForm} style={{ backgroundColor: '#6c757d' }}>Cancel</button>
-                <button type="submit" disabled={submitting || imageUploading} style={{ backgroundColor: '#f0a500' }}>
-                  {submitting ? 'Saving...' : editingId ? 'Update Entry' : 'Create Entry'}
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
+
+          <LangFields form={form} lang={activeTab} onChange={handleFieldChange} />
+
+          <div className="ps-studio-dropzone">
+            <span className="ps-studio-dropzone-pill">Cover Image (Optional)</span>
+            <input type="file" accept="image/*" onChange={handleImageUpload} disabled={imageUploading} />
+            {imageUploading && <span style={{ fontSize: '12px', color: '#71717a' }}>Uploading...</span>}
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="ps-studio-pill-secondary"
+              onClick={() => setShowForm(false)}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="ps-studio-pill-primary" disabled={submitting || imageUploading}>
+              {submitting ? 'Saving...' : 'Save Block'}
+            </button>
+          </div>
+        </form>
       )}
     </div>
   );

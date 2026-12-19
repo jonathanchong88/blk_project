@@ -8,16 +8,19 @@ import WorshipServicePlanner from '../components/WorshipServicePlanner';
 import Home from '../components/Home';
 import ProtectedRoute from '../components/ProtectedRoute';
 
+const futureEventDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+const futureRehearsalDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+
 const mockEvent = {
   id: 1,
   title: 'Sunday Celebration Service',
-  date: '2026-12-13T10:00:00.000Z',
+  date: futureEventDate,
   location: 'Main Sanctuary, LCMS Balakong',
 };
 
 const mockDetails = {
   event_id: 1,
-  rehearsal_date: '2026-12-12T16:00:00.000Z',
+  rehearsal_date: futureRehearsalDate,
   worship_leader_id: 10,
   rehearsal_notes: 'Acoustic starts solo on Verse 1 of Goodness of God.',
 };
@@ -251,9 +254,8 @@ describe('PS-203: Worship & Rehearsal Planner + Serving RSVP', () => {
 
     await waitFor(() => {
       expect(screen.getByText('My Worship Schedule')).toBeInTheDocument();
+      expect(screen.getByText('Acoustic Guitar')).toBeInTheDocument();
     });
-
-    expect(screen.getByText('Acoustic Guitar')).toBeInTheDocument();
     expect(screen.getByText('Awaiting RSVP')).toBeInTheDocument();
     expect(
       screen.getByText(/Acoustic starts solo on Verse 1 of Goodness of God\./)

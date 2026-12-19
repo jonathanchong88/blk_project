@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
-// Helper: get file type icon based on MIME type
 function FileIcon({ type }) {
   if (!type) return <span>📎</span>;
   if (type.startsWith('image/')) return <span>🖼️</span>;
@@ -15,6 +15,7 @@ function FileIcon({ type }) {
 const MAX_SHEETS = 5;
 
 function CreateEditSong({ token, BASE_URL }) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     title: '',
     author: '',
@@ -24,11 +25,11 @@ function CreateEditSong({ token, BASE_URL }) {
     video_url: '',
     music_sheet_url: '',
   });
-  // Each sheet: { localId, driveId, name, url, type, status: 'pending'|'uploading'|'done'|'error', file?, preview? }
   const [musicSheets, setMusicSheets] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
+  const [statusBanner, setStatusBanner] = useState(null);
   const sheetInputRef = useRef();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -43,7 +44,6 @@ function CreateEditSong({ token, BASE_URL }) {
           if (response.ok) {
             const data = await response.json();
             setFormData(data);
-            // Populate musicSheets from the saved array
             if (Array.isArray(data.music_sheet_files) && data.music_sheet_files.length > 0) {
               setMusicSheets(
                 data.music_sheet_files.map((f, idx) => ({
@@ -67,45 +67,43 @@ function CreateEditSong({ token, BASE_URL }) {
     }
   }, [id, isEdit, BASE_URL]);
 
-  // ── Image upload (single) ────────────────────
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     setImageUploading(true);
+    setStatusBanner(null);
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onloadend = async () => {
       try {
         const response = await fetch(`${BASE_URL}/api/upload`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ file: reader.result, filename: file.name, folder: 'song', songTitle: formData.title }),
         });
         if (response.ok) {
           const data = await response.json();
-          setFormData(prev => ({ ...prev, image_url: data.url }));
+          setFormData((prev) => ({ ...prev, image_url: data.url }));
+          setStatusBanner({ type: 'success', text: 'Song cover image uploaded.' });
         } else {
-          alert('Image upload failed');
+          setStatusBanner({ type: 'error', text: 'Image upload failed' });
         }
       } catch (error) {
         console.error(error);
-        alert('Image upload error');
+        setStatusBanner({ type: 'error', text: 'Image upload error' });
       } finally {
         setImageUploading(false);
       }
     };
   };
 
-  // ── Music sheet: select files ────────────────
-  // ── Music sheet: select files → upload immediately ──────────
   const handleSheetFilesSelect = async (files) => {
     if (musicSheets.length >= MAX_SHEETS) return;
     const slots = MAX_SHEETS - musicSheets.length;
     const filesToAdd = Array.from(files).slice(0, slots);
     if (filesToAdd.length === 0) return;
 
-    // First: add all files to the list immediately with 'uploading' status
-    const newEntries = filesToAdd.map(file => ({
+    const newEntries = filesToAdd.map((file) => ({
       localId: Math.random().toString(36).substr(2, 9),
       driveId: null,
       name: file.name,
@@ -116,10 +114,9 @@ function CreateEditSong({ token, BASE_URL }) {
       preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
     }));
 
-    setMusicSheets(prev => [...prev, ...newEntries]);
+    setMusicSheets((prev) => [...prev, ...newEntries]);
 
-    // Then: upload each file immediately to Drive
-    const currentTitle = formData.title.trim() || 'Untitled';
+    const songTitle = formData.title.trim() || 'Untitled';
     const results = await Promise.allSettled(
       newEntries.map(async (entry) => {
         const reader = new FileReader();
@@ -130,13 +127,8 @@ function CreateEditSong({ token, BASE_URL }) {
         });
         const res = await fetch(`${BASE_URL}/api/upload`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({
-            file: base64,
-            filename: entry.name,
-            folder: 'song',
-            songTitle: currentTitle,
-          }),
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ file: base64, filename: entry.name, folder: 'song', songTitle }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Upload failed');
@@ -144,12 +136,11 @@ function CreateEditSong({ token, BASE_URL }) {
       })
     );
 
-    // Update each entry's status based on upload result
-    setMusicSheets(prev => {
+    setMusicSheets((prev) => {
       const updated = [...prev];
       results.forEach((result, idx) => {
         const localId = newEntries[idx].localId;
-        const sheetIdx = updated.findIndex(s => s.localId === localId);
+        const sheetIdx = updated.findIndex((s) => s.localId === localId);
         if (sheetIdx === -1) return;
         if (result.status === 'fulfilled') {
           const { data } = result.value;
@@ -173,14 +164,12 @@ function CreateEditSong({ token, BASE_URL }) {
     });
   };
 
-  // ── Music sheet: upload all pending ─────────
   const uploadPendingSheets = async (sheets, title) => {
     const updated = [...sheets];
     for (let i = 0; i < updated.length; i++) {
       if (updated[i].status !== 'pending') continue;
       updated[i] = { ...updated[i], status: 'uploading' };
       setMusicSheets([...updated]);
-
       try {
         const reader = new FileReader();
         const base64 = await new Promise((resolve, reject) => {
@@ -190,13 +179,8 @@ function CreateEditSong({ token, BASE_URL }) {
         });
         const res = await fetch(`${BASE_URL}/api/upload`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({
-            file: base64,
-            filename: updated[i].name,
-            folder: 'song',
-            songTitle: title,
-          }),
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ file: base64, filename: updated[i].name, folder: 'song', songTitle: title }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Upload failed');
@@ -216,12 +200,9 @@ function CreateEditSong({ token, BASE_URL }) {
     return updated;
   };
 
-  // ── Music sheet: remove (+ Drive delete if uploaded) ──
   const removeSheet = async (localId) => {
-    const sheet = musicSheets.find(s => s.localId === localId);
+    const sheet = musicSheets.find((s) => s.localId === localId);
     if (!sheet) return;
-
-    // If already uploaded to Drive, delete it
     if (sheet.driveId) {
       try {
         await fetch(`${BASE_URL}/api/gallery/${encodeURIComponent(sheet.driveId)}`, {
@@ -232,245 +213,249 @@ function CreateEditSong({ token, BASE_URL }) {
         console.error('Drive delete error:', err);
       }
     }
-    setMusicSheets(prev => prev.filter(s => s.localId !== localId));
+    setMusicSheets((prev) => prev.filter((s) => s.localId !== localId));
   };
 
-  // ── Form submit ──────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatusBanner(null);
     if (!formData.title.trim()) {
-      alert('Song title is required');
+      setStatusBanner({ type: 'error', text: 'Song title is required' });
       return;
     }
     setUploading(true);
     try {
-      // 1. Upload any pending sheets first
       const finalSheets = await uploadPendingSheets(musicSheets, formData.title);
-      const hasErrors = finalSheets.some(s => s.status === 'error');
-      if (hasErrors) {
-        alert('Some files failed to upload. Please remove them or retry.');
+      if (finalSheets.some((s) => s.status === 'error')) {
+        setStatusBanner({ type: 'error', text: 'Some files failed to upload. Please remove them or retry.' });
         setUploading(false);
         return;
       }
 
-      // 2. Build the files array for storage (only done ones)
       const music_sheet_files = finalSheets
-        .filter(s => s.status === 'done')
-        .map(s => ({ driveId: s.driveId, name: s.name, url: s.url, type: s.type }));
+        .filter((s) => s.status === 'done')
+        .map((s) => ({ driveId: s.driveId, name: s.name, url: s.url, type: s.type }));
 
       const endpoint = isEdit ? `${BASE_URL}/api/songs/${id}` : `${BASE_URL}/api/songs`;
       const method = isEdit ? 'PUT' : 'POST';
 
       const response = await fetch(endpoint, {
         method,
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ ...formData, music_sheet_files }),
       });
 
       if (response.ok) {
         navigate(isEdit ? `/worship/songs/${id}` : '/worship/songs');
       } else {
-        const err = await response.json();
-        alert(err.message || 'Failed to save song');
+        const err = await response.json().catch(() => ({}));
+        setStatusBanner({ type: 'error', text: err.message || 'Failed to save song' });
       }
     } catch (error) {
       console.error('Error saving song:', error);
-      alert('An error occurred. Please try again.');
+      setStatusBanner({ type: 'error', text: 'An error occurred. Please try again.' });
     } finally {
       setUploading(false);
     }
   };
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <div style={{ padding: '24px' }}>Loading...</div>;
 
-  const uploadingCount = musicSheets.filter(s => s.status === 'uploading').length;
+  const uploadingCount = musicSheets.filter((s) => s.status === 'uploading').length;
   const isDocUploading = uploadingCount > 0;
 
   return (
-    <div className="events-container">
-      <h2>{isEdit ? 'Edit Song' : 'Create Song'}</h2>
-      <form onSubmit={handleSubmit} className="event-form">
-
-        {/* Title */}
-        <input
-          type="text"
-          placeholder="Song Title"
-          value={formData.title}
-          onChange={e => setFormData({ ...formData, title: e.target.value })}
-          required
-        />
-
-        {/* Author */}
-        <input
-          type="text"
-          placeholder="Author / Artist"
-          value={formData.author}
-          onChange={e => setFormData({ ...formData, author: e.target.value })}
-        />
-
-        {/* Locale */}
-        <select
-          value={formData.locale}
-          onChange={e => setFormData({ ...formData, locale: e.target.value })}
-          style={{ padding: '12px', border: '1px solid #ddd', borderRadius: '4px', width: '100%' }}
-        >
-          <option value="en">English</option>
-          <option value="zh">Chinese</option>
-        </select>
-
-        {/* Image URL */}
-        <input
-          type="text"
-          placeholder="Image URL (Optional)"
-          value={formData.image_url}
-          onChange={e => setFormData({ ...formData, image_url: e.target.value })}
-        />
-        <div style={{ marginBottom: '10px' }}>
-          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-            Or Upload Image:
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            disabled={imageUploading}
-          />
-          {imageUploading && <span style={{ fontSize: '0.8rem', color: '#888' }}> Uploading…</span>}
+    <form onSubmit={handleSubmit} className="ps-studio-editor" noValidate>
+      <div className="ps-studio-editor-header">
+        <div>
+          <h2 className="ps-studio-editor-title">{isEdit ? 'Edit Song' : 'Create Song'}</h2>
+          <p className="ps-studio-editor-sub">
+            Power Station Studio • Lyrics, chord charts & Google Drive Chord PDFs
+          </p>
         </div>
-
-        {/* YouTube URL */}
-        <input
-          type="text"
-          placeholder="YouTube Video URL (Optional)"
-          value={formData.video_url}
-          onChange={e => setFormData({ ...formData, video_url: e.target.value })}
-        />
-
-        {/* ── Music Sheets ── */}
-        <div style={{ marginBottom: '15px', borderTop: '1px solid #eee', paddingTop: '15px' }}>
-          <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold' }}>
-            Music Sheets / Scores
-          </label>
-
-          {/* File picker */}
-          <input
-            ref={sheetInputRef}
-            type="file"
-            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*"
-            multiple
-            style={{ display: 'none' }}
-            onChange={e => { handleSheetFilesSelect(e.target.files); e.target.value = ''; }}
-          />
+        <div className="ps-studio-header-actions">
           <button
             type="button"
-            onClick={() => sheetInputRef.current?.click()}
-            disabled={musicSheets.length >= MAX_SHEETS}
-            style={{
-              padding: '8px 16px',
-              border: `2px dashed ${musicSheets.length >= MAX_SHEETS ? '#ddd' : '#aaa'}`,
-              borderRadius: '6px',
-              background: 'transparent',
-              cursor: musicSheets.length >= MAX_SHEETS ? 'not-allowed' : 'pointer',
-              fontSize: '0.9rem',
-              color: musicSheets.length >= MAX_SHEETS ? '#bbb' : '#555',
-              width: '100%',
-              marginBottom: '6px',
-            }}
+            className="ps-studio-pill-secondary"
+            onClick={() => navigate(isEdit ? `/worship/songs/${id}` : '/worship/songs')}
           >
-            + Add Files (PDF, DOC, PPT, Image…)
+            Cancel
           </button>
-          <div style={{ fontSize: '0.78rem', color: musicSheets.length >= MAX_SHEETS ? '#e53e3e' : '#999', marginBottom: '10px' }}>
-            {musicSheets.length}/{MAX_SHEETS} files{musicSheets.length >= MAX_SHEETS ? ' — limit reached' : ''}
+          <button
+            type="submit"
+            className="ps-studio-pill-primary"
+            disabled={uploading || imageUploading || isDocUploading}
+          >
+            {isDocUploading
+              ? `Uploading ${uploadingCount}...`
+              : uploading
+              ? 'Saving...'
+              : isEdit
+              ? 'Update Song'
+              : 'Create Song'}
+          </button>
+        </div>
+      </div>
+
+      {statusBanner && (
+        <div className={`ps-inline-banner ${statusBanner.type}`} role="status" data-testid="song-form-banner">
+          <span>{statusBanner.text}</span>
+          <button type="button" className="ps-inline-banner-close" onClick={() => setStatusBanner(null)}>
+            ×
+          </button>
+        </div>
+      )}
+
+      <div className="ps-studio-form-grid">
+        {/* Left: Song Details & Lyrics */}
+        <section className="ps-studio-card">
+          <h3 className="ps-studio-card-title">Song Details</h3>
+
+          <div className="ps-studio-field">
+            <label htmlFor="song-title">Song Title</label>
+            <input
+              id="song-title"
+              type="text"
+              placeholder="Song Title"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              required
+            />
           </div>
 
-          {/* Sheet list */}
-          {musicSheets.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {musicSheets.map(sheet => (
-                <div
-                  key={sheet.localId}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '10px 12px',
-                    border: '1px solid #e0e0e0',
-                    borderRadius: '8px',
-                    background: sheet.status === 'error' ? '#fff5f5' : sheet.status === 'done' ? '#f0fff4' : '#fafafa',
-                  }}
-                >
-                  <FileIcon type={sheet.type} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: '500', fontSize: '0.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {sheet.name}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: sheet.status === 'error' ? '#e53e3e' : '#888', marginTop: '2px' }}>
-                      {sheet.status === 'pending' && '⏳ Ready to upload'}
-                      {sheet.status === 'uploading' && '⬆️ Uploading…'}
-                      {sheet.status === 'done' && '✅ Uploaded'}
-                      {sheet.status === 'error' && `❌ ${sheet.error || 'Upload failed'}`}
-                    </div>
-                  </div>
-
-                  {/* Preview for images */}
-                  {sheet.preview && sheet.type?.startsWith('image/') && (
-                    <img
-                      src={sheet.preview}
-                      alt={sheet.name}
-                      style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #ddd' }}
-                    />
-                  )}
-                  {/* Uploaded image preview from Drive URL (for existing or just uploaded) */}
-                  {!sheet.preview && sheet.status === 'done' && sheet.url && sheet.type?.startsWith('image/') && (
-                    <img
-                      src={`${BASE_URL}${sheet.url}`}
-                      alt={sheet.name}
-                      style={{ width: '48px', height: '48px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #ddd' }}
-                    />
-                  )}
-
-                  {/* Remove button */}
-                  <button
-                    type="button"
-                    onClick={() => removeSheet(sheet.localId)}
-                    title="Remove"
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      color: '#e53e3e',
-                      fontSize: '1.2rem',
-                      lineHeight: 1,
-                      padding: '4px',
-                      flexShrink: 0,
-                    }}
-                    disabled={sheet.status === 'uploading'}
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
+          <div className="ps-studio-row-2">
+            <div className="ps-studio-field">
+              <label htmlFor="song-author">Author / Artist</label>
+              <input
+                id="song-author"
+                type="text"
+                placeholder="Author / Artist"
+                value={formData.author}
+                onChange={(e) => setFormData({ ...formData, author: e.target.value })}
+              />
             </div>
-          )}
+            <div className="ps-studio-field">
+              <label htmlFor="song-locale">Language</label>
+              <select
+                id="song-locale"
+                value={formData.locale}
+                onChange={(e) => setFormData({ ...formData, locale: e.target.value })}
+              >
+                <option value="en">English</option>
+                <option value="zh">Chinese</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="ps-studio-field">
+            <label htmlFor="song-video">YouTube Video URL (Optional)</label>
+            <input
+              id="song-video"
+              type="text"
+              placeholder="YouTube Video URL (Optional)"
+              value={formData.video_url || ''}
+              onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+            />
+          </div>
+
+          <div className="ps-studio-field">
+            <label htmlFor="song-lyrics">Lyrics & Chords</label>
+            <textarea
+              id="song-lyrics"
+              placeholder="Paste lyrics and [C] [G] [Am] [F] chords..."
+              value={formData.lyrics || ''}
+              onChange={(e) => setFormData({ ...formData, lyrics: e.target.value })}
+              rows={10}
+              style={{ fontFamily: 'monospace' }}
+            />
+          </div>
+        </section>
+
+        {/* Right: Cover Image & Chord PDFs */}
+        <div className="ps-studio-side-col">
+          <section className="ps-studio-card">
+            <h3 className="ps-studio-card-title">{t('studio_form.media_card')}</h3>
+
+            <div className="ps-studio-field">
+              <label htmlFor="song-image-url">Image URL (Optional)</label>
+              <input
+                id="song-image-url"
+                type="text"
+                placeholder="Image URL (Optional)"
+                value={formData.image_url || ''}
+                onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+              />
+            </div>
+
+            <div className="ps-studio-dropzone">
+              <span className="ps-studio-dropzone-pill">GOOGLE DRIVE PROXY (/Songs)</span>
+              <input type="file" accept="image/*" onChange={handleImageUpload} disabled={imageUploading} />
+              {imageUploading && <span style={{ fontSize: '12px', color: '#71717a' }}>Uploading...</span>}
+            </div>
+
+            <div className="ps-studio-dropzone">
+              <span className="ps-studio-dropzone-pill">
+                Music Sheets / Chord PDFs ({musicSheets.length}/{MAX_SHEETS})
+              </span>
+              <input
+                ref={sheetInputRef}
+                type="file"
+                multiple
+                accept=".pdf,.doc,.docx,.ppt,.pptx,image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  handleSheetFilesSelect(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                className="ps-btn-outline"
+                disabled={musicSheets.length >= MAX_SHEETS}
+                onClick={() => sheetInputRef.current?.click()}
+                style={{ fontSize: '12px' }}
+              >
+                + Add Chord PDF / Sheet
+              </button>
+            </div>
+
+            {musicSheets.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {musicSheets.map((sheet) => (
+                  <div
+                    key={sheet.localId}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 10px',
+                      borderRadius: '10px',
+                      background: '#f8f9fa',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                      <FileIcon type={sheet.type} />
+                      <span style={{ fontSize: '12px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {sheet.name}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeSheet(sheet.localId)}
+                      disabled={sheet.status === 'uploading'}
+                      style={{ background: 'none', border: 'none', color: '#ff4757', cursor: 'pointer', fontSize: '14px' }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
-
-        {/* Lyrics */}
-        <textarea
-          placeholder="Lyrics"
-          value={formData.lyrics}
-          onChange={e => setFormData({ ...formData, lyrics: e.target.value })}
-          style={{ minHeight: '200px' }}
-        />
-
-        <button type="submit" disabled={uploading || imageUploading || isDocUploading}>
-          {isDocUploading
-            ? `Uploading ${uploadingCount} file(s)…`
-            : uploading
-              ? 'Saving…'
-              : isEdit ? 'Update Song' : 'Create Song'}
-        </button>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }
 

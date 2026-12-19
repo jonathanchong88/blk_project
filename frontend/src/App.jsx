@@ -43,6 +43,7 @@ import PastNews from './components/PastNews';
 import CreateEditNews from './components/CreateEditNews';
 import NewsDetail from './components/NewsDetail';
 import WelcomeManager from './components/WelcomeManager';
+import UserList from './components/UserList';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 
@@ -252,8 +253,16 @@ function App() {
         <Route
           path="welcome"
           element={
-            <div className="studio-card">
+            <div className="ps-studio-welcome-page">
               <WelcomeManager token={token} BASE_URL={BASE_URL} />
+              <div className="ps-user-dir-card" style={{ marginTop: '20px' }}>
+                <UserList
+                  token={token}
+                  BASE_URL={BASE_URL}
+                  userRole={userRole}
+                  currentUserId={currentUserId}
+                />
+              </div>
             </div>
           }
         />
