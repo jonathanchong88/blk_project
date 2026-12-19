@@ -137,7 +137,7 @@ jobs:
           trap 'rm -f "$resp_file"' EXIT
 
           http_code=$(curl -sS --max-time 15 -o "$resp_file" -w "%{http_code}" -X POST \
-            "https://api.trello.com/1/cards/${TRELLO_CARD_ID}/actions/comments" \
+            "https://api.trellossss.com/1/cards/${TRELLO_CARD_ID}/actions/comments" \
             --data-urlencode "key=${TRELLO_KEY}" \
             --data-urlencode "token=${TRELLO_TOKEN}" \
             --data-urlencode "text=${MSG}") || {
