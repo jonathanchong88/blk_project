@@ -41,6 +41,7 @@ Always fetch the target Trello card with `trelloReadCard` (`action: "get"`) befo
 | `PS-303` | [Interactive Sermon Notes, Bookmarks & Worship Chord Transposer (`/teaching` & `/worship/songs/:id`)](https://trello.com/c/wo3Cp0Kl) | `figma-export/svg/01c-pwa-teaching.svg` |
 | `PS-304` | [Push Broadcast History, Templates & CRM Follow-Up Email Trigger (`/studio/crm`)](https://trello.com/c/AkgwI71W) | `figma-export/svg/02e-studio-crm-push.svg` |
 | `PS-305` | [Role-Gating Hardening, Backend API Test Suite & Phase 3 Production QA](https://trello.com/c/lyfY7ges) | `figma-export/svg/00-design-system.svg`–`02e-studio-crm-push.svg` |
+| `PS-605` | [Reusable Post-Run Workflow Trello API Callback](https://trello.com/c/GUPloIK2) | *(automation script, no UI)* |
 
 ## 3. Plan-First Procedure (Before Writing Code)
 
@@ -87,3 +88,31 @@ Before finishing any ticket implementation, run the automated suite and always i
 ## 6. Generating a Reusable Ticket Prompt
 
 If the user asks to draft a Trello prompt for another `PS-XXX` ticket, base it on [docs/trello-ticket-prompt-template.md](../../../docs/trello-ticket-prompt-template.md) and pre-fill the ticket ID, Trello link, Figma SVG(s), and scoped requirements.
+
+## 7. Post-Run Trello Callback Workflow (`PS-605`)
+
+After completing a ticket, run `.agents/workflows/post-run-trello-callback.py` via `run_workflow` to verify tests, post a summary comment, and move the card:
+
+```python
+# Dry-run preview (default — resolves ARIs, does NOT mutate Trello)
+run_workflow(
+    ScriptPath="/Users/jonathan/Documents/church/blk_project/.agents/workflows/post-run-trello-callback.py",
+    Description="Verify PS-605 and preview Trello callback",
+    Args={
+        "ticket_id": "PS-605",
+        "card_url": "https://trello.com/c/GUPloIK2",
+        "target_list": "Ready for Review",
+        "dry_run": True,
+        "run_tests": True,
+    },
+)
+
+# Live mode — posts summary comment and moves card ONLY when all tests pass
+Args={
+    "ticket_id": "PS-605",
+    "card_url": "https://trello.com/c/GUPloIK2",
+    "target_list": "Ready for QA",
+    "dry_run": False,
+    "run_tests": True,
+}
+```
