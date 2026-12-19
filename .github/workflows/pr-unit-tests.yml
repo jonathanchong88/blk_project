@@ -9,6 +9,17 @@ on:
     branches:
       - develop
   workflow_dispatch:
+    inputs:
+      endpoint_path:
+        description: "Backend endpoint path to call (default: /api/ping)"
+        required: false
+        type: string
+        default: "/api/ping"
+      simulate_fail:
+        description: "Simulate a [FAIL] HTTP check (POC test)"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -74,3 +85,51 @@ jobs:
           SUPABASE_URL: https://placeholder.supabase.co
           SUPABASE_KEY: placeholder-key
         run: npm run build
+
+  notify-backend:
+    name: Call Backend API (POC)
+    needs: [frontend-tests, backend-tests]
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Call backend endpoint after tests finish
+        env:
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+          ENDPOINT_PATH: ${{ github.event.inputs.endpoint_path || '/api/ping' }}
+          SIMULATE_FAIL: ${{ github.event.inputs.simulate_fail || 'false' }}
+          FRONTEND_RESULT: ${{ needs.frontend-tests.result }}
+          BACKEND_RESULT: ${{ needs.backend-tests.result }}
+        run: |
+          if [ -z "$BACKEND_API_URL" ]; then
+            echo "::error::Missing GitHub secret: BACKEND_API_URL (e.g. https://<your-backend>.onrender.com)"
+            exit 1
+          fi
+
+          base_url="${BACKEND_API_URL%/}"
+          target_path="$ENDPOINT_PATH"
+          if [ "$SIMULATE_FAIL" = "true" ]; then
+            target_path="/api/does-not-exist-poc"
+          fi
+          target_url="${base_url}${target_path}"
+
+          echo "CI results: frontend=${FRONTEND_RESULT}, backend=${BACKEND_RESULT}"
+          echo "Calling GET ${target_url} ..."
+
+          resp_file=$(mktemp)
+          trap 'rm -f "$resp_file"' EXIT
+
+          http_code=$(curl -sS --max-time 30 -o "$resp_file" -w "%{http_code}" "${target_url}") || {
+            echo "::error::Backend API request failed (network error or timeout): ${target_url}"
+            exit 1
+          }
+
+          body=$(head -c 500 "$resp_file")
+          echo "HTTP ${http_code} response: ${body}"
+
+          if [ "$http_code" -ne 200 ]; then
+            echo "::error::Expected HTTP 200 but backend API returned HTTP ${http_code} for ${target_url}: ${body}"
+            exit 1
+          fi
+
+          echo "Backend API callback succeeded (HTTP 200)."
