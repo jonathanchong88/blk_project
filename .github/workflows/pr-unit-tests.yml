@@ -10,8 +10,13 @@ on:
       - develop
   workflow_dispatch:
     inputs:
+      endpoint_path:
+        description: "Backend endpoint path to call (default: /api/ping)"
+        required: false
+        type: string
+        default: "/api/ping"
       simulate_fail:
-        description: "Simulate a [FAIL] status in the Trello notification (POC test)"
+        description: "Simulate a [FAIL] HTTP check (POC test)"
         required: false
         type: boolean
         default: false
@@ -81,74 +86,51 @@ jobs:
           SUPABASE_KEY: placeholder-key
         run: npm run build
 
-  notify-trello:
-    name: Notify Trello Card (POC)
+  notify-backend:
+    name: Call Backend API (POC)
     needs: [frontend-tests, backend-tests]
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     continue-on-error: true
     runs-on: ubuntu-latest
 
     steps:
-      - name: Post CI result comment to Trello
+      - name: Call backend endpoint after tests finish
         env:
-          TRELLO_KEY: ${{ secrets.TRELLO_KEY }}
-          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
-          TRELLO_CARD_ID: ${{ secrets.TRELLO_CARD_ID }}
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+          ENDPOINT_PATH: ${{ github.event.inputs.endpoint_path || '/api/ping' }}
+          SIMULATE_FAIL: ${{ github.event.inputs.simulate_fail || 'false' }}
           FRONTEND_RESULT: ${{ needs.frontend-tests.result }}
           BACKEND_RESULT: ${{ needs.backend-tests.result }}
-          SIMULATE_FAIL: ${{ github.event.inputs.simulate_fail || 'false' }}
-          REPO_NAME: ${{ github.repository }}
-          REF_NAME: ${{ github.ref_name }}
-          COMMIT_SHA: ${{ github.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          missing=""
-          [ -z "$TRELLO_KEY" ] && missing="$missing TRELLO_KEY"
-          [ -z "$TRELLO_TOKEN" ] && missing="$missing TRELLO_TOKEN"
-          [ -z "$TRELLO_CARD_ID" ] && missing="$missing TRELLO_CARD_ID"
-          if [ -n "$missing" ]; then
-            echo "::warning::Skipping Trello notification — missing GitHub secret(s):$missing"
+          if [ -z "$BACKEND_API_URL" ]; then
+            echo "::warning::Skipping backend API callback — missing GitHub secret: BACKEND_API_URL (e.g. https://<your-backend>.onrender.com)"
             exit 0
           fi
 
+          base_url="${BACKEND_API_URL%/}"
+          target_path="$ENDPOINT_PATH"
           if [ "$SIMULATE_FAIL" = "true" ]; then
-            FRONTEND_RESULT="failure"
-            BACKEND_RESULT="success"
+            target_path="/api/does-not-exist-poc"
           fi
+          target_url="${base_url}${target_path}"
 
-          failed_jobs=""
-          [ "$FRONTEND_RESULT" != "success" ] && failed_jobs="$failed_jobs frontend(${FRONTEND_RESULT})"
-          [ "$BACKEND_RESULT" != "success" ] && failed_jobs="$failed_jobs backend(${BACKEND_RESULT})"
-
-          SHORT_SHA="${COMMIT_SHA:0:7}"
-          if [ -n "$failed_jobs" ]; then
-            STATUS="FAIL"
-            MSG="[FAIL] CI run for \`${REF_NAME}\` (\`${SHORT_SHA}\`) on ${REPO_NAME} — Failed:${failed_jobs}. Inspect logs: ${RUN_URL}"
-          else
-            STATUS="PASS"
-            MSG="[PASS] CI run for \`${REF_NAME}\` (\`${SHORT_SHA}\`) on ${REPO_NAME}: frontend=${FRONTEND_RESULT}, backend=${BACKEND_RESULT} — ${RUN_URL}"
-          fi
-
-          if [ "$SIMULATE_FAIL" = "true" ]; then
-            MSG="[SIMULATED] ${MSG}"
-          fi
+          echo "CI results: frontend=${FRONTEND_RESULT}, backend=${BACKEND_RESULT}"
+          echo "Calling GET ${target_url} ..."
 
           resp_file=$(mktemp)
           trap 'rm -f "$resp_file"' EXIT
 
-          http_code=$(curl -sS --max-time 15 -o "$resp_file" -w "%{http_code}" -X POST \
-            "https://api.trellossss.com/1/cards/${TRELLO_CARD_ID}/actions/comments" \
-            --data-urlencode "key=${TRELLO_KEY}" \
-            --data-urlencode "token=${TRELLO_TOKEN}" \
-            --data-urlencode "text=${MSG}") || {
-              echo "::error::Trello API request failed (network error or timeout)"
-              exit 1
-            }
+          http_code=$(curl -sS --max-time 30 -o "$resp_file" -w "%{http_code}" "${target_url}") || {
+            echo "::error::Backend API request failed (network error or timeout): ${target_url}"
+            exit 1
+          }
+
+          body=$(head -c 500 "$resp_file")
+          echo "HTTP ${http_code} response: ${body}"
 
           if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
-            body=$(head -c 300 "$resp_file")
-            echo "::error::Trello API returned HTTP ${http_code} for card ${TRELLO_CARD_ID}: ${body}"
+            echo "::error::Backend API returned HTTP ${http_code} for ${target_url}: ${body}"
             exit 1
           fi
 
-          echo "Posted ${STATUS} comment to Trello card ${TRELLO_CARD_ID} (HTTP ${http_code})."
+          echo "Backend API callback succeeded (HTTP ${http_code})."
